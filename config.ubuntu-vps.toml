@@ -1,0 +1,98 @@
+# ubuntu-vps: kurtis-ubuntu-vps, a headless Ubuntu 26.04 dev machine that is
+# reached only over Tailscale. mise reads this file on top of
+# conf.d/shared.toml when miserc.local.toml selects ubuntu-vps.
+#
+# install.sh runs in two steps here. As root, over the provider's SSH, it sets
+# up the dev account and Tailscale, Tailscale's installer included. As dev,
+# over Tailscale SSH, it runs `mise bootstrap`, which applies this file:
+# packages, files, services, the firewall, dotfiles, then tools.
+
+# Packages --------------------------------------------------------------------
+
+# Ubuntu 26.04's own fish is 4.2. The fish config uses the Catppuccin themes
+# that first shipped in fish 4.4, so fish comes from the fish project's PPA.
+[bootstrap.apt.sources.fish]
+ppa = "fish-shell/release-4"
+fingerprint = "88421E703EDC7AF54967DED473C9FCC9E2BB48DA"
+
+[bootstrap.packages]
+"apt:build-essential" = "latest"
+"apt:git" = "latest"
+"apt:unzip" = "latest"
+"apt:unattended-upgrades" = "latest" # Ubuntu's default security updates
+"apt:ufw" = "latest"                 # the firewall backend below
+"apt:fish" = "latest"                # from the fish PPA above; the login shell
+
+# fish becomes dev's login shell only once it is installed and listed in
+# /etc/shells, so a failed first run never leaves dev, and with it the
+# provider's console, without a working shell. root keeps its shell. A hook,
+# because [bootstrap.user] runs chsh as dev, which asks for dev's password;
+# sudo needs none.
+[bootstrap.hooks.post-packages]
+description = "Make fish dev's login shell"
+run = '[ "$(getent passwd dev | cut -d: -f7)" = /usr/bin/fish ] || { grep -qx /usr/bin/fish /etc/shells && sudo chsh -s /usr/bin/fish dev; }'
+
+# Files -----------------------------------------------------------------------
+
+[bootstrap.files."/etc/sysctl.d/90-inotify.conf"]
+content = """
+# Room for file watchers: editors, dev servers, test runners.
+fs.inotify.max_user_watches = 524288
+fs.inotify.max_user_instances = 1024
+"""
+
+# mise has no section that loads sysctl settings, so a hook does. It runs after
+# the files step on every bootstrap, and loading the same values changes nothing.
+[bootstrap.hooks.final]
+description = "Load the inotify limits"
+run = "sudo sysctl --quiet --load=/etc/sysctl.d/90-inotify.conf"
+
+# Services --------------------------------------------------------------------
+
+[bootstrap.services.tailscaled]
+state = "running"
+
+# Tailscale SSH replaces OpenSSH. install.sh runs this file only from a
+# Tailscale SSH session, so OpenSSH goes only once Tailscale SSH has let you in.
+# An OpenSSH session that is still open survives: ssh.service uses
+# KillMode=process.
+[bootstrap.services."ssh.socket"]
+state = "stopped"
+enabled = false
+masked = true
+
+[bootstrap.services."ssh.service"]
+state = "stopped"
+enabled = false
+masked = true
+
+# Firewall --------------------------------------------------------------------
+
+# Incoming traffic only over the tailnet, plus Tailscale's own UDP port for
+# direct connections. Established connections keep working.
+[bootstrap.linux.firewall]
+backend = "ufw"
+default_incoming = "deny"
+default_outgoing = "allow"
+# These rules are the whole policy: drop any UFW rules the provider's image had.
+exclusive = true
+# Over SSH, mise refuses a deny policy unless a rule without an interface
+# covers the session. Tailscale SSH sessions never pass through this firewall,
+# since tailscaled handles them itself, and the provider's web console is the
+# way in if Tailscale ever fails.
+allow_lockout = true
+
+[[bootstrap.linux.firewall.rules]]
+name = "tailnet"
+interface = "tailscale0"
+
+[[bootstrap.linux.firewall.rules]]
+name = "tailscale-udp"
+port = 41641
+protocol = "udp"
+
+# Dotfiles --------------------------------------------------------------------
+
+# dotfiles/ubuntu-vps/: this machine's own dotfiles, next to dotfiles/shared/.
+[dotfile_groups.ubuntu-vps]
+manifest = "git"

@@ -1,0 +1,44 @@
+# mac-mini: the Mac mini, macOS on Apple Silicon. mise reads this file on top
+# of conf.d/shared.toml when miserc.local.toml selects mac-mini.
+#
+# Homebrew is this machine's system package manager, as apt and pacman are on
+# the others: it holds git, fish and the apps (casks). mise installs
+# everything else, here and in conf.d/shared.toml.
+
+[tools]
+mole = "latest" # `mo` cleans up and optimizes macOS
+
+[bootstrap.packages]
+"brew:git" = "latest"
+"brew:fish" = "latest" # the login shell, below
+"brew:btop" = "latest" # mise's btop is Linux-only: btop publishes no macOS builds
+"brew-cask:betterdisplay" = "latest"
+"brew-cask:codexbar" = "latest"
+"brew-cask:ghostty" = "latest"
+"brew-cask:herdr-app" = "latest"
+"brew-cask:logi-options+" = "latest"
+"brew-cask:paradev" = "latest" # Superset's new name
+"brew-cask:paseo" = "latest"
+"brew-cask:rectangle" = "latest"
+"brew-cask:stats" = "latest"
+"brew-cask:t3-code" = "latest"
+"brew-cask:tailscale-app" = "latest" # sign in from its menu bar icon
+"brew-cask:vorssaint" = "latest"
+# Orca isn't listed: its tap (stablyai/orca) publishes no metadata, so mise
+# would have to install a Ruby just to read it, and Homebrew's own `orca` is
+# another app. Homebrew keeps the copy it installed. On a new Mac, run
+# `brew install --cask stablyai/orca/orca`.
+
+[bootstrap.brew]
+# Hand the casks mise installs to Homebrew, so `brew upgrade` (in `update`)
+# keeps them current with the rest. Casks Homebrew installed stay Homebrew's.
+homebrew_metadata = true
+
+[bootstrap.user]
+# Homebrew's fish, /opt/homebrew/bin/fish. mise adds it to /etc/shells with
+# sudo and runs chsh, which both ask for your password.
+login_shell = "fish"
+
+# dotfiles/mac-mini/: this machine's own dotfiles, next to dotfiles/shared/.
+[dotfile_groups.mac-mini]
+manifest = "git"
