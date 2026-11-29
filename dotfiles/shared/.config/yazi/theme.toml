@@ -1,0 +1,10 @@
+# yazi's colors. yazi is a file manager that runs in the terminal. Its default
+# keys: y copies, x cuts, p pastes, a creates, r renames, and z jumps with zoxide.
+
+# Catppuccin Mocha, a "flavor" (yazi's name for a theme package). Its files in
+# flavors/ are copied from github.com/yazi-rs/flavors, instead of installed
+# with yazi's own `ya pkg add`. yazi picks dark or light to match the
+# terminal's background; both use Mocha here so the colors match the other tools.
+[flavor]
+dark = "catppuccin-mocha"
+light = "catppuccin-mocha"
