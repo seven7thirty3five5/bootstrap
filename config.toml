@@ -2,8 +2,8 @@
 #
 # This repository is dev's global mise config (~/.config/mise). bootstrap.sh
 # adopts it and runs `mise bootstrap`, which applies everything below in mise's
-# run order: files marked pre-packages, apt sources and packages, the other
-# files, services, the firewall, dotfiles, then tools.
+# run order: apt sources and packages, files, services, the firewall, dotfiles,
+# then tools.
 # After changing this file, apply it with `mise bootstrap`.
 # Docs: https://mise.jdx.dev/bootstrap.html
 
@@ -48,15 +48,6 @@ AGY_CLI_DISABLE_AUTO_UPDATE = "true" # Antigravity CLI
 
 # Packages --------------------------------------------------------------------
 
-# Ubuntu's own firefox package only installs the snap. Mozilla's repository has
-# a real deb: https://support.mozilla.org/kb/install-firefox-linux
-[bootstrap.apt.sources.mozilla]
-uris = "https://packages.mozilla.org/apt"
-suites = "mozilla"
-components = "main"
-key = "https://packages.mozilla.org/apt/repo-signing-key.gpg"
-fingerprint = "35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3"
-
 # Ubuntu 26.04's own fish is 4.2. The fish config uses the Catppuccin themes
 # that first shipped in fish 4.4, so fish comes from the fish project's PPA.
 [bootstrap.apt.sources.fish]
@@ -70,77 +61,17 @@ fingerprint = "88421E703EDC7AF54967DED473C9FCC9E2BB48DA"
 "apt:unattended-upgrades" = "latest" # Ubuntu's default security updates
 "apt:ufw" = "latest"                 # the firewall backend below
 "apt:fish" = "latest"                # from the fish PPA above; dev's login shell
-# Remote desktop. Xfce, because GNOME 50 has no Xorg session and xrdp needs one.
-"apt:xfce4" = "latest"
-"apt:xfce4-terminal" = "latest"
-"apt:xrdp" = "latest"
-"apt:xorgxrdp" = "latest"
-"apt:firefox" = "latest" # from Mozilla, through the source and pin in this file
-# What the Electron binary links against (`ldd electron` on Electron 45), and
-# Xvfb to run Electron apps headless in tests.
-"apt:libasound2t64" = "latest"
-"apt:libatk-bridge2.0-0t64" = "latest"
-"apt:libatk1.0-0t64" = "latest"
-"apt:libatspi2.0-0t64" = "latest"
-"apt:libcairo2" = "latest"
-"apt:libcups2t64" = "latest"
-"apt:libdbus-1-3" = "latest"
-"apt:libexpat1" = "latest"
-"apt:libgbm1" = "latest"
-"apt:libglib2.0-0t64" = "latest"
-"apt:libgtk-3-0t64" = "latest"
-"apt:libnspr4" = "latest"
-"apt:libnss3" = "latest"
-"apt:libpango-1.0-0" = "latest"
-"apt:libx11-6" = "latest"
-"apt:libxcb1" = "latest"
-"apt:libxcomposite1" = "latest"
-"apt:libxdamage1" = "latest"
-"apt:libxext6" = "latest"
-"apt:libxfixes3" = "latest"
-"apt:libxkbcommon0" = "latest"
-"apt:libxrandr2" = "latest"
-"apt:xvfb" = "latest"
 
+# fish becomes dev's login shell only once it is installed and listed in
+# /etc/shells, so a failed first run never leaves dev, and with it the
+# provider's console, without a working shell. root keeps its shell. A hook,
+# because [bootstrap.users] applies accounts before packages, and
+# [bootstrap.user] runs chsh as dev, which asks for dev's password.
 [bootstrap.hooks.post-packages]
-# Two account changes that need packages installed first, so [bootstrap.users]
-# can't make them: mise applies accounts before packages.
-# - The xrdp package doesn't add its user to ssl-cert, the group that can read
-#   the key behind /etc/xrdp/key.pem.
-# - fish becomes dev's login shell only once it is installed and listed in
-#   /etc/shells, so a failed first run never leaves dev, and with it the
-#   provider's console, without a working shell. root keeps its shell.
-description = "Add xrdp to ssl-cert, and make fish dev's login shell"
-run = [
-  "id -nG xrdp | grep -qw ssl-cert || sudo usermod -aG ssl-cert xrdp",
-  '[ "$(getent passwd dev | cut -d: -f7)" = /usr/bin/fish ] || { grep -qx /usr/bin/fish /etc/shells && sudo chsh -s /usr/bin/fish dev; }',
-]
+description = "Make fish dev's login shell"
+run = '[ "$(getent passwd dev | cut -d: -f7)" = /usr/bin/fish ] || { grep -qx /usr/bin/fish /etc/shells && sudo chsh -s /usr/bin/fish dev; }'
 
 # Files -----------------------------------------------------------------------
-
-# APT pins go in before packages are installed.
-[bootstrap.files."/etc/apt/preferences.d/mozilla"]
-phase = "pre-packages"
-content = """
-# Prefer Mozilla's packages; without this, Ubuntu's snap-only firefox wins.
-Package: *
-Pin: origin packages.mozilla.org
-Pin-Priority: 1000
-
-# Never fall back to Ubuntu's snap-only firefox.
-Package: firefox
-Pin: release o=Ubuntu
-Pin-Priority: -1
-"""
-
-[bootstrap.files."/etc/apt/preferences.d/no-display-manager"]
-phase = "pre-packages"
-content = """
-# xfce4 recommends LightDM, but xrdp starts its own sessions.
-Package: lightdm gdm3 sddm
-Pin: release *
-Pin-Priority: -1
-"""
 
 [bootstrap.files."/etc/sysctl.d/90-inotify.conf"]
 content = """
@@ -166,19 +97,9 @@ run = [
 description = "Load the inotify limits"
 run = "sudo sysctl --quiet --load=/etc/sysctl.d/90-inotify.conf"
 
-# xrdp runs ~/.xsession for each remote desktop session. The owner is spelled
-# out because mise can write this file in the same sudo batch as the /etc files.
-[bootstrap.files."~/.xsession"]
-content = "xfce4-session\n"
-owner = "dev"
-group = "dev"
-
 # Services --------------------------------------------------------------------
 
 [bootstrap.services.tailscaled]
-state = "running"
-
-[bootstrap.services.xrdp]
 state = "running"
 
 # Tailscale SSH replaces OpenSSH. bootstrap.sh signs in to Tailscale before it

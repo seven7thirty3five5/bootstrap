@@ -1,11 +1,11 @@
 #!/bin/sh
 # Turns a fresh Ubuntu 26.04 VPS into kurtis-ubuntu-vps. Run it as root on the VPS:
 #
-#   curl -fsSL https://raw.githubusercontent.com/seven7thirty3five5/ubuntu-bootstrap/main/bootstrap.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/seven7thirty3five5/bootstrap/main/bootstrap.sh | sh
 #
-# Before the first run, paste tailnet/policy.hujson into the Access controls
-# page of the Tailscale admin console: the machine joins the tailnet as tag:hub,
-# and Tailscale refuses the tag until the policy defines it.
+# The machine joins the tailnet as tag:hub. Tailscale refuses the tag until the
+# tailnet policy, on the Access controls page of the Tailscale admin console,
+# defines it.
 #
 # This script does what has to happen before mise can run, including the
 # Tailscale sign-in. config.toml declares everything else, and `mise bootstrap`
@@ -23,9 +23,9 @@
 bootstrap() {
   set -eu
 
-  REPO=seven7thirty3five5/ubuntu-bootstrap
+  REPO=seven7thirty3five5/bootstrap
   MACHINE=kurtis-ubuntu-vps
-  TAG=tag:hub # defined in tailnet/policy.hujson
+  TAG=tag:hub # the tailnet policy's tagOwners must list it
   MISE=/home/dev/.local/bin/mise
   GH_SHIM=/home/dev/.local/share/mise/shims/gh
   STEPS=9 # the number of steps run at the end of this function
@@ -231,7 +231,7 @@ bootstrap() {
     if [ "$(passwd -S dev | awk '{print $2}')" = P ]; then
       already "dev has a password"
     else
-      ask "Choose a password for dev. You need it for remote desktop and the provider's console."
+      ask "Choose a password for dev. It logs you in on the provider's web console if Tailscale ever locks you out."
       until passwd dev </dev/tty; do warn "That didn't work. Try again."; done
       ok "Set dev's password"
     fi
@@ -269,7 +269,7 @@ bootstrap() {
         refused=yes
       fi
       rm -f "$up_log"
-      [ "$refused" = no ] || die "Tailscale refused $TAG, so the tailnet policy isn't in place yet. Paste tailnet/policy.hujson into the Access controls page of the Tailscale admin console, then run this again. Nothing after this step has run: OpenSSH is still on."
+      [ "$refused" = no ] || die "Tailscale refused $TAG, so the tailnet policy doesn't define it yet. Add $TAG to tagOwners on the Access controls page of the Tailscale admin console, then run this again. Nothing after this step has run: OpenSSH is still on."
       [ "$up_rc" -eq 0 ] || die "Tailscale didn't sign in. Check the message above, then run this again. OpenSSH is still on."
       ok "Signed in to Tailscale as $TAG"
       settings_line=ok
@@ -370,7 +370,6 @@ bootstrap() {
    This machine is $BOLD$MACHINE$RESET. From now on, connect over Tailscale:
 
      ${BOLD}ssh dev@$name$RESET
-     Remote desktop (RDP): ${BOLD}$name$RESET, user dev, with the password you chose
 
    OpenSSH is off and root's SSH key is gone. This SSH session stays open
    until you exit it. If Tailscale ever locks you out, log in as dev on the

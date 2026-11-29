@@ -1,29 +1,27 @@
-# ubuntu-bootstrap
+# bootstrap
 
-One command turns a fresh Ubuntu 26.04 VPS into `kurtis-ubuntu-vps`, a dev
-machine reached over Tailscale.
+Bootstrap configs for my machines. So far there is one: a single command turns
+a fresh Ubuntu 26.04 VPS into `kurtis-ubuntu-vps`, a dev machine reached over
+Tailscale.
 
-## First, once: the tailnet policy
+## Before the first run: the tailnet policy
 
-The VPS is the hub of your tailnet. It joins as `tag:hub`, and
-[`tailnet/policy.hujson`](tailnet/policy.hujson) sets up hub and spoke: your
-devices can reach the hub on every port and Tailscale SSH in as `dev`, the hub
-can't reach your devices, and your devices can't reach each other.
+The VPS joins your tailnet as `tag:hub`. The tailnet policy lives on the
+**Access controls** page of the Tailscale admin console, not in this
+repository, and it needs:
 
-Before the first run, open the **Access controls** page of the Tailscale admin
-console and replace the policy there with the contents of
-`tailnet/policy.hujson`. You do this once: it is tailnet setup, not VPS setup,
-and only an admin can change the policy, so nothing on the VPS can do it.
-Until the policy is in place, Tailscale refuses `tag:hub`, and the bootstrap
-stops at its Tailscale step and tells you to paste it, before it changes
-OpenSSH.
+- `tag:hub` in `tagOwners`. Until then Tailscale refuses the tag, and the
+  bootstrap stops at its Tailscale step, before it changes OpenSSH.
+- Rules that let your devices reach `tag:hub` and Tailscale SSH into it as
+  `dev`. Make the SSH rule `accept`, not `check`, so SSH never stops to ask
+  for a browser re-approval.
 
 ## Run it
 
 As root on the new VPS, over SSH or in the provider's web console:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/seven7thirty3five5/ubuntu-bootstrap/main/bootstrap.sh | sh
+curl -fsSL https://raw.githubusercontent.com/seven7thirty3five5/bootstrap/main/bootstrap.sh | sh
 ```
 
 The script is plain POSIX `sh`. It numbers its nine steps as it goes, marks
@@ -32,8 +30,8 @@ stopped if something fails.
 
 It stops to ask you for these:
 
-1. **A password for `dev`.** You use it for remote desktop and the provider's
-   web console.
+1. **A password for `dev`.** You need it only on the provider's web console,
+   if Tailscale ever locks you out.
 2. **The Tailscale sign-in.** Open the URL it prints, or scan the QR code with
    your iPhone, and approve the machine. It joins as `tag:hub`.
 3. **The GitHub sign-in.** Press Enter, then open `github.com/login/device` on
@@ -57,12 +55,8 @@ changes nothing.
 - An account `dev` with passwordless sudo, a password, fish as its login shell,
   and mise in `~/.local/bin`. root keeps bash.
 - Tailscale as `tag:hub`, with Tailscale SSH and auto-update. Being tagged, its
-  key doesn't expire, and the policy's SSH rule is `accept`, so SSH never stops
-  to ask for a browser re-approval. OpenSSH is stopped, disabled and masked,
-  and ufw blocks all incoming traffic except over `tailscale0` and Tailscale's
-  UDP port 41641.
-- Remote desktop: Xfce through xrdp and xorgxrdp, Firefox from Mozilla's APT
-  repository, the libraries Electron needs, and Xvfb for headless tests.
+  key doesn't expire. OpenSSH is stopped, disabled and masked, and ufw blocks
+  all incoming traffic except over `tailscale0` and Tailscale's UDP port 41641.
 - Your CLI tools from mise: atuin, bat, btop, duf, dust, eza, fd, fzf, gh
   (with the gh-dash and gh-stack extensions), jq, lazydocker, lazygit, Node
   LTS, ripgrep, starship, yazi, yq and zoxide, plus the
@@ -79,7 +73,7 @@ changes nothing.
 
 [`bootstrap.sh`](bootstrap.sh) does what has to happen before mise can run:
 the hostname, `dev`, the Tailscale sign-in and installing mise. Then it runs
-`mise bootstrap --adopt seven7thirty3five5/ubuntu-bootstrap`, which clones this
+`mise bootstrap --adopt seven7thirty3five5/bootstrap`, which clones this
 repository to `~/.config/mise` as dev's global mise config and applies
 [`config.toml`](config.toml). After that come the sign-ins that need the
 installed tools: GitHub and the coding agents. Last, it deletes root's SSH key.
@@ -91,9 +85,6 @@ From any device in your tailnet:
 ```sh
 ssh dev@kurtis-ubuntu-vps
 ```
-
-For the desktop, point an RDP client, such as Microsoft's Windows App, at
-`kurtis-ubuntu-vps` and log in as `dev` with your password.
 
 ## Day to day
 
@@ -129,7 +120,7 @@ For the desktop, point an RDP client, such as Microsoft's Windows App, at
   or as `dev` with `sudo`:
 
   ```sh
-  sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/seven7thirty3five5/ubuntu-bootstrap/main/bootstrap.sh)"
+  sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/seven7thirty3five5/bootstrap/main/bootstrap.sh)"
   ```
 
   Not `curl … | sudo sh`: when sudo's input is a pipe, Ubuntu's sudo-rs stops
@@ -152,3 +143,9 @@ For the desktop, point an RDP client, such as Microsoft's Windows App, at
 - The Antigravity CLI keeps its Google sign-in in a desktop keyring. If it
   doesn't stay signed in over SSH, its docs offer a Gemini API key or a Google
   Cloud project instead.
+
+## TODO
+
+- Maybe version-control the tailnet policy with
+  [Tailscale GitOps](https://tailscale.com/docs/gitops). For now it lives only
+  in the admin console.
