@@ -4,8 +4,8 @@
 #
 # docs/ubuntu-vps.md has the one step before mise, as root: creating dev.
 # Then dev runs `mise bootstrap`, which applies this file in one run, over the
-# provider's SSH: packages, Tailscale's sign-in, files, services, the
-# firewall, dotfiles, then tools.
+# provider's SSH: the docker group, packages, Tailscale's sign-in, files,
+# services, the firewall, dotfiles, then tools.
 
 # Packages --------------------------------------------------------------------
 
@@ -47,9 +47,19 @@ Pin: release *
 Pin-Priority: -1
 """
 
+# Docker, from its own repository, as its install guide adds it: newer than
+# Ubuntu's docker.io, and apt upgrades it in `mise run update`. The suite is
+# this release's codename, mise's default.
+[bootstrap.apt.sources.docker]
+uris = "https://download.docker.com/linux/ubuntu"
+components = "stable"
+key = "https://download.docker.com/linux/ubuntu/gpg"
+fingerprint = "9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
+
 # fish comes from the PPA above and is the login shell. ufw is the firewall's
 # backend below, and unattended-upgrades installs Ubuntu's security updates
-# every day. Rex's services come installed but stopped.
+# every day. Rex's services come installed but stopped. Docker's are the five
+# packages its install guide lists.
 [bootstrap.packages]
 "apt:build-essential" = "latest"
 "apt:git" = "latest"
@@ -59,6 +69,11 @@ Pin-Priority: -1
 "apt:fish" = "latest"
 "apt:tailscale" = "latest"
 "apt:rex" = "latest"
+"apt:docker-ce" = "latest"
+"apt:docker-ce-cli" = "latest"
+"apt:containerd.io" = "latest"
+"apt:docker-buildx-plugin" = "latest"
+"apt:docker-compose-plugin" = "latest"
 
 # Tailscale's sign-in ---------------------------------------------------------
 
@@ -68,8 +83,9 @@ Pin-Priority: -1
 # firewall. The first run's sign-in waits for you to open the link it prints,
 # or scan its QR code, and if it fails, the run stops before anything closes.
 # Later runs find Tailscale signed in and only keep Tailscale SSH on. The hook
-# runs only when the run includes the packages, so until OpenSSH is off, run
-# the whole bootstrap, not `--only` or a part's own `apply`.
+# runs only when the run includes the packages and hooks are on, so until
+# OpenSSH is off, run the whole bootstrap: not `--only`, a part's own `apply`,
+# `--no-hooks`, MISE_NO_HOOKS=1 or safe mode (MISE_SAFE=1).
 [bootstrap.hooks.post-packages]
 description = "Name the machine, and sign in to Tailscale with Tailscale SSH"
 run = '''
@@ -122,6 +138,37 @@ if [ ! -x ~/.local/bin/herdr-core ]; then
   sh -c "$installer"
 fi
 '''
+
+# Docker ----------------------------------------------------------------------
+
+# dev in the docker group, so `docker` runs without sudo. The group is as good
+# as root, which dev already is through sudo. mise applies groups and users
+# before the packages, so it makes the group Docker's package would.
+[bootstrap.groups.docker]
+system = true
+
+[bootstrap.users.dev]
+group = "dev"
+groups = ["docker"]
+
+# Docker publishes a container's ports past ufw, to the whole internet. This
+# makes it publish them on 127.0.0.1 unless you name another address, so the
+# VPS stays reachable only over Tailscale. docs/ubuntu-vps.md shows how to
+# publish one to the tailnet.
+[bootstrap.files."/etc/docker/daemon.json"]
+content = """
+{
+  "ip": "127.0.0.1"
+}
+"""
+notify = ["docker"]
+
+# A reload doesn't apply the address above, so a change to the file restarts
+# Docker. That stops its containers; those set to restart always or
+# unless-stopped start again.
+[bootstrap.services.docker]
+state = "running"
+on_change = "restart"
 
 # Services --------------------------------------------------------------------
 
@@ -179,8 +226,8 @@ description = "Update apt's packages, mise, this repository and everything they 
 run = [
 
   # full-upgrade also takes updates that need new packages, such as a new
-  # kernel, and upgrades Tailscale and Rex from their repositories. confdef and
-  # confold keep config files you changed, without asking.
+  # kernel, and upgrades Tailscale, Rex and Docker from their repositories.
+  # confdef and confold keep config files you changed, without asking.
   "sudo apt-get update",
   "sudo env DEBIAN_FRONTEND=noninteractive apt-get full-upgrade -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold",
 
@@ -188,9 +235,14 @@ run = [
   # and tools it declares. --prune-dotfiles removes the links to files this
   # repository no longer has.
   "mise bootstrap --self-update --update --upgrade --prune-dotfiles --yes",
+
+  # gh's extensions, now that mise has upgraded gh.
   "gh extension upgrade --all",
 
   # A new herdr-core takes over while its terminals keep running.
   "~/.local/bin/herdr-core update",
+
+  # Last, since any step above can bring something that needs a reboot, such
+  # as a new kernel.
   "if [ -e /var/run/reboot-required ]; then echo 'A reboot finishes this update: sudo reboot'; fi",
 ]

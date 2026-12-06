@@ -11,14 +11,16 @@ mole = "latest"
 
 # fish is the login shell (conf.d/shared.toml). mise's btop is Linux-only,
 # since btop publishes no macOS builds, so Homebrew builds it here. Sign in to
-# Tailscale from its menu bar icon. Rex and Try Omarchy aren't casks yet, so
-# they aren't here: see docs/mac-mini.md.
+# Tailscale from its menu bar icon, and open Docker Desktop once to finish its
+# setup. Rex and Try Omarchy aren't casks yet, so they aren't here: see
+# docs/mac-mini.md.
 [bootstrap.packages]
 "brew:git" = "latest"
 "brew:fish" = "latest"
 "brew:btop" = "latest"
 "brew-cask:betterdisplay" = "latest"
 "brew-cask:codexbar" = "latest"
+"brew-cask:docker-desktop" = "latest"
 "brew-cask:ghostty" = "latest"
 "brew-cask:herdr-app" = "latest"
 "brew-cask:logi-options+" = "latest"
@@ -49,6 +51,8 @@ run = [
   # and tools it declares. --prune-dotfiles removes the links to files this
   # repository no longer has.
   "mise bootstrap --self-update --update --upgrade --prune-dotfiles --yes",
+
+  # gh's extensions, now that mise has upgraded gh.
   "gh extension upgrade --all",
 
   # herdr-core, which Herdr installs, updates itself; its terminals keep

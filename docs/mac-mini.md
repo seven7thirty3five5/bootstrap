@@ -19,13 +19,15 @@ The Mac mini, macOS on Apple Silicon. Its config is
 - **From mise:** [every machine's tools](../README.md#what-every-machine-gets),
   plus mole (`mo`), which cleans up and optimizes macOS.
 - **From Homebrew:** git, fish (the login shell), btop (which publishes no
-  macOS builds for mise) and the apps: BetterDisplay, CodexBar, Ghostty,
-  Herdr, Logi Options+, Rectangle, Stats, T3 Code, Tailscale and Vorssaint.
+  macOS builds for mise) and the apps: BetterDisplay, CodexBar, Docker
+  Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Stats, T3 Code,
+  Tailscale and Vorssaint.
 - **The fish config**, linked from `dotfiles/shared/`, and git's GitHub
   sign-in through gh.
 
-Rex and Try Omarchy aren't Homebrew casks yet, so install them from their own
-sites. Once they are casks, they go in `config.mac-mini.toml`.
+Rex and Try Omarchy aren't Homebrew casks yet, so you install them by hand,
+from their own sites, as [Set it up](#set-it-up) shows. Once they are casks,
+they go in `config.mac-mini.toml`.
 
 ## Set it up
 
@@ -55,8 +57,17 @@ file that is already there, so first move any older `~/.config/mise` or
    ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env
    ```
 
-4. Sign in to Tailscale from its icon in the menu bar. Then open a new
-   terminal window, where fish is your shell, and [sign in](#sign-in).
+4. Sign in to Tailscale from its icon in the menu bar.
+
+5. Open Docker Desktop once, from Applications, and accept its terms to
+   finish its setup. Docker's engine runs inside it, so `docker` works while
+   it's running.
+
+6. Install Rex and Try Omarchy from their own sites, since they aren't
+   Homebrew casks yet. Try Omarchy runs [omarchy-vm](omarchy-vm.md).
+
+7. Open a new terminal window, where fish is your shell, and
+   [sign in](#sign-in).
 
 ## Sign in
 
@@ -101,7 +112,8 @@ which is why you run this one from `~`. It runs these steps, as
 `[tasks.update]` in `config.mac-mini.toml` lists them:
 
 1. `brew update` and `brew upgrade`: Homebrew, its formulae and the apps.
-   Apps that update themselves, such as Tailscale, are left to do that.
+   Apps that update themselves, such as Tailscale and Docker Desktop, are
+   left to do that.
 2. `mise bootstrap --self-update --update --upgrade --prune-dotfiles`: mise
    itself, then this repository (a fast-forward pull), then everything it
    declares: Homebrew packages it lacks, every mise tool at its newest

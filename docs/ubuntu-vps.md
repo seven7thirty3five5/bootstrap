@@ -21,9 +21,13 @@ over Tailscale. Its config is
 
 - **From mise:** [every machine's tools](../README.md#what-every-machine-gets).
 - **From apt:** fish 4 (the login shell, from the fish project's PPA), git,
-  Tailscale and Rex (from their own repositories), build-essential, unzip, ufw
-  and unattended-upgrades, which installs Ubuntu's security updates every day.
-  Rex's services come installed but stopped.
+  Tailscale, Rex and Docker (from their own repositories), build-essential,
+  unzip, ufw and unattended-upgrades, which installs Ubuntu's security updates
+  every day. Rex's services come installed but stopped.
+- **Docker**, running, with its Buildx and Compose plugins. dev is in the
+  docker group, so `docker` needs no sudo, and a container's ports are
+  published on `127.0.0.1` unless you name another address: see
+  [Notes](#notes).
 - **herdr-core** (`hc`), the Herdr server, which its installer puts in
   `~/.local/bin`. The installer doesn't start it.
 - **Locked down to Tailscale:** OpenSSH is masked, ufw lets in only the
@@ -69,7 +73,9 @@ Ubuntu 26.04 image. Over the provider's SSH, or its web console, as root:
 
    Once Tailscale is signed in, the run masks OpenSSH, deletes root's SSH key
    and closes the firewall to everything but Tailscale. If the sign-in fails,
-   it stops before any of that.
+   it stops before any of that. Run it as it stands: with `--only`,
+   `--no-hooks` or `MISE_NO_HOOKS=1`, the sign-in doesn't run, but OpenSSH can
+   still close.
 
 4. Keep this session open, and log in from the Mac over Tailscale SSH. Then
    [sign in](#sign-in) there, where fish is your shell.
@@ -127,7 +133,8 @@ ssh dev@kurtis-ubuntu-vps
 
 Tailscale SSH checks who you are through the tailnet, so there are no SSH keys
 to manage. The VPS's other services, such as a dev server, are reachable from
-the tailnet at `kurtis-ubuntu-vps` and from nowhere else.
+the tailnet at `kurtis-ubuntu-vps` and from nowhere else. A container's ports
+are the exception: see [Notes](#notes).
 
 ## Keep it up to date
 
@@ -142,9 +149,9 @@ In a directory whose project has its own `update` task, that one runs instead,
 which is why you run this one from `~`. It runs these steps, as
 `[tasks.update]` in `config.ubuntu-vps.toml` lists them:
 
-1. `apt-get update` and `apt-get full-upgrade`: every apt package, Tailscale
-   and Rex included, and new kernels. Config files you changed are kept,
-   without asking.
+1. `apt-get update` and `apt-get full-upgrade`: every apt package, Tailscale,
+   Rex and Docker included, and new kernels. Config files you changed are
+   kept, without asking.
 2. `mise bootstrap --self-update --update --upgrade --prune-dotfiles`: mise
    itself, then this repository (a fast-forward pull), then everything it
    declares: packages it lacks, every mise tool at its newest version, links
@@ -171,8 +178,8 @@ other tools.
 
 **A new Ubuntu release** isn't something `mise run update` does. 26.04 is a
 long-term release, supported for years. Before you move to the next one with
-`do-release-upgrade`, check that the fish PPA, Tailscale and Rex publish
-packages for it, and update `config.ubuntu-vps.toml` to match.
+`do-release-upgrade`, check that the fish PPA, Tailscale, Rex and Docker
+publish packages for it, and update `config.ubuntu-vps.toml` to match.
 
 ## Change it
 
@@ -222,7 +229,7 @@ closing OpenSSH before Tailscale SSH works.
   the name.
 - **From another repository:** declare it as a
   `[bootstrap.apt.sources.<name>]` table with its `uris`, `key` and the key's
-  `fingerprint`, as the Tailscale and Rex ones are. mise checks the key
+  `fingerprint`, as the Tailscale, Rex and Docker ones are. mise checks the key
   against the fingerprint before apt trusts it.
 - **Remove:** delete the line, then `sudo apt remove <package>` and
   `sudo apt autoremove`. mise doesn't uninstall what leaves the config.
@@ -296,8 +303,8 @@ tailscale status
 - `mise doctor` runs mise's own checks.
 - `tailscale status` shows the tailnet as the VPS sees it, and
   `sudo ufw status verbose` the firewall's rules.
-- `duf` and `dust` show disk use. `sudo apt autoremove`, `mise prune` and
-  `sudo journalctl --vacuum-time=4weeks` free space.
+- `duf` and `dust` show disk use. `sudo apt autoremove`, `mise prune`,
+  `docker system prune` and `sudo journalctl --vacuum-time=4weeks` free space.
 - `git -C ~/.config/mise status` shows changes you haven't committed.
 
 ## Recover it
@@ -336,9 +343,12 @@ That signs gh out on every machine, so sign in again on the ones you keep.
 - If an older machine in your tailnet already has the name, Tailscale calls
   the VPS `kurtis-ubuntu-vps-1`. Remove the old machine in the admin console
   and rename this one; until then, connect to the name Tailscale gave it.
-- If you install Docker, it publishes container ports past ufw, to the whole
-  internet. Publish a port on the VPS's tailnet address only, such as
-  `-p "$(tailscale ip -4)":8080:80`, or on `127.0.0.1`.
+- Docker publishes a container's ports past ufw, so `/etc/docker/daemon.json`
+  makes it publish them on `127.0.0.1` unless you name another address:
+  `-p 8080:80` reaches the container from the VPS alone. To reach it from the
+  tailnet, publish it on the VPS's tailnet address, such as
+  `-p "$(tailscale ip -4)":8080:80`. An address of `0.0.0.0` publishes it to
+  the whole internet.
 - The Antigravity CLI keeps its Google sign-in in a desktop keyring. If it
   doesn't stay signed in over SSH, its docs offer a Gemini API key or a Google
   Cloud project instead.

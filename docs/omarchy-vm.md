@@ -21,8 +21,9 @@ Omarchy owns the system and its desktop configs, and this config only adds to
 them:
 
 - **From mise:** [every machine's tools](../README.md#what-every-machine-gets).
-- **From pacman:** fish (the login shell), git and Tailscale, with tailscaled
-  running.
+- **From pacman:** fish (the login shell), git, Tailscale, and Docker with
+  its Buildx and Compose plugins, with tailscaled and Docker running. Omarchy
+  comes with Docker too; the config makes sure it stays.
 - **Rex**, from its own pacman repository, which Rex's installer adds. Its
   services come installed but stopped.
 - **herdr-core** (`hc`), the Herdr server, which its installer puts in
@@ -34,6 +35,8 @@ them:
 
 ## Set it up
 
+The VM runs in Try Omarchy, on the Mac. Try Omarchy isn't a Homebrew cask yet,
+so you install it by hand, as [the Mac's guide](mac-mini.md#set-it-up) shows.
 The tailnet policy needs `tag:vm` first: see
 [the tailnet policy](../README.md#the-tailnet-policy).
 
@@ -68,8 +71,8 @@ links a dotfile over a file that is already there, so first move any older
    ```
 
 5. Open a new terminal, where fish is your shell, and [sign in](#sign-in).
-   From the Mac, `ssh` to this machine's Tailscale name connects over
-   Tailscale SSH.
+   From the Mac, `ssh <you>@<name>` connects over Tailscale SSH, with your
+   account on this VM and the name `tailscale status` shows for it.
 
 ## Sign in
 
@@ -114,8 +117,8 @@ which is why you run this one from `~`. It runs these steps, as
 `[tasks.update]` in `config.omarchy-vm.toml` lists them:
 
 1. `omarchy-update`: the whole system at once, as Arch requires. That's
-   Omarchy, every pacman package (mise, Tailscale and Rex among them) and
-   Omarchy's migrations. It takes a snapshot first.
+   Omarchy, every pacman package (mise, Tailscale, Docker and Rex among them)
+   and Omarchy's migrations. It takes a snapshot first.
 2. `git pull --ff-only` in `~/.config/mise`: this repository.
 3. `mise upgrade`: every mise tool, at its newest version.
 4. `mise bootstrap --prune-dotfiles`: anything the config declares that the

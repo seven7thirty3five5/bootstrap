@@ -12,13 +12,21 @@
 # everything.
 
 # fish is the login shell (conf.d/shared.toml). Sign in to Tailscale as
-# tag:vm, as docs/omarchy-vm.md shows.
+# tag:vm, as docs/omarchy-vm.md shows. Omarchy comes with Docker and its
+# Buildx and Compose plugins; they're here too, so this VM keeps them whatever
+# Omarchy ships.
 [bootstrap.packages]
 "pacman:fish" = "latest"
 "pacman:git" = "latest"
 "pacman:tailscale" = "latest"
+"pacman:docker" = "latest"
+"pacman:docker-buildx" = "latest"
+"pacman:docker-compose" = "latest"
 
 [bootstrap.services.tailscaled]
+state = "running"
+
+[bootstrap.services.docker]
 state = "running"
 
 # Rex, from its own pacman repository. mise installs only from repositories
@@ -72,18 +80,23 @@ interface = "tailscale0"
 description = "Update Omarchy, then this repository, the tools it declares and herdr-core"
 run = [
 
-  # The whole system at once, as Arch requires: Omarchy, its packages (mise
-  # and Rex among them) and its migrations. It takes a snapshot first, so you
-  # can roll back from the boot menu. -y skips its confirmation.
+  # The whole system at once, as Arch requires: Omarchy, its packages (mise,
+  # Docker and Rex among them) and its migrations. It takes a snapshot first,
+  # so you can roll back from the boot menu. -y skips its confirmation.
   "omarchy-update -y",
 
-  # What `mise bootstrap --update --upgrade` does elsewhere, without touching
-  # pacman: this repository (a fast-forward only), then the tools.
+  # This repository, a fast-forward only. `mise bootstrap --update` pulls it
+  # elsewhere, but it would also refresh pacman's package lists.
   "git -C '{{ mise_config_dir }}' pull --ff-only",
-  "mise upgrade --yes",
 
-  # --prune-dotfiles removes the links to files this repository no longer has.
+  # What `mise bootstrap --upgrade` does elsewhere, without touching pacman:
+  # every tool at its newest version, then what the config declares that this
+  # VM lacks. --prune-dotfiles removes the links to files this repository no
+  # longer has.
+  "mise upgrade --yes",
   "mise bootstrap --prune-dotfiles --yes",
+
+  # gh's extensions, now that mise has upgraded gh.
   "gh extension upgrade --all",
 
   # A new herdr-core takes over while its terminals keep running.

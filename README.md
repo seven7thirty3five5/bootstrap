@@ -64,19 +64,25 @@ with a `mise.toml` you haven't trusted, mise's shim for gh would fail, and
 one gh version would break when gh upgrades.
 
 Each machine keeps its system package manager, Homebrew, pacman or apt, for
-what doesn't fit mise, such as fish, git, Tailscale, Rex and the Mac's apps.
-The machine's guide lists them.
+what doesn't fit mise, such as fish, git, Tailscale, Rex, Docker (Docker
+Desktop on the Mac) and the Mac's apps. The machine's guide lists them.
+
+Try Omarchy and Rex aren't Homebrew casks yet, so mise can't install them on
+the Mac. Install them by hand, as [its guide](docs/mac-mini.md#set-it-up)
+shows. Once they're casks, they go in `config.mac-mini.toml`.
 
 ## Where updates come from
 
-Each piece updates from where it came from, and `mise run update` runs each
-update but one: the Mac's Tailscale app updates itself.
+Each piece updates from where it came from. `mise run update` runs each update
+below but three on the Mac: the Tailscale and Docker Desktop apps update
+themselves, and Rex comes from its site until it's a cask.
 
 |                            | `mac-mini`                | `omarchy-vm`                            | `ubuntu-vps`                     |
 | -------------------------- | ------------------------- | --------------------------------------- | -------------------------------- |
 | mise and its tools         | mise                      | `omarchy-update`, then mise             | mise                             |
 | System packages            | Homebrew                  | `omarchy-update`                        | apt, and security updates daily  |
 | Tailscale                  | the app itself            | `omarchy-update`                        | apt, from Tailscale's repository |
+| Docker                     | the app itself            | `omarchy-update`                        | apt, from Docker's repository    |
 | Rex                        | from its site, for now    | `omarchy-update`, from Rex's repository | apt, from Rex's repository       |
 | herdr-core                 | `hc update`               | `herdr-core update`                     | `herdr-core update`              |
 | This repository, dotfiles  | `mise bootstrap`          | `git pull`, then `mise bootstrap`       | `mise bootstrap`                 |
@@ -90,8 +96,9 @@ Tailscale admin console, not in this repository. It needs:
 - `tag:hub` and `tag:vm` in `tagOwners`. Until then Tailscale refuses the tag,
   and `tailscale up` fails.
 - Rules that let your devices reach `tag:hub` and `tag:vm`, and Tailscale SSH
-  into them as `dev`. Make the SSH rules `accept`, not `check`, so SSH never
-  stops to ask for a browser re-approval.
+  into them as any user but root, `autogroup:nonroot`: that's `dev` on the
+  VPS, and your own account on the VM. Make the SSH rules `accept`, not
+  `check`, so SSH never stops to ask for a browser re-approval.
 
 Tagged machines' keys don't expire.
 
@@ -101,8 +108,8 @@ Tagged machines' keys don't expire.
 .
 ├── conf.d/shared.toml       # every machine: tools, environment, dotfiles, login shell, git's GitHub sign-in
 ├── config.mac-mini.toml     # Homebrew packages and apps, the update task
-├── config.omarchy-vm.toml   # pacman packages, Rex, herdr-core, Tailscale, a firewall rule, the update task
-├── config.ubuntu-vps.toml   # apt and its sources, Tailscale's sign-in, OpenSSH off, the firewall, herdr-core, the update task
+├── config.omarchy-vm.toml   # pacman packages, Rex, herdr-core, Tailscale, Docker, a firewall rule, the update task
+├── config.ubuntu-vps.toml   # apt and its sources, Tailscale's sign-in, OpenSSH off, the firewall, herdr-core, Docker, the update task
 ├── dotfiles/shared/         # linked into ~ on every machine, file by file
 ├── docs/                    # a guide for each machine
 ├── AGENTS.md                # for coding agents working here (CLAUDE.md points to it)

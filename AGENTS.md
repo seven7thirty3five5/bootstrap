@@ -17,8 +17,8 @@ and change it.
 - Packages are mise syntax: `brew:`, `brew-cask:`, `apt:` and `pacman:` entries
   in `[bootstrap.packages]`, and tools in `[tools]`, with `os = [...]` for a
   tool that only some platforms can install. A system package manager holds
-  only what mise can't install, such as fish, git, Tailscale, Rex and the
-  Mac's apps.
+  only what mise can't install, such as fish, git, Tailscale, Rex, Docker and
+  the Mac's apps.
 - gh is a mise tool. git's credential helper (`[bootstrap.settings.git]` in
   `conf.d/shared.toml`) runs it through `mise -C ~ exec`. Not through mise's
   shim, which fails in any repository with an untrusted `mise.toml`; not
@@ -50,7 +50,8 @@ and change it.
   `post-packages` hook in `config.ubuntu-vps.toml` signs in to Tailscale, with
   Tailscale SSH on, before the files, services and firewall apply, and a
   failed sign-in stops the run before anything closes. Keep it, and keep it
-  ahead of them.
+  ahead of them. It runs only in a whole run with hooks on: `--only`, a
+  part's own `apply`, `--no-hooks`, `MISE_NO_HOOKS=1` and safe mode skip it.
 - **A blank line above every comment.** Comments go on lines of their own,
   never after code, and each comment, or block of comment lines, has an empty
   line above it, except on a file's first line.
