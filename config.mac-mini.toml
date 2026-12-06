@@ -2,17 +2,21 @@
 # of conf.d/shared.toml when miserc.local.toml selects mac-mini.
 #
 # Homebrew is this machine's system package manager, as apt and pacman are on
-# the others: it holds git, fish, gh and the apps (casks). mise installs
+# the others: it holds git, fish and the apps (casks). mise installs
 # everything else, here and in conf.d/shared.toml.
 
+# mole (`mo`) cleans up and optimizes macOS.
 [tools]
-mole = "latest" # `mo` cleans up and optimizes macOS
+mole = "latest"
 
+# fish is the login shell (conf.d/shared.toml). mise's btop is Linux-only,
+# since btop publishes no macOS builds, so Homebrew builds it here. Sign in to
+# Tailscale from its menu bar icon. Rex and Try Omarchy aren't casks yet, so
+# they aren't here: see README.md's Notes.
 [bootstrap.packages]
 "brew:git" = "latest"
-"brew:fish" = "latest" # the login shell (conf.d/shared.toml)
-"brew:gh" = "latest"   # git runs it for GitHub's sign-in: /opt/homebrew/bin/gh
-"brew:btop" = "latest" # mise's btop is Linux-only: btop publishes no macOS builds
+"brew:fish" = "latest"
+"brew:btop" = "latest"
 "brew-cask:betterdisplay" = "latest"
 "brew-cask:codexbar" = "latest"
 "brew-cask:ghostty" = "latest"
@@ -21,29 +25,32 @@ mole = "latest" # `mo` cleans up and optimizes macOS
 "brew-cask:rectangle" = "latest"
 "brew-cask:stats" = "latest"
 "brew-cask:t3-code" = "latest"
-"brew-cask:tailscale-app" = "latest" # sign in from its menu bar icon
+"brew-cask:tailscale-app" = "latest"
 "brew-cask:vorssaint" = "latest"
 
-[bootstrap.brew]
 # Hand the casks mise installs to Homebrew, so `brew upgrade` (in `mise run
 # update`) keeps them current with the rest. Casks Homebrew installed stay
 # Homebrew's.
+[bootstrap.brew]
 homebrew_metadata = true
 
 # `mise run update`. Each step stops the update if it fails.
 [tasks.update]
 description = "Update Homebrew, mise, this repository and everything they install"
 run = [
+
   # Homebrew first, so the rest builds on a current system. brew upgrade skips
   # casks that update themselves, and they do. Not --greedy: Logi Options+
   # would run its installer with sudo, asking for a password.
   "brew update",
   "brew upgrade --no-ask",
+
   # mise itself, then this repository (a fast-forward only), then the packages
   # and tools it declares. --prune-dotfiles removes the links to files this
   # repository no longer has.
   "mise bootstrap --self-update --update --upgrade --prune-dotfiles --yes",
   "gh extension upgrade --all",
+
   # herdr-core, which Herdr installs, updates itself; its terminals keep
   # running.
   "if command -v hc >/dev/null; then hc update; fi",

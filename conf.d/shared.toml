@@ -9,24 +9,28 @@
 # The mise this repository was tested with. An older one stops with an error.
 min_version = "2026.11.16"
 
-[settings]
 # Dotfile sources live in this repository's dotfiles/ directory.
+[settings]
 dotfiles.root = "{{ mise_config_dir }}/dotfiles"
 
 [tools]
+
 # Runtimes, and the package managers that go with them.
 node = "lts"
 python = "latest"
 uv = "latest"
 pnpm = "latest"
-# Command-line tools. The fish config sets up starship, fzf, atuin and zoxide.
-# gh isn't here: git runs it for GitHub's sign-in, so each machine's package
-# manager installs it, at a path that stays the same across upgrades.
+
+# Command-line tools. The fish config sets up starship, fzf (0.48 or newer,
+# for `fzf --fish`), atuin and zoxide. git signs in to GitHub through gh, as
+# [bootstrap.settings.git] below sets up.
+gh = "latest"
 starship = "latest"
-fzf = "latest" # `fzf --fish` needs 0.48 or newer
+fzf = "latest"
 atuin = "latest"
 zoxide = "latest"
 bat = "latest"
+
 # btop publishes Linux builds only, so mise installs it there. Homebrew builds
 # it for the Mac (config.mac-mini.toml).
 btop = { version = "latest", os = ["linux"] }
@@ -34,36 +38,41 @@ duf = "latest"
 dust = "latest"
 eza = "latest"
 fd = "latest"
-hunk = "latest" # a terminal diff viewer, for reviewing coding agents' changes
 jq = "latest"
 lazydocker = "latest"
 lazygit = "latest"
 ripgrep = "latest"
-# `wt`: a Git worktree per task, so coding agents can work side by side. The
-# fish config adds its shell integration, which lets `wt switch` change
-# directory.
-worktrunk = "latest"
 yazi = "latest"
 yq = "latest"
+
 # The editor, EDITOR in the fish config. Not in mise's registry, so it comes
 # straight from the project's GitHub releases.
 "github:sinelaw/fresh" = "latest"
-# Coding agents. Sign in to each by hand: README.md lists how.
-claude = "latest"          # Claude Code
-codex = "latest"           # OpenAI Codex CLI
-antigravity-cli = "latest" # agy
-pi = "latest"              # Pi
+
+# Coding agents, which you sign in to by hand as README.md lists
+# (antigravity-cli is `agy`), and two tools for working with them: worktrunk
+# (`wt`) gives each task its own Git worktree, and hunk is a terminal diff
+# viewer for reviewing their changes. The fish config loads worktrunk's shell
+# integration, so `wt switch` can change directory.
+claude = "latest"
+codex = "latest"
+antigravity-cli = "latest"
+pi = "latest"
+worktrunk = "latest"
+hunk = "latest"
 
 # mise updates the coding agents with the rest of the tools (`mise run
-# update`), so their own updaters stay off.
+# update`), so their own updaters stay off: DISABLE_AUTOUPDATER for Claude
+# Code, AGY_CLI_DISABLE_AUTO_UPDATE for Antigravity.
 [env]
-DISABLE_AUTOUPDATER = "1"            # Claude Code
-AGY_CLI_DISABLE_AUTO_UPDATE = "true" # Antigravity CLI
+DISABLE_AUTOUPDATER = "1"
+AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 
 # Dotfiles: every file in dotfiles/shared/ is linked into ~ at the same path,
-# one link per file.
+# one link per file, and only files committed to Git, never strays such as
+# .DS_Store.
 [dotfile_groups.shared]
-manifest = "git" # only files committed to Git, never strays such as .DS_Store
+manifest = "git"
 
 # fish, from each machine's package manager. mise finds it by name once the
 # packages are installed, adds it to /etc/shells if it's missing, and runs
@@ -71,12 +80,26 @@ manifest = "git" # only files committed to Git, never strays such as .DS_Store
 [bootstrap.user]
 login_shell = "fish"
 
+# git signs in to GitHub through gh, which comes from [tools], so git runs it
+# through mise. `-C ~` makes mise read only this global config, never the
+# mise.toml of the repository git is working in: mise stops on one that isn't
+# trusted, which is why mise's shim for gh can't be the helper. And mise runs
+# whichever gh is installed, so upgrades never break the helper, as one
+# version's path would. The empty value first clears any helper from git's
+# system config, as `gh auth setup-git` does; don't run that command, since
+# it writes one version's path.
+[bootstrap.settings.git.credential."https://github.com"]
+helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
+
+[bootstrap.settings.git.credential."https://gist.github.com"]
+helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
+
 # mise has no section for gh extensions, so a hook adds them. They install
-# without a GitHub sign-in. gh comes from the packages, which mise installs
-# before the tools.
+# without a GitHub sign-in. Hooks don't get [tools] on PATH, so gh runs
+# through the mise that runs the hook.
 [bootstrap.hooks.post-tools]
 description = "Add the gh-dash and gh-stack extensions"
 run = [
-  "[ -d ~/.local/share/gh/extensions/gh-dash ] || gh extension install dlvhdr/gh-dash",
-  "[ -d ~/.local/share/gh/extensions/gh-stack ] || gh extension install github/gh-stack",
+  "[ -d ~/.local/share/gh/extensions/gh-dash ] || {{ mise_bin }} exec -- gh extension install dlvhdr/gh-dash",
+  "[ -d ~/.local/share/gh/extensions/gh-stack ] || {{ mise_bin }} exec -- gh extension install github/gh-stack",
 ]

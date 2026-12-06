@@ -13,9 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      # xargs fails when any file fails, unlike find's -exec ... \;, whose
+      # exit status ignores the command's.
       - name: fish syntax
-        # xargs fails when any file fails, unlike find's -exec ... \;, whose
-        # exit status ignores the command's.
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q fish

@@ -32,34 +32,42 @@ aside first.
 
 Every machine gets fish as its login shell (Catppuccin Mocha, with starship,
 fzf, atuin and zoxide), and the same tools from mise: Node LTS, Python, uv and
-pnpm, bat, btop, duf, dust, eza, fd, jq, lazydocker, lazygit, ripgrep, yazi,
-yq, the [fresh](https://github.com/sinelaw/fresh) editor as `EDITOR`, the
-coding agents Claude Code, Codex, Antigravity (`agy`) and Pi, and two tools
-for working with them: [worktrunk](https://worktrunk.dev) (`wt`), a Git
-worktree per task, and [hunk](https://hunk.dev), a diff viewer for reviewing
-their changes. mise updates the agents with the other tools, so their own
-updaters are off.
+pnpm, gh with the gh-dash and gh-stack extensions, bat, btop, duf, dust, eza,
+fd, jq, lazydocker, lazygit, ripgrep, yazi, yq, the
+[fresh](https://github.com/sinelaw/fresh) editor as `EDITOR`, the coding
+agents Claude Code, Codex, Antigravity (`agy`) and Pi, and two tools for
+working with them: [worktrunk](https://worktrunk.dev) (`wt`), a Git worktree
+per task, and [hunk](https://hunk.dev), a diff viewer for reviewing their
+changes. mise updates the agents with the other tools, so their own updaters
+are off.
 
-gh comes from each machine's package manager instead, with the gh-dash and
-gh-stack extensions. git runs gh for GitHub's sign-in, from the path that
-`gh auth setup-git` writes into git's config, and a package manager keeps that
-path the same across upgrades. mise's shim for gh, by contrast, fails in any
-repository with an untrusted `mise.toml`, so pushes from there would fail.
+git signs in to GitHub through gh. mise sets git's credential helper to run gh
+with `mise -C ~ exec`, which reads only this global config: mise's shim for gh
+would fail in any repository with a `mise.toml` you haven't trusted, and the
+path of one gh version would break when gh upgrades.
 
 Each machine keeps its system package manager for what doesn't fit mise:
 
-- **`mac-mini`:** Homebrew holds git, fish, gh, btop (which publishes no macOS
+- **`mac-mini`:** Homebrew holds git, fish, btop (which publishes no macOS
   builds for mise) and the apps: BetterDisplay, CodexBar, Ghostty, Herdr, Logi
   Options+, Rectangle, Stats, T3 Code, Tailscale and Vorssaint. Homebrew
-  upgrades the apps mise installs. mise also installs mole (`mo`).
-- **`omarchy-vm`:** pacman installs fish, git, gh and Tailscale. Omarchy's
-  configs and its firewall stay as they are; mise adds one rule that lets
-  tailnet traffic in.
-- **`ubuntu-vps`:** apt installs fish 4 (from the fish project's PPA), git, gh
-  (from GitHub's repository), build-essential, unzip, ufw and unattended
-  security updates. OpenSSH is masked, ufw lets in only `tailscale0` and
-  Tailscale's UDP port 41641, and root's SSH key is deleted. Higher
-  file-watcher limits too.
+  upgrades the apps mise installs. mise also installs mole (`mo`). Rex and Try
+  Omarchy aren't casks yet (see [Notes](#notes)).
+- **`omarchy-vm`:** pacman installs fish, git and Tailscale, and Rex from its
+  own repository. Omarchy's configs and its firewall stay as they are; mise
+  adds one rule that lets tailnet traffic in.
+- **`ubuntu-vps`:** apt installs fish 4 (from the fish project's PPA), git,
+  Tailscale and Rex (from their own repositories), build-essential, unzip, ufw
+  and unattended security updates. OpenSSH is masked, ufw lets in only
+  `tailscale0` and Tailscale's UDP port 41641, and root's SSH key is deleted.
+  Higher file-watcher limits too.
+
+The VM and the VPS also get herdr-core (`hc`), the Herdr server, which its own
+installer puts in `~/.local/bin`. Rex's services come installed but stopped.
+
+Each of these updates from where it came from, and `mise run update` runs them
+all: Tailscale and Rex upgrade with the system's packages, and herdr-core
+swaps in a new version of itself while its terminals keep running.
 
 ## Before the first run: the tailnet policy
 
@@ -138,20 +146,9 @@ In Omarchy's terminal, as yourself. Omarchy ships mise as a pacman package.
 
 ## `ubuntu-vps`
 
-The VPS changes how you reach it, from OpenSSH to Tailscale SSH, so it is set
-up in two parts.
+Over the provider's SSH, or its web console, as root:
 
-**As root, over the provider's SSH or web console:**
-
-1. Name the machine, and keep cloud-init from setting the provider's name
-   again at the next boot:
-
-   ```sh
-   hostnamectl set-hostname kurtis-ubuntu-vps
-   echo 'preserve_hostname: true' > /etc/cloud/cloud.cfg.d/99-preserve-hostname.cfg
-   ```
-
-2. Create dev, with passwordless sudo and a password. The password logs you in
+1. Create dev, with passwordless sudo and a password. The password logs you in
    on the provider's web console if Tailscale ever locks you out.
 
    ```sh
@@ -161,52 +158,50 @@ up in two parts.
    passwd dev
    ```
 
-3. Install Tailscale with [its installer](https://tailscale.com/download/linux),
-   then sign in, with Tailscale SSH, as `tag:hub`. `--qr` also shows the
-   sign-in link as a QR code, for a phone. Tailscale then updates itself.
+2. Become dev, in the same session, and install mise:
 
    ```sh
-   curl -fsSL https://tailscale.com/install.sh | sh
-   tailscale up --ssh --hostname=kurtis-ubuntu-vps --advertise-tags=tag:hub --qr
-   tailscale set --auto-update
-   ```
-
-**As dev, over Tailscale SSH** (`ssh dev@kurtis-ubuntu-vps` from a machine in
-the tailnet):
-
-4. Install mise:
-
-   ```sh
+   su - dev
    curl -fsSL https://mise.run | sh
    ```
 
-5. Run the bootstrap. chsh asks for dev's password.
+3. Run the bootstrap. Right after the packages, it names the machine
+   `kurtis-ubuntu-vps` and signs in to Tailscale, with Tailscale SSH, as
+   `tag:hub`: open the link it prints, or scan its QR code with a phone. chsh
+   asks for dev's password.
 
    ```sh
    ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E ubuntu-vps --save-env
    ```
 
-   This run masks OpenSSH, deletes root's SSH key and closes the firewall to
-   everything but Tailscale. So while OpenSSH is on, a hook stops it before it
-   changes anything, unless this is a Tailscale SSH session: getting in proves
-   that Tailscale SSH works. If ssh doesn't get in, fix the tailnet policy and
-   try again; nothing has been closed yet.
+   Once Tailscale is signed in, the run masks OpenSSH, deletes root's SSH key
+   and closes the firewall to everything but Tailscale. If the sign-in fails,
+   it stops before any of that.
 
-6. Log in again, so fish is your shell, and go through
-   [the sign-ins](#sign-ins).
+4. Keep this session open, and log in from the Mac over Tailscale SSH. Then go
+   through [the sign-ins](#sign-ins) there, where fish is your shell.
+
+   ```sh
+   ssh dev@kurtis-ubuntu-vps
+   ```
+
+   The run leaves the session it ran in connected. If Tailscale SSH doesn't let
+   you in, fix the tailnet policy while you still have that session; once it's
+   closed, the provider's web console is the only other way in.
 
 ## Sign-ins
 
 Sign-ins wait for you, and git's name and email stay out of this repository,
 so these steps are by hand. On each machine, in a new terminal:
 
-- [ ] **GitHub**, for gh and for git. `gh auth setup-git` makes git push and
-  pull over HTTPS with gh's sign-in, so no machine needs an SSH key for
-  GitHub.
+- [ ] **GitHub**, for gh and for git. mise has already set git to push and pull
+  over HTTPS with gh's sign-in, so no machine needs an SSH key for GitHub.
+  When gh offers to authenticate Git with your GitHub credentials, answer no:
+  that would point git at one gh version, until the next `mise bootstrap`
+  puts mise's helper back.
 
   ```sh
   gh auth login --hostname github.com --git-protocol https --web --scopes workflow
-  gh auth setup-git
   ```
 
   On the VPS, open the link it prints on any device, and add
@@ -235,11 +230,11 @@ Claude Code and Codex.
 ## Day to day
 
 - **`mise run update`** updates the machine: Homebrew, `omarchy-update` or apt
-  first, then mise, this repository, the packages and tools it declares, and
-  the gh extensions. Each machine's `[tasks.update]` lists its steps. The pull
-  is a fast-forward only: when your commits and GitHub's have diverged, it
-  stops for you to sort them out. In a project with its own `update` task, that
-  one runs instead, so run this one from `~`.
+  first, then mise, this repository, the packages and tools it declares, the
+  gh extensions, and herdr-core. Each machine's `[tasks.update]` lists its
+  steps. The pull is a fast-forward only: when your commits and GitHub's have
+  diverged, it stops for you to sort them out. In a project with its own
+  `update` task, that one runs instead, so run this one from `~`.
 - **See what's left:** `mise bootstrap --dry-run` shows what a run would still
   change, `mise bootstrap status` the state of each part, and `mise doctor`
   mise's own checks.
@@ -256,10 +251,10 @@ Claude Code and Codex.
 
 ```text
 .
-├── conf.d/shared.toml       # every machine: tools, environment, dotfiles, login shell
+├── conf.d/shared.toml       # every machine: tools, environment, dotfiles, login shell, git's GitHub sign-in
 ├── config.mac-mini.toml     # Homebrew packages and apps, the update task
-├── config.omarchy-vm.toml   # pacman packages, Tailscale, a firewall rule, the update task
-├── config.ubuntu-vps.toml   # the lockout guard, apt, OpenSSH off, the firewall, the update task
+├── config.omarchy-vm.toml   # pacman packages, Rex, herdr-core, Tailscale, a firewall rule, the update task
+├── config.ubuntu-vps.toml   # apt and its sources, Tailscale's sign-in, OpenSSH off, the firewall, herdr-core, the update task
 ├── dotfiles/shared/         # linked into ~ on every machine, file by file
 ├── AGENTS.md                # for coding agents working here (CLAUDE.md points to it)
 └── .github/workflows/ci.yml # one lint job
@@ -271,9 +266,10 @@ writes, `miserc.local.toml`, which names the machine, and any
 
 ## Recovery on the VPS
 
-- **Tailscale SSH doesn't let you in:** open the provider's web console and log
-  in as `dev` with your password. `tailscale status` shows what's wrong, and
-  this signs the machine in again:
+- **Tailscale SSH doesn't let you in:** use the first run's session, if it's
+  still open, or the provider's web console, where you log in as `dev` with
+  your password. `tailscale status` shows what's wrong, and this signs the
+  machine in again:
 
   ```sh
   sudo tailscale up --ssh --hostname=kurtis-ubuntu-vps --advertise-tags=tag:hub --force-reauth
@@ -283,6 +279,9 @@ writes, `miserc.local.toml`, which names the machine, and any
 
 ## Notes
 
+- **Rex** and **Try Omarchy** aren't Homebrew casks yet, so the Mac's config
+  can't install them: install them from their own sites. Once they are casks,
+  they go in `config.mac-mini.toml`.
 - If an older machine in your tailnet already has the name, Tailscale calls
   the VPS `kurtis-ubuntu-vps-1`. Remove the old machine in the admin console
   and rename this one; until then, connect to the name Tailscale gave it.

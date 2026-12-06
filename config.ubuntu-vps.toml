@@ -2,31 +2,10 @@
 # reached only over Tailscale. mise reads this file on top of
 # conf.d/shared.toml when miserc.local.toml selects ubuntu-vps.
 #
-# README.md has the steps that come before mise: as root, over the provider's
-# SSH, the hostname, the dev account and Tailscale. Then, as dev over
-# Tailscale SSH, `mise bootstrap` applies this file: packages, files,
-# services, the firewall, dotfiles, then tools.
-
-# The lockout guard -----------------------------------------------------------
-
-# This file turns OpenSSH off, so while OpenSSH is on, a run goes ahead only
-# in a Tailscale SSH session: getting in that way proves that Tailscale SSH
-# works. Tailscale SSH sets SSH_CONNECTION as OpenSSH does, with one of this
-# machine's Tailscale addresses as the server address. Once OpenSSH is off,
-# every run goes ahead. The hook runs before anything changes, but only when
-# the run includes the packages: while OpenSSH is on, run the whole bootstrap,
-# not `--only` or a part's own `apply`, which skip it.
-[bootstrap.hooks.pre-packages]
-description = "Check that OpenSSH is off or this is a Tailscale SSH session"
-run = '''
-if systemctl is-active --quiet ssh.socket || systemctl is-active --quiet ssh.service; then
-  server=$(printf '%s\n' "${SSH_CONNECTION:-}" | awk '{ print $3 }')
-  if [ -z "$server" ] || ! tailscale ip 2>/dev/null | grep -qxF "$server"; then
-    echo "OpenSSH is on, and this isn't a Tailscale SSH session. This run turns OpenSSH off, so it goes ahead only over Tailscale SSH: connect with 'ssh dev@kurtis-ubuntu-vps' and run it again. Nothing has changed yet." >&2
-    exit 1
-  fi
-fi
-'''
+# README.md has the one step before mise, as root: creating dev. Then dev
+# runs `mise bootstrap`, which applies this file in one run, over the
+# provider's SSH: packages, Tailscale's sign-in, files, services, the
+# firewall, dotfiles, then tools.
 
 # Packages --------------------------------------------------------------------
 
@@ -36,28 +15,78 @@ fi
 ppa = "fish-shell/release-4"
 fingerprint = "88421E703EDC7AF54967DED473C9FCC9E2BB48DA"
 
-# gh from GitHub's own repository, as cli/cli's docs/install_linux.md gives it,
-# with the two signing keys that page lists.
-[bootstrap.apt.sources.github-cli]
-uris = "https://cli.github.com/packages"
-suites = "stable"
-components = "main"
-key = "https://cli.github.com/packages/githubcli-archive-keyring.gpg"
-fingerprint = [
-  "2C6106201985B60E6C7AC87323F3D4EA75716059",
-  "7F38BBB59D064DBCB3D84D725612B36462313325",
-]
+# Tailscale, from its own repository, as its installer adds it. The suite is
+# this release's codename, mise's default. apt upgrades it in `mise run
+# update`. Tailscale's own auto-update stays off: it expects the file its
+# installer writes, tailscale.list, not mise's.
+[bootstrap.apt.sources.tailscale]
+uris = "https://pkgs.tailscale.com/stable/ubuntu"
+key = "https://pkgs.tailscale.com/stable/ubuntu/resolute.noarmor.gpg"
+fingerprint = "2596A99EAAB33821893C0A79458CA832957F5868"
 
+# Rex, from its own repository, as its installer adds it.
+[bootstrap.apt.sources.rex]
+uris = "https://pkgs.superlogical.com/rex/apt"
+suites = "stable"
+key = "https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg"
+fingerprint = "E28636AC71905C6DDE40C1EDFAA6B80F641307A7"
+
+# Ubuntu has an unrelated package also named rex, a Perl automation tool,
+# whose version sorts above Rex's. This pin, the one Rex's installer writes,
+# makes apt take rex from Rex's repository only, even when unattended-upgrades
+# runs. It goes in before the packages.
+[bootstrap.files."/etc/apt/preferences.d/rex"]
+phase = "pre-packages"
+content = """
+Package: rex
+Pin: origin pkgs.superlogical.com
+Pin-Priority: 1001
+
+Package: rex
+Pin: release *
+Pin-Priority: -1
+"""
+
+# fish comes from the PPA above and is the login shell. ufw is the firewall's
+# backend below, and unattended-upgrades installs Ubuntu's security updates
+# every day. Rex's services come installed but stopped.
 [bootstrap.packages]
 "apt:build-essential" = "latest"
 "apt:git" = "latest"
-"apt:gh" = "latest" # from GitHub's repository above; git runs it for GitHub's sign-in
 "apt:unzip" = "latest"
-"apt:unattended-upgrades" = "latest" # Ubuntu's default security updates
-"apt:ufw" = "latest"                 # the firewall backend below
-"apt:fish" = "latest"                # from the fish PPA above; the login shell
+"apt:unattended-upgrades" = "latest"
+"apt:ufw" = "latest"
+"apt:fish" = "latest"
+"apt:tailscale" = "latest"
+"apt:rex" = "latest"
+
+# Tailscale's sign-in ---------------------------------------------------------
+
+# This file turns OpenSSH off and closes the firewall to everything but
+# Tailscale, so Tailscale has to be signed in, with Tailscale SSH on, first.
+# This hook runs right after the packages, before the files, services and
+# firewall. The first run's sign-in waits for you to open the link it prints,
+# or scan its QR code, and if it fails, the run stops before anything closes.
+# Later runs find Tailscale signed in and only keep Tailscale SSH on. The hook
+# runs only when the run includes the packages, so until OpenSSH is off, run
+# the whole bootstrap, not `--only` or a part's own `apply`.
+[bootstrap.hooks.post-packages]
+description = "Name the machine, and sign in to Tailscale with Tailscale SSH"
+run = '''
+[ "$(hostname)" = kurtis-ubuntu-vps ] || sudo hostnamectl set-hostname kurtis-ubuntu-vps
+sudo systemctl enable --now tailscaled
+if ! tailscale status >/dev/null 2>&1; then
+  sudo tailscale up --ssh --hostname=kurtis-ubuntu-vps --advertise-tags=tag:hub --qr
+fi
+sudo tailscale set --ssh
+'''
 
 # Files -----------------------------------------------------------------------
+
+# Keeps cloud-init from setting the provider's name for the machine again at
+# the next boot.
+[bootstrap.files."/etc/cloud/cloud.cfg.d/99-preserve-hostname.cfg"]
+content = "preserve_hostname: true\n"
 
 [bootstrap.files."/etc/sysctl.d/90-inotify.conf"]
 content = """
@@ -68,24 +97,41 @@ fs.inotify.max_user_instances = 1024
 
 # Nobody logs in as root from here on: dev does, over Tailscale SSH or the
 # provider's web console, and uses sudo. So root's SSH key goes. Files come
-# after the packages, so this waits for the lockout guard.
+# after Tailscale's sign-in, so this waits for it.
 [bootstrap.files."/root/.ssh/authorized_keys"]
 state = "absent"
 
-# mise has no section that loads sysctl settings, so a hook does. It runs after
-# the files step on every bootstrap, and loading the same values changes nothing.
+# mise has no section that loads sysctl settings, so a hook does. It runs
+# after the files step on every bootstrap, and loading the same values
+# changes nothing.
 [bootstrap.hooks.final]
 description = "Load the inotify limits"
 run = "sudo sysctl --quiet --load=/etc/sysctl.d/90-inotify.conf"
+
+# herdr-core ------------------------------------------------------------------
+
+# herdr-core (`hc`), the Herdr server. It isn't a package: its installer puts
+# it in ~/.local/bin, and `herdr-core update`, in `mise run update`, swaps in
+# a new version while its terminals keep running, so it stays out of [tools].
+# The hook only installs it the first time.
+[bootstrap.hooks.post-tools]
+description = "Install herdr-core"
+run = '''
+if [ ! -x ~/.local/bin/herdr-core ]; then
+  installer=$(curl -fsSL https://releases.herdr.dev/core/install.sh)
+  sh -c "$installer"
+fi
+'''
 
 # Services --------------------------------------------------------------------
 
 [bootstrap.services.tailscaled]
 state = "running"
 
-# Tailscale SSH replaces OpenSSH. The lockout guard above lets this happen only
-# once Tailscale SSH has let you in. An OpenSSH session that is still open
-# survives: ssh.service uses KillMode=process.
+# Tailscale SSH replaces OpenSSH, once the hook above has signed in to
+# Tailscale. The OpenSSH session the first run started in stays connected,
+# since ssh.service uses KillMode=process: keep it until
+# `ssh dev@kurtis-ubuntu-vps` gets in from another machine.
 [bootstrap.services."ssh.socket"]
 state = "stopped"
 enabled = false
@@ -104,12 +150,15 @@ masked = true
 backend = "ufw"
 default_incoming = "deny"
 default_outgoing = "allow"
-# These rules are the whole policy: drop any UFW rules the provider's image had.
+
+# These rules are the whole policy: drop any rules the provider's image had.
 exclusive = true
+
 # Over SSH, mise refuses a deny policy unless a rule without an interface
-# covers the session. Tailscale SSH sessions never pass through this firewall,
-# since tailscaled handles them itself, and the provider's web console is the
-# way in if Tailscale ever fails.
+# covers the session. The first run's OpenSSH session is an established
+# connection, which ufw keeps. Tailscale SSH sessions never pass through this
+# firewall, since tailscaled handles them itself, and the provider's web
+# console is the way in if Tailscale ever fails.
 allow_lockout = true
 
 [[bootstrap.linux.firewall.rules]]
@@ -128,14 +177,20 @@ protocol = "udp"
 [tasks.update]
 description = "Update apt's packages, mise, this repository and everything they install"
 run = [
+
   # full-upgrade also takes updates that need new packages, such as a new
-  # kernel. confdef and confold keep config files you changed, without asking.
+  # kernel, and upgrades Tailscale and Rex from their repositories. confdef and
+  # confold keep config files you changed, without asking.
   "sudo apt-get update",
   "sudo env DEBIAN_FRONTEND=noninteractive apt-get full-upgrade -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold",
+
   # mise itself, then this repository (a fast-forward only), then the packages
   # and tools it declares. --prune-dotfiles removes the links to files this
   # repository no longer has.
   "mise bootstrap --self-update --update --upgrade --prune-dotfiles --yes",
   "gh extension upgrade --all",
+
+  # A new herdr-core takes over while its terminals keep running.
+  "~/.local/bin/herdr-core update",
   "if [ -e /var/run/reboot-required ]; then echo 'A reboot finishes this update: sudo reboot'; fi",
 ]

@@ -16,16 +16,21 @@ can't take.
 - Packages are mise syntax: `brew:`, `brew-cask:`, `apt:` and `pacman:` entries
   in `[bootstrap.packages]`, and tools in `[tools]`, with `os = [...]` for a
   tool that only some platforms can install. A system package manager holds
-  only what mise can't, and gh: git runs gh from the path in its config, which
-  has to survive upgrades, and mise's shim fails in any repository with an
-  untrusted `mise.toml`.
+  only what mise can't install, such as fish, git, Tailscale, Rex and the
+  Mac's apps.
+- gh is a mise tool. git's credential helper (`[bootstrap.settings.git]` in
+  `conf.d/shared.toml`) runs it through `mise -C ~ exec`: never through mise's
+  shim, which fails in any repository with an untrusted `mise.toml`, nor from
+  one version's path, which an upgrade removes.
+- Software that replaces itself in place, such as herdr-core, installs once
+  from a hook, and the machine's update task runs its own updater.
 - `config.toml` and `*.local.toml` belong to one machine and stay out of Git.
 
 ## Rules
 
 - **Declarative first.** What mise can declare goes in the configs. What it
-  can't, such as the sign-ins, git's name and email, and the VPS's steps as
-  root, goes in README.md as steps to follow, not in a script.
+  can't, such as the sign-ins, git's name and email, and creating the VPS's
+  dev account, goes in README.md as steps to follow, not in a script.
 - **Everything runs again.** Hooks run on every `mise bootstrap`, and the
   update tasks on every `mise run update`, so each one is safe to repeat.
 - **Only committed files deploy** (`manifest = "git"`): `git add` a new dotfile
@@ -35,11 +40,14 @@ can't take.
   `mise bootstrap packages upgrade` refresh pacman's database and upgrade a few
   packages: a partial upgrade, which Arch doesn't support. Its update task
   never uses them.
-- **On `ubuntu-vps`, OpenSSH goes only from a Tailscale SSH session.** The
-  `pre-packages` hook in `config.ubuntu-vps.toml` is the lockout guard: while
-  OpenSSH is on, it stops the run unless `SSH_CONNECTION`'s server address is
-  one of `tailscale ip`'s. Keep it, and keep it ahead of everything the run
-  changes.
+- **On `ubuntu-vps`, OpenSSH closes only after Tailscale is signed in.** The
+  `post-packages` hook in `config.ubuntu-vps.toml` signs in to Tailscale, with
+  Tailscale SSH on, before the files, services and firewall apply, and a
+  failed sign-in stops the run before anything closes. Keep it, and keep it
+  ahead of them.
+- **A blank line above every comment.** Comments go on lines of their own,
+  never after code, and each comment, or block of comment lines, has an empty
+  line above it, except on a file's first line.
 - **Nothing private.** No secrets, tokens, email addresses, IP addresses or
   tailnet names; nothing personal beyond the machine names and the GitHub URL.
   Paths use `$HOME` or `~`.

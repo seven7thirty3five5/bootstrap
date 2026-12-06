@@ -11,20 +11,50 @@
 # support. `mise run update` runs omarchy-update instead, which upgrades
 # everything.
 
+# fish is the login shell (conf.d/shared.toml). Sign in to Tailscale as
+# tag:vm, as README.md shows.
 [bootstrap.packages]
-"pacman:fish" = "latest" # the login shell (conf.d/shared.toml)
+"pacman:fish" = "latest"
 "pacman:git" = "latest"
-"pacman:github-cli" = "latest" # gh, which git runs for GitHub's sign-in
-"pacman:tailscale" = "latest"  # sign in as tag:vm, as README.md shows
+"pacman:tailscale" = "latest"
 
 [bootstrap.services.tailscaled]
 state = "running"
+
+# Rex, from its own pacman repository. mise installs only from repositories
+# pacman already reads, and adding Rex's means trusting its signing key and
+# refreshing its package list alone, so that nothing else upgrades. Rex's
+# installer does exactly that on Omarchy, and omarchy-update upgrades Rex from
+# then on. The hook runs the installer only when Rex is missing, or when
+# `omarchy refresh pacman` has dropped its repository from /etc/pacman.conf.
+[bootstrap.hooks.post-packages]
+description = "Install Rex from its repository"
+run = '''
+if ! pacman -Q rex >/dev/null 2>&1 || ! grep -qxF 'Include = /etc/pacman.d/rex.conf' /etc/pacman.conf; then
+  installer=$(curl -fsSL https://pkgs.superlogical.com/rex/install.sh)
+  sh -c "$installer"
+fi
+'''
+
+# herdr-core (`hc`), the Herdr server. It isn't a package: its installer puts
+# it in ~/.local/bin, and `herdr-core update`, in `mise run update`, swaps in
+# a new version while its terminals keep running, so it stays out of [tools].
+# The hook only installs it the first time.
+[bootstrap.hooks.post-tools]
+description = "Install herdr-core"
+run = '''
+if [ ! -x ~/.local/bin/herdr-core ]; then
+  installer=$(curl -fsSL https://releases.herdr.dev/core/install.sh)
+  sh -c "$installer"
+fi
+'''
 
 # Omarchy's firewall (UFW, denying incoming connections except LocalSend's and
 # Docker's DNS) stays as it is: without `exclusive`, mise only adds its own
 # rules.
 [bootstrap.linux.firewall]
 backend = "ufw"
+
 # Over SSH, mise refuses a deny policy unless a rule without an interface
 # covers the session. Tailscale SSH sessions never pass through this firewall,
 # since tailscaled handles them itself, so `mise run update` over Tailscale SSH
@@ -39,17 +69,23 @@ interface = "tailscale0"
 
 # `mise run update`. Each step stops the update if it fails.
 [tasks.update]
-description = "Update Omarchy, then this repository and the tools it declares"
+description = "Update Omarchy, then this repository, the tools it declares and herdr-core"
 run = [
+
   # The whole system at once, as Arch requires: Omarchy, its packages (mise
-  # among them) and its migrations. It takes a snapshot first, so you can roll
-  # back from the boot menu. -y skips its confirmation.
+  # and Rex among them) and its migrations. It takes a snapshot first, so you
+  # can roll back from the boot menu. -y skips its confirmation.
   "omarchy-update -y",
+
   # What `mise bootstrap --update --upgrade` does elsewhere, without touching
   # pacman: this repository (a fast-forward only), then the tools.
   "git -C '{{ mise_config_dir }}' pull --ff-only",
   "mise upgrade --yes",
+
   # --prune-dotfiles removes the links to files this repository no longer has.
   "mise bootstrap --prune-dotfiles --yes",
   "gh extension upgrade --all",
+
+  # A new herdr-core takes over while its terminals keep running.
+  "~/.local/bin/herdr-core update",
 ]
