@@ -10,8 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: ShellCheck
-        run: shellcheck -s dash install.sh
       - name: fish syntax
         run: |
           sudo apt-get install -y -q fish

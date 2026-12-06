@@ -1,10 +1,13 @@
 # Every machine. This repository is the global mise config (~/.config/mise),
 # so mise reads this file everywhere, then config.<machine>.toml for the
-# machine that miserc.local.toml names (install.sh writes it on the first run).
-# A machine's file overrides this one.
+# machine that miserc.local.toml names (`--save-env` writes it on the first
+# run). A machine's file overrides this one.
 #
-# After changing it, apply it with `mise bootstrap`, or run `update`.
+# After changing it, apply it with `mise bootstrap`, or run `mise run update`.
 # Docs: https://mise.jdx.dev/bootstrap.html
+
+# The mise this repository was tested with. An older one stops with an error.
+min_version = "2026.11.16"
 
 [settings]
 # Dotfile sources live in this repository's dotfiles/ directory.
@@ -17,7 +20,8 @@ python = "latest"
 uv = "latest"
 pnpm = "latest"
 # Command-line tools. The fish config sets up starship, fzf, atuin and zoxide.
-gh = "latest" # install.sh signs it in; a hook below adds gh-dash and gh-stack
+# gh isn't here: git runs it for GitHub's sign-in, so each machine's package
+# manager installs it, at a path that stays the same across upgrades.
 starship = "latest"
 fzf = "latest" # `fzf --fish` needs 0.48 or newer
 atuin = "latest"
@@ -39,30 +43,35 @@ yq = "latest"
 # The editor, EDITOR in the fish config. Not in mise's registry, so it comes
 # straight from the project's GitHub releases.
 "github:sinelaw/fresh" = "latest"
-# Coding agents. install.sh signs them in.
+# Coding agents. Sign in to each by hand: README.md lists how.
 claude = "latest"          # Claude Code
 codex = "latest"           # OpenAI Codex CLI
 antigravity-cli = "latest" # agy
 pi = "latest"              # Pi
 
-# mise updates the coding agents with the rest of the tools (`update`), so
-# their own updaters stay off.
+# mise updates the coding agents with the rest of the tools (`mise run
+# update`), so their own updaters stay off.
 [env]
 DISABLE_AUTOUPDATER = "1"            # Claude Code
 AGY_CLI_DISABLE_AUTO_UPDATE = "true" # Antigravity CLI
 
 # Dotfiles: every file in dotfiles/shared/ is linked into ~ at the same path,
-# one link per file. config.<machine>.toml adds dotfiles/<machine>/ the same
-# way. The two can't hold the same file: mise stops before writing anything.
+# one link per file.
 [dotfile_groups.shared]
 manifest = "git" # only files committed to Git, never strays such as .DS_Store
 
+# fish, from each machine's package manager. mise finds it by name once the
+# packages are installed, adds it to /etc/shells if it's missing, and runs
+# chsh, which asks for your password.
+[bootstrap.user]
+login_shell = "fish"
+
 # mise has no section for gh extensions, so a hook adds them. They install
-# without a GitHub sign-in, which install.sh asks for after this run. Hooks
-# don't get mise's tools on PATH, so gh runs through `mise exec`.
+# without a GitHub sign-in. gh comes from the packages, which mise installs
+# before the tools.
 [bootstrap.hooks.post-tools]
 description = "Add the gh-dash and gh-stack extensions"
 run = [
-  "[ -d ~/.local/share/gh/extensions/gh-dash ] || mise exec -- gh extension install dlvhdr/gh-dash",
-  "[ -d ~/.local/share/gh/extensions/gh-stack ] || mise exec -- gh extension install github/gh-stack",
+  "[ -d ~/.local/share/gh/extensions/gh-dash ] || gh extension install dlvhdr/gh-dash",
+  "[ -d ~/.local/share/gh/extensions/gh-stack ] || gh extension install github/gh-stack",
 ]

@@ -2,50 +2,51 @@
 
 This repository is the global mise config of three machines: `mac-mini`,
 `omarchy-vm` and `ubuntu-vps`. On each one it is a live Git checkout at
-`~/.config/mise`, and the dotfiles in `~` are symlinks into `dotfiles/`, so an
-edit here is an edit on the machine. README.md covers what each machine gets.
+`~/.config/mise`, which `mise bootstrap --adopt` made, and the dotfiles in `~`
+are symlinks into `dotfiles/shared/`, so an edit here is an edit on the
+machine. README.md is the runbook: what each machine gets, and the steps mise
+can't take.
 
 ## Where a change goes
 
 - Every machine: `conf.d/shared.toml` and `dotfiles/shared/`.
-- One machine: `config.<machine>.toml` and `dotfiles/<machine>/`. A machine's
-  dotfiles only add files: mise refuses two groups that write the same target.
-  For a per-machine fish setting, add a file only that machine has, such as
-  `conf.d/<machine>.fish`.
+- One machine: `config.<machine>.toml`. Dotfiles are the same on every
+  machine; a file that only one machine needs is a `[dotfiles]` entry in its
+  config.
 - Packages are mise syntax: `brew:`, `brew-cask:`, `apt:` and `pacman:` entries
   in `[bootstrap.packages]`, and tools in `[tools]`, with `os = [...]` for a
   tool that only some platforms can install. A system package manager holds
-  only what mise can't.
+  only what mise can't, and gh: git runs gh from the path in its config, which
+  has to survive upgrades, and mise's shim fails in any repository with an
+  untrusted `mise.toml`.
 - `config.toml` and `*.local.toml` belong to one machine and stay out of Git.
 
 ## Rules
 
-- **Idempotent everywhere.** Each install.sh step checks first and reports
-  `already` when there is nothing to do. Hooks run on every `mise bootstrap`,
-  including each `update`, so each guards itself.
-- **Prompts live in install.sh.** Sign-ins and anything else that waits for
-  input go there, so `mise bootstrap --yes` runs unattended.
-- **install.sh is POSIX sh** that dash runs, all inside `setup`, which the last
-  line calls, so a cut-off download runs nothing. Under `curl | sh` stdin is the
-  script, so interactive commands read `/dev/tty`.
+- **Declarative first.** What mise can declare goes in the configs. What it
+  can't, such as the sign-ins, git's name and email, and the VPS's steps as
+  root, goes in README.md as steps to follow, not in a script.
+- **Everything runs again.** Hooks run on every `mise bootstrap`, and the
+  update tasks on every `mise run update`, so each one is safe to repeat.
 - **Only committed files deploy** (`manifest = "git"`): `git add` a new dotfile
   before `mise bootstrap` links it.
 - **On `omarchy-vm`, the whole system upgrades together** through
-  `omarchy-update`. `mise bootstrap --update` and `mise bootstrap packages
-  upgrade` refresh pacman's database and upgrade a few packages: a partial
-  upgrade, which Arch doesn't support.
+  `omarchy-update`. `mise bootstrap --update`, `mise bootstrap --upgrade` and
+  `mise bootstrap packages upgrade` refresh pacman's database and upgrade a few
+  packages: a partial upgrade, which Arch doesn't support. Its update task
+  never uses them.
 - **On `ubuntu-vps`, OpenSSH goes only from a Tailscale SSH session.** The
-  second install.sh run checks `SSH_CONNECTION` against `tailscale ip` while
-  OpenSSH is up; that check is the lockout guard, so keep it in front of the
-  bootstrap.
+  `pre-packages` hook in `config.ubuntu-vps.toml` is the lockout guard: while
+  OpenSSH is on, it stops the run unless `SSH_CONNECTION`'s server address is
+  one of `tailscale ip`'s. Keep it, and keep it ahead of everything the run
+  changes.
 - **Nothing private.** No secrets, tokens, email addresses, IP addresses or
   tailnet names; nothing personal beyond the machine names and the GitHub URL.
-  Paths use `$HOME`, and git's identity comes from the GitHub account at run
-  time.
+  Paths use `$HOME` or `~`.
 
 ## Check a change
 
-- `shellcheck -s dash install.sh`, and `fish --no-execute` on each fish file.
+- `fish --no-execute` on each fish file.
 - Dry-run a machine's config with throwaway mise directories and home, so
   nothing on the real machine changes:
 
@@ -56,8 +57,11 @@ edit here is an edit on the machine. README.md covers what each machine gets.
       mise -C "$t" bootstrap -E mac-mini --dry-run
   ```
 
-  Stage new files first: the dry run sees only files in Git's index. On macOS
-  the Linux configs skip their Linux-only parts, so this checks their syntax
-  and dotfiles, not their packages.
-- CI runs one lint job: shellcheck, fish's syntax check, actionlint, gitleaks,
-  and the configs against mise's latest schema.
+  Stage new files first: the dry run sees only files in Git's index. It prints
+  the hooks instead of running them. On macOS the Linux configs skip their
+  Linux-only parts, so this checks their syntax and dotfiles, not their
+  packages.
+- Never run `mise bootstrap` for real to try a change: the VPS's config masks
+  OpenSSH and closes the firewall to everything but Tailscale.
+- CI runs one lint job: fish's syntax check, actionlint, gitleaks, and the
+  configs against mise's latest schema.

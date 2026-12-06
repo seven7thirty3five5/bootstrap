@@ -5,22 +5,17 @@
 # Omarchy owns the system and its desktop configs, and this file only adds to
 # them. pacman installs what doesn't fit mise.
 #
-# Never run `mise bootstrap --update` or `mise bootstrap packages upgrade`
-# here: they refresh pacman's database, then install or upgrade only the
-# packages below, a partial upgrade Arch doesn't support. `update` runs
-# omarchy-update first, which upgrades everything.
+# Never run `mise bootstrap --update`, `mise bootstrap --upgrade` or
+# `mise bootstrap packages upgrade` here: they refresh pacman's database, then
+# install or upgrade only the packages below, a partial upgrade Arch doesn't
+# support. `mise run update` runs omarchy-update instead, which upgrades
+# everything.
 
 [bootstrap.packages]
-"pacman:fish" = "latest" # the login shell, below
+"pacman:fish" = "latest" # the login shell (conf.d/shared.toml)
 "pacman:git" = "latest"
-"pacman:tailscale" = "latest" # install.sh signs it in, with Tailscale SSH, as tag:vm
-
-# fish becomes the login shell once it is installed and listed in /etc/shells.
-# A hook, because [bootstrap.user] runs chsh as you, which asks for your
-# password; sudo needs none here.
-[bootstrap.hooks.post-packages]
-description = "Make fish the login shell"
-run = 'user=$(id -un); [ "$(getent passwd "$user" | cut -d: -f7)" = /usr/bin/fish ] || { grep -qx /usr/bin/fish /etc/shells && sudo chsh -s /usr/bin/fish "$user"; }'
+"pacman:github-cli" = "latest" # gh, which git runs for GitHub's sign-in
+"pacman:tailscale" = "latest"  # sign in as tag:vm, as README.md shows
 
 [bootstrap.services.tailscaled]
 state = "running"
@@ -32,7 +27,8 @@ state = "running"
 backend = "ufw"
 # Over SSH, mise refuses a deny policy unless a rule without an interface
 # covers the session. Tailscale SSH sessions never pass through this firewall,
-# since tailscaled handles them itself, so `update` over Tailscale SSH is safe.
+# since tailscaled handles them itself, so `mise run update` over Tailscale SSH
+# is safe.
 allow_lockout = true
 
 # Tailnet traffic, such as a dev server here that the Mac opens. Tailscale SSH
@@ -41,6 +37,19 @@ allow_lockout = true
 name = "tailnet"
 interface = "tailscale0"
 
-# dotfiles/omarchy-vm/: this machine's own dotfiles, next to dotfiles/shared/.
-[dotfile_groups.omarchy-vm]
-manifest = "git"
+# `mise run update`. Each step stops the update if it fails.
+[tasks.update]
+description = "Update Omarchy, then this repository and the tools it declares"
+run = [
+  # The whole system at once, as Arch requires: Omarchy, its packages (mise
+  # among them) and its migrations. It takes a snapshot first, so you can roll
+  # back from the boot menu. -y skips its confirmation.
+  "omarchy-update -y",
+  # What `mise bootstrap --update --upgrade` does elsewhere, without touching
+  # pacman: this repository (a fast-forward only), then the tools.
+  "git -C '{{ mise_config_dir }}' pull --ff-only",
+  "mise upgrade --yes",
+  # --prune-dotfiles removes the links to files this repository no longer has.
+  "mise bootstrap --prune-dotfiles --yes",
+  "gh extension upgrade --all",
+]

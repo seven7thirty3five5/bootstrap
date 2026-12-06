@@ -1,71 +1,62 @@
 # bootstrap
 
-Setup and dotfiles for my three machines, one command each:
+Setup and dotfiles for my three machines. This repository is their global mise
+config: on each machine it is a Git checkout at `~/.config/mise`, and
+`mise bootstrap` applies it.
 
-| Machine      | What it is                                                | Run it                            |
-| ------------ | --------------------------------------------------------- | --------------------------------- |
-| `mac-mini`   | The Mac mini, macOS on Apple Silicon                      | as yourself, in a terminal there  |
-| `omarchy-vm` | Omarchy (Arch Linux) in Try Omarchy, a VM on the Mac mini | as yourself, in Omarchy's terminal |
-| `ubuntu-vps` | `kurtis-ubuntu-vps`, a headless Ubuntu 26.04 dev box      | as root, then as dev ([below](#the-vps-in-two-runs)) |
+| Machine      | What it is                                                | Set it up                             |
+| ------------ | --------------------------------------------------------- | ------------------------------------- |
+| `mac-mini`   | The Mac mini, macOS on Apple Silicon                      | [as yourself](#mac-mini)              |
+| `omarchy-vm` | Omarchy (Arch Linux) in Try Omarchy, a VM on the Mac mini | [in Omarchy's terminal](#omarchy-vm)  |
+| `ubuntu-vps` | `kurtis-ubuntu-vps`, a headless Ubuntu 26.04 dev box      | [as root, then as dev](#ubuntu-vps)   |
+
+On each one, the setup is one command, with a few steps before and after it
+for what mise can't declare, such as the sign-ins:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/seven7thirty3five5/bootstrap/main/install.sh | sh -s -- <machine>
+mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env
 ```
 
-[`install.sh`](install.sh) does what has to happen before mise can run, clones
-this repository to `~/.config/mise`, where it is mise's global config, and runs
-`mise bootstrap`. That applies [`conf.d/shared.toml`](conf.d/shared.toml) and
-the machine's `config.<machine>.toml`. Last come the sign-ins: GitHub, Claude
-Code, Codex, Antigravity and Pi. Ctrl-C skips one, and the next run asks again.
+It clones this repository to `~/.config/mise`, where it is mise's global
+config, and applies [`conf.d/shared.toml`](conf.d/shared.toml) and the
+machine's `config.<machine>.toml`. `--save-env` writes the machine's name to
+`miserc.local.toml`, so from then on `mise bootstrap` alone applies the config
+again, changing only what differs from it.
 
-The machine name is needed only the first time: `miserc.local.toml` keeps it,
-and `~/.config/mise/install.sh` runs again without it. Every step checks first,
-so a second run changes nothing. Whatever is in the way of the dotfiles, such as
-an older `~/.config/fish`, moves to `~/.local/state/bootstrap/backup-<time>/`.
+mise adopts only into a `~/.config/mise` that is missing, empty or already
+this checkout, and never links a dotfile over a file that is already there. On
+a machine that has them, move an older `~/.config/mise` or `~/.config/fish`
+aside first.
 
 ## What each machine gets
 
 Every machine gets fish as its login shell (Catppuccin Mocha, with starship,
 fzf, atuin and zoxide), and the same tools from mise: Node LTS, Python, uv and
-pnpm, gh (with gh-dash and gh-stack), bat, btop, duf, dust, eza, fd, jq,
-lazydocker, lazygit, ripgrep, yazi, yq, the
-[fresh](https://github.com/sinelaw/fresh) editor as `EDITOR`, and the coding
-agents Claude Code, Codex, Antigravity (`agy`) and Pi. mise updates the agents
-with the other tools, so their own updaters are off. git uses gh's sign-in for
-GitHub over HTTPS, and commits with your GitHub name and noreply address.
+pnpm, bat, btop, duf, dust, eza, fd, jq, lazydocker, lazygit, ripgrep, yazi,
+yq, the [fresh](https://github.com/sinelaw/fresh) editor as `EDITOR`, and the
+coding agents Claude Code, Codex, Antigravity (`agy`) and Pi. mise updates the
+agents with the other tools, so their own updaters are off.
+
+gh comes from each machine's package manager instead, with the gh-dash and
+gh-stack extensions. git runs gh for GitHub's sign-in, from the path that
+`gh auth setup-git` writes into git's config, and a package manager keeps that
+path the same across upgrades. mise's shim for gh, by contrast, fails in any
+repository with an untrusted `mise.toml`, so pushes from there would fail.
 
 Each machine keeps its system package manager for what doesn't fit mise:
 
-- **`mac-mini`:** Homebrew, installed if it's missing, holds git, fish, btop
-  (which publishes no macOS builds for mise) and the apps: BetterDisplay,
-  CodexBar, Ghostty, Herdr, Logi Options+, Paradev, Paseo, Rectangle, Stats,
-  T3 Code, Tailscale and Vorssaint. Homebrew upgrades the apps mise installs.
-  mise also installs mole (`mo`). sudo keeps asking for your password.
-- **`omarchy-vm`:** pacman installs fish, git and Tailscale. install.sh turns on
-  Omarchy's own permanent passwordless sudo (its top bar shows a red icon while
-  it's on), switches Omarchy to its Catppuccin theme, and signs in to
-  Tailscale, with Tailscale SSH, as `tag:vm`. Omarchy's configs and its
-  firewall stay as they are; mise adds one rule that lets tailnet traffic in.
-- **`ubuntu-vps`:** apt installs fish 4 (from the fish project's PPA), git,
-  build-essential, unzip, ufw and unattended security updates. dev gets
-  passwordless sudo and a password for the provider's web console. Tailscale
-  joins as `tag:hub`, with Tailscale SSH and its own auto-update. OpenSSH is
-  masked, ufw lets in only `tailscale0` and Tailscale's UDP port 41641, and
-  root's SSH key is deleted. Higher file-watcher limits too.
-
-## The VPS in two runs
-
-The VPS changes how you reach it, from OpenSSH to Tailscale SSH, so install.sh
-runs there twice, with the same command:
-
-1. **As root, over the provider's SSH or web console:** the hostname, the dev
-   account and its password, and Tailscale. It ends by telling you to connect
-   as dev.
-2. **As dev, over Tailscale SSH** (`ssh dev@kurtis-ubuntu-vps`): mise, the
-   bootstrap, the sign-ins, and last, root's SSH key. This run turns OpenSSH
-   off, so while OpenSSH is on it goes ahead only in a Tailscale SSH session.
-   Getting in proves Tailscale SSH works before OpenSSH goes. If ssh doesn't
-   get in, fix the tailnet policy and try again; nothing has been closed yet.
+- **`mac-mini`:** Homebrew holds git, fish, gh, btop (which publishes no macOS
+  builds for mise) and the apps: BetterDisplay, CodexBar, Ghostty, Herdr, Logi
+  Options+, Paradev, Paseo, Rectangle, Stats, T3 Code, Tailscale and Vorssaint.
+  Homebrew upgrades the apps mise installs. mise also installs mole (`mo`).
+- **`omarchy-vm`:** pacman installs fish, git, gh and Tailscale. Omarchy's
+  configs and its firewall stay as they are; mise adds one rule that lets
+  tailnet traffic in.
+- **`ubuntu-vps`:** apt installs fish 4 (from the fish project's PPA), git, gh
+  (from GitHub's repository), tmux, build-essential, unzip, ufw and unattended
+  security updates. OpenSSH is masked, ufw lets in only `tailscale0` and
+  Tailscale's UDP port 41641, and root's SSH key is deleted. Higher
+  file-watcher limits too.
 
 ## Before the first run: the tailnet policy
 
@@ -73,25 +64,206 @@ The policy lives on the **Access controls** page of the Tailscale admin console,
 not in this repository. It needs:
 
 - `tag:hub` and `tag:vm` in `tagOwners`. Until then Tailscale refuses the tag,
-  and install.sh stops at its Tailscale step.
+  and `tailscale up` fails.
 - Rules that let your devices reach `tag:hub` and `tag:vm`, and Tailscale SSH
   into them as `dev`. Make the SSH rules `accept`, not `check`, so SSH never
   stops to ask for a browser re-approval.
 
 Tagged machines' keys don't expire.
 
+## `mac-mini`
+
+In a terminal on the Mac, as yourself:
+
+1. Install Homebrew with [its installer](https://brew.sh), and put it on this
+   terminal's `PATH`:
+
+   ```sh
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   eval "$(/opt/homebrew/bin/brew shellenv)"
+   ```
+
+2. Install mise with [its installer](https://mise.jdx.dev/installing-mise.html),
+   which puts it in `~/.local/bin`:
+
+   ```sh
+   curl -fsSL https://mise.run | sh
+   ```
+
+3. Run the bootstrap. sudo and chsh ask for your password.
+
+   ```sh
+   ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env
+   ```
+
+4. Install Orca, which the config leaves out (see [Notes](#notes)):
+
+   ```sh
+   brew install --cask stablyai/orca/orca
+   ```
+
+5. Sign in to Tailscale from its icon in the menu bar. Then open a new
+   terminal window, where fish is your shell, and go through
+   [the sign-ins](#sign-ins).
+
+## `omarchy-vm`
+
+In Omarchy's terminal, as yourself. Omarchy ships mise as a pacman package.
+
+1. Update Omarchy, its mise included:
+
+   ```sh
+   omarchy-update
+   ```
+
+2. Run the bootstrap. sudo and chsh ask for your password.
+
+   ```sh
+   mise bootstrap --adopt seven7thirty3five5/bootstrap -E omarchy-vm --save-env
+   ```
+
+3. Switch Omarchy to its Catppuccin theme, which uses Mocha's colors:
+
+   ```sh
+   omarchy-theme-set catppuccin
+   ```
+
+4. Sign in to Tailscale, with Tailscale SSH, as `tag:vm`: open the URL it
+   prints and approve the machine.
+
+   ```sh
+   sudo tailscale up --ssh --advertise-tags=tag:vm
+   ```
+
+5. Open a new terminal, where fish is your shell, and go through
+   [the sign-ins](#sign-ins). From the Mac, `ssh` to this machine's Tailscale
+   name connects over Tailscale SSH.
+
+## `ubuntu-vps`
+
+The VPS changes how you reach it, from OpenSSH to Tailscale SSH, so it is set
+up in two parts.
+
+**As root, over the provider's SSH or web console:**
+
+1. Name the machine, and keep cloud-init from setting the provider's name
+   again at the next boot:
+
+   ```sh
+   hostnamectl set-hostname kurtis-ubuntu-vps
+   echo 'preserve_hostname: true' > /etc/cloud/cloud.cfg.d/99-preserve-hostname.cfg
+   ```
+
+2. Create dev, with passwordless sudo and a password. The password logs you in
+   on the provider's web console if Tailscale ever locks you out.
+
+   ```sh
+   useradd --create-home --shell /bin/bash dev
+   echo 'dev ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/dev
+   chmod 0440 /etc/sudoers.d/dev
+   passwd dev
+   ```
+
+3. Install Tailscale with [its installer](https://tailscale.com/download/linux),
+   then sign in, with Tailscale SSH, as `tag:hub`. `--qr` also shows the
+   sign-in link as a QR code, for a phone. Tailscale then updates itself.
+
+   ```sh
+   curl -fsSL https://tailscale.com/install.sh | sh
+   tailscale up --ssh --hostname=kurtis-ubuntu-vps --advertise-tags=tag:hub --qr
+   tailscale set --auto-update
+   ```
+
+**As dev, over Tailscale SSH** (`ssh dev@kurtis-ubuntu-vps` from a machine in
+the tailnet):
+
+4. Install mise:
+
+   ```sh
+   curl -fsSL https://mise.run | sh
+   ```
+
+5. Run the bootstrap. chsh asks for dev's password.
+
+   ```sh
+   ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E ubuntu-vps --save-env
+   ```
+
+   This run masks OpenSSH, deletes root's SSH key and closes the firewall to
+   everything but Tailscale. So while OpenSSH is on, a hook stops it before it
+   changes anything, unless this is a Tailscale SSH session: getting in proves
+   that Tailscale SSH works. If ssh doesn't get in, fix the tailnet policy and
+   try again; nothing has been closed yet.
+
+6. Log in again, so fish is your shell, and go through
+   [the sign-ins](#sign-ins).
+
+## Sign-ins
+
+Sign-ins wait for you, and git's name and email stay out of this repository,
+so these steps are by hand. On each machine, in a new terminal:
+
+- [ ] **GitHub**, for gh and for git. `gh auth setup-git` makes git push and
+  pull over HTTPS with gh's sign-in, so no machine needs an SSH key for
+  GitHub.
+
+  ```sh
+  gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+  gh auth setup-git
+  ```
+
+  On the VPS, open the link it prints on any device, and add
+  `--insecure-storage` to `gh auth login`: there is no keyring over SSH, so
+  the token goes in `~/.config/gh/hosts.yml`.
+
+- [ ] **git's name and email**, from your GitHub account, with its private
+  noreply address:
+
+  ```sh
+  git config --global user.name "$(gh api user --jq '.name // .login')"
+  git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+  ```
+
+- [ ] **Claude Code:** `claude auth login`.
+- [ ] **Codex:** `codex login`. On the VPS, `codex login --device-auth`, which
+  works once device code sign-in is on in ChatGPT's security settings.
+- [ ] **Antigravity:** run `agy`, choose Google OAuth, open the URL, paste the
+  code back, then type `/exit`.
+- [ ] **Pi:** run `pi`, type `/login`, pick a provider and sign in, then press
+  Ctrl-D.
+
+`gh auth status`, `claude auth status` and `codex login status` check GitHub,
+Claude Code and Codex.
+
+## Day to day
+
+- **`mise run update`** updates the machine: Homebrew, `omarchy-update` or apt
+  first, then mise, this repository, the packages and tools it declares, and
+  the gh extensions. Each machine's `[tasks.update]` lists its steps. The pull
+  is a fast-forward only: when your commits and GitHub's have diverged, it
+  stops for you to sort them out. In a project with its own `update` task, that
+  one runs instead, so run this one from `~`.
+- **See what's left:** `mise bootstrap --dry-run` shows what a run would still
+  change, `mise bootstrap status` the state of each part, and `mise doctor`
+  mise's own checks.
+- **Edit a dotfile:** the files in `~/.config/fish` are links into
+  `dotfiles/shared/`, so an edit is already a change here. Commit and push;
+  `mise run update` brings it to the other machines.
+- **Add a dotfile:** put it in `dotfiles/shared/` at its path under `~`, commit
+  it, and run `mise bootstrap`. Only committed files are linked.
+- **Add a tool:** in `conf.d/shared.toml` for every machine, or in
+  `config.<machine>.toml` for one. `mise use -g` adds it to this machine only.
+- **Sign in again:** the same commands as in [Sign-ins](#sign-ins).
+
 ## Layout
 
 ```text
 .
-├── install.sh               # the one command: install.sh <machine>
-├── conf.d/shared.toml       # every machine: tools, environment, shared dotfiles
-├── config.mac-mini.toml     # Homebrew packages and apps, the login shell
-├── config.omarchy-vm.toml   # pacman packages, Tailscale, a firewall rule
-├── config.ubuntu-vps.toml   # apt, sysctl, OpenSSH off, the firewall
-├── dotfiles/
-│   ├── shared/              # linked into ~ on every machine, file by file
-│   └── <machine>/           # linked into ~ on that machine only
+├── conf.d/shared.toml       # every machine: tools, environment, dotfiles, login shell
+├── config.mac-mini.toml     # Homebrew packages and apps, the update task
+├── config.omarchy-vm.toml   # pacman packages, Tailscale, a firewall rule, the update task
+├── config.ubuntu-vps.toml   # the lockout guard, apt, OpenSSH off, the firewall, the update task
+├── dotfiles/shared/         # linked into ~ on every machine, file by file
 ├── AGENTS.md                # for coding agents working here (CLAUDE.md points to it)
 └── .github/workflows/ci.yml # one lint job
 ```
@@ -99,29 +271,6 @@ Tagged machines' keys don't expire.
 Each machine also has files Git ignores: `config.toml`, which `mise use -g`
 writes, `miserc.local.toml`, which names the machine, and any
 `config.local.toml` you add.
-
-## Day to day
-
-- **`update`** upgrades the system packages (Homebrew, `omarchy-update` or
-  apt), mise and its tools, and the gh extensions, then pulls this repository
-  and runs `mise bootstrap`.
-- **`doctor`** shows what `mise bootstrap` would still change, runs
-  `mise doctor`, checks the sign-ins, then this machine's own things: on the
-  Mac, `brew doctor` and Homebrew packages that duplicate mise's or aren't in
-  the config; on the Linux machines, Tailscale.
-- **Edit a dotfile:** the files in `~/.config/fish` are links into
-  `dotfiles/`, so an edit is already a change here. Commit and push; `update`
-  brings it to the other machines.
-- **Add a dotfile:** put it in `dotfiles/shared/` (or `dotfiles/<machine>/`) at
-  its path under `~`, commit it, and run `mise bootstrap`. Only committed files
-  are linked. A machine's directory can add files but not replace shared ones:
-  a setting for one machine goes in a file of its own, such as
-  `dotfiles/<machine>/.config/fish/conf.d/<machine>.fish`.
-- **Add a tool:** in `conf.d/shared.toml` for every machine, or in
-  `config.<machine>.toml` for one. `mise use -g` adds it to this machine only.
-- **Sign in again** without the rest: run install.sh again, or `gh auth login
-  --web`, `claude auth login`, `codex login` (`--device-auth` over SSH), `agy`
-  (it asks when signed out) or `/login` in `pi`.
 
 ## Recovery on the VPS
 
@@ -133,30 +282,19 @@ writes, `miserc.local.toml`, which names the machine, and any
   sudo tailscale up --ssh --hostname=kurtis-ubuntu-vps --advertise-tags=tag:hub --force-reauth
   ```
 
-- **Run it again:** as dev, `~/.config/mise/install.sh`. The root part, from
-  dev:
-
-  ```sh
-  sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/seven7thirty3five5/bootstrap/main/install.sh)" install.sh ubuntu-vps
-  ```
-
-  Not `curl … | sudo sh`: when sudo's input is a pipe, Ubuntu's sudo-rs stops
-  programs that change terminal settings, so a password prompt would hang.
+- **Apply the config again:** as dev, `mise bootstrap`.
 
 ## Notes
 
 - **Orca** isn't in the Mac's config: its tap publishes no metadata, so mise
   would need a Ruby to read it, and Homebrew's own `orca` is another app.
-  Install it with `brew install --cask stablyai/orca/orca`.
 - If an older machine in your tailnet already has the name, Tailscale calls
-  the VPS `kurtis-ubuntu-vps-1`. install.sh warns you: remove the old machine
-  in the admin console and rename this one.
+  the VPS `kurtis-ubuntu-vps-1`. Remove the old machine in the admin console
+  and rename this one; until then, connect to the name Tailscale gave it.
 - Docker publishes container ports past ufw. On Omarchy, its ufw-docker rules
   block them from outside.
 - fish's Catppuccin Mocha theme colors the text only. For the background, set
   your terminal's own Catppuccin Mocha color scheme.
-- Codex's device code sign-in, used on the VPS, is off until you turn it on in
-  ChatGPT's security settings.
 - The Antigravity CLI keeps its Google sign-in in a desktop keyring. If it
   doesn't stay signed in over SSH, its docs offer a Gemini API key or a Google
   Cloud project instead.
