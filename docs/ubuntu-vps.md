@@ -21,9 +21,11 @@ over Tailscale. Its config is
 
 - **From mise:** [every machine's tools](../README.md#what-every-machine-gets).
 - **From apt:** fish 4 (the login shell, from the fish project's PPA), git,
-  Tailscale, Rex and Docker (from their own repositories), build-essential,
-  unzip, ufw and unattended-upgrades, which installs Ubuntu's security updates
-  every day. Rex's services come installed but stopped.
+  build-essential, unzip, ufw and unattended-upgrades, which installs Ubuntu's
+  security updates every day.
+- **From their own install scripts:** Tailscale, Rex and Docker. Each script
+  adds its app's apt repository, so apt keeps them up to date. Rex's services
+  come installed but stopped.
 - **Docker**, running, with its Buildx and Compose plugins. dev is in the
   docker group, so `docker` needs no sudo, and a container's ports are
   published on `127.0.0.1` unless you name another address: see
@@ -62,7 +64,8 @@ Ubuntu 26.04 image. Over the provider's SSH, or its web console, as root:
    curl -fsSL https://mise.run | sh
    ```
 
-3. Run the bootstrap. Right after the packages, it names the machine
+3. Run the bootstrap. It installs Tailscale, Rex and Docker with their
+   install scripts and the rest from apt, then names the machine
    `kurtis-ubuntu-vps` and signs in to Tailscale, with Tailscale SSH, as
    `tag:hub`: open the link it prints, or scan its QR code with a phone. chsh
    asks for dev's password.
@@ -179,7 +182,15 @@ other tools.
 **A new Ubuntu release** isn't something `mise run update` does. 26.04 is a
 long-term release, supported for years. Before you move to the next one with
 `do-release-upgrade`, check that the fish PPA, Tailscale, Rex and Docker
-publish packages for it, and update `config.ubuntu-vps.toml` to match.
+publish packages for it. The upgrade turns their repositories off.
+Afterwards, `mise bootstrap` points the fish PPA at the new release, and
+running the install scripts again does the same for the other three:
+
+```sh
+curl -fsSL https://tailscale.com/install.sh | sh
+curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
+curl -fsSL https://get.docker.com | sh
+```
 
 ## Change it
 
@@ -227,10 +238,11 @@ closing OpenSSH before Tailscale SSH works.
 - **Add:** an `"apt:<package>"` line in `[bootstrap.packages]` in
   `config.ubuntu-vps.toml`, then `mise bootstrap`. `apt search <name>` finds
   the name.
-- **From another repository:** declare it as a
-  `[bootstrap.apt.sources.<name>]` table with its `uris`, `key` and the key's
-  `fingerprint`, as the Tailscale, Rex and Docker ones are. mise checks the key
-  against the fingerprint before apt trusts it.
+- **From another repository:** if the app has an install script, run it from
+  the `pre-packages` hook in `config.ubuntu-vps.toml`, only when the app is
+  missing, as Tailscale, Rex and Docker are. For a PPA, a
+  `[bootstrap.apt.sources.<name>]` table with its `ppa` is enough, as fish's
+  is.
 - **Remove:** delete the line, then `sudo apt remove <package>` and
   `sudo apt autoremove`. mise doesn't uninstall what leaves the config.
 - What you `apt install` by hand stays on this VPS only, outside the config,

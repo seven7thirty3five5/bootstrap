@@ -108,8 +108,8 @@ Tagged machines' keys don't expire.
 .
 ├── conf.d/shared.toml       # every machine: tools, environment, dotfiles, login shell, git's GitHub sign-in
 ├── config.mac-mini.toml     # Homebrew packages and apps, the update task
-├── config.omarchy-vm.toml   # pacman packages, Rex, herdr-core, Tailscale, Docker, a firewall rule, the update task
-├── config.ubuntu-vps.toml   # apt and its sources, Tailscale's sign-in, OpenSSH off, the firewall, herdr-core, Docker, the update task
+├── config.omarchy-vm.toml   # pacman packages, Rex, herdr-core, Tailscale, a firewall rule, the update task
+├── config.ubuntu-vps.toml   # apt packages, install scripts (Tailscale, Rex, Docker), Tailscale's sign-in, OpenSSH off, the firewall, herdr-core, the update task
 ├── dotfiles/shared/         # linked into ~ on every machine, file by file
 ├── docs/                    # a guide for each machine
 ├── AGENTS.md                # for coding agents working here

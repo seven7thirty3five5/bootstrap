@@ -12,21 +12,14 @@
 # everything.
 
 # fish is the login shell (conf.d/shared.toml). Sign in to Tailscale as
-# tag:vm, as docs/omarchy-vm.md shows. Omarchy comes with Docker and its
-# Buildx and Compose plugins; they're here too, so this VM keeps them whatever
-# Omarchy ships.
+# tag:vm, as docs/omarchy-vm.md shows. Docker comes with Omarchy, which
+# installs and starts it, so it isn't here.
 [bootstrap.packages]
 "pacman:fish" = "latest"
 "pacman:git" = "latest"
 "pacman:tailscale" = "latest"
-"pacman:docker" = "latest"
-"pacman:docker-buildx" = "latest"
-"pacman:docker-compose" = "latest"
 
 [bootstrap.services.tailscaled]
-state = "running"
-
-[bootstrap.services.docker]
 state = "running"
 
 # Rex, from its own pacman repository. mise installs only from repositories

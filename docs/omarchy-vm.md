@@ -21,9 +21,8 @@ Omarchy owns the system and its desktop configs, and this config only adds to
 them:
 
 - **From mise:** [every machine's tools](../README.md#what-every-machine-gets).
-- **From pacman:** fish (the login shell), git, Tailscale, and Docker with
-  its Buildx and Compose plugins, with tailscaled and Docker running. Omarchy
-  comes with Docker too; the config makes sure it stays.
+- **From pacman:** fish (the login shell), git and Tailscale, with tailscaled
+  running. Docker comes with Omarchy, which installs and starts it.
 - **Rex**, from its own pacman repository, which Rex's installer adds. Its
   services come installed but stopped.
 - **herdr-core** (`hc`), the Herdr server, which its installer puts in
