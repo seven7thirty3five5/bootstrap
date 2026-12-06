@@ -10,4 +10,6 @@ if status is-interactive
     # atuin also binds up-arrow and ? (Atuin AI): --disable-up-arrow / --disable-ai opt out.
     command -q atuin; and atuin init fish | source
     command -q zoxide; and zoxide init fish | source
+    # Lets `wt switch` change this shell's directory.
+    command -q wt; and wt config shell init fish | source
 end

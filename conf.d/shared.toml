@@ -34,10 +34,15 @@ duf = "latest"
 dust = "latest"
 eza = "latest"
 fd = "latest"
+hunk = "latest" # a terminal diff viewer, for reviewing coding agents' changes
 jq = "latest"
 lazydocker = "latest"
 lazygit = "latest"
 ripgrep = "latest"
+# `wt`: a Git worktree per task, so coding agents can work side by side. The
+# fish config adds its shell integration, which lets `wt switch` change
+# directory.
+worktrunk = "latest"
 yazi = "latest"
 yq = "latest"
 # The editor, EDITOR in the fish config. Not in mise's registry, so it comes

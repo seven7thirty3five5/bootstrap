@@ -33,9 +33,12 @@ aside first.
 Every machine gets fish as its login shell (Catppuccin Mocha, with starship,
 fzf, atuin and zoxide), and the same tools from mise: Node LTS, Python, uv and
 pnpm, bat, btop, duf, dust, eza, fd, jq, lazydocker, lazygit, ripgrep, yazi,
-yq, the [fresh](https://github.com/sinelaw/fresh) editor as `EDITOR`, and the
-coding agents Claude Code, Codex, Antigravity (`agy`) and Pi. mise updates the
-agents with the other tools, so their own updaters are off.
+yq, the [fresh](https://github.com/sinelaw/fresh) editor as `EDITOR`, the
+coding agents Claude Code, Codex, Antigravity (`agy`) and Pi, and two tools
+for working with them: [worktrunk](https://worktrunk.dev) (`wt`), a Git
+worktree per task, and [hunk](https://hunk.dev), a diff viewer for reviewing
+their changes. mise updates the agents with the other tools, so their own
+updaters are off.
 
 gh comes from each machine's package manager instead, with the gh-dash and
 gh-stack extensions. git runs gh for GitHub's sign-in, from the path that
@@ -47,13 +50,13 @@ Each machine keeps its system package manager for what doesn't fit mise:
 
 - **`mac-mini`:** Homebrew holds git, fish, gh, btop (which publishes no macOS
   builds for mise) and the apps: BetterDisplay, CodexBar, Ghostty, Herdr, Logi
-  Options+, Paradev, Paseo, Rectangle, Stats, T3 Code, Tailscale and Vorssaint.
-  Homebrew upgrades the apps mise installs. mise also installs mole (`mo`).
+  Options+, Rectangle, Stats, T3 Code, Tailscale and Vorssaint. Homebrew
+  upgrades the apps mise installs. mise also installs mole (`mo`).
 - **`omarchy-vm`:** pacman installs fish, git, gh and Tailscale. Omarchy's
   configs and its firewall stay as they are; mise adds one rule that lets
   tailnet traffic in.
 - **`ubuntu-vps`:** apt installs fish 4 (from the fish project's PPA), git, gh
-  (from GitHub's repository), tmux, build-essential, unzip, ufw and unattended
+  (from GitHub's repository), build-essential, unzip, ufw and unattended
   security updates. OpenSSH is masked, ufw lets in only `tailscale0` and
   Tailscale's UDP port 41641, and root's SSH key is deleted. Higher
   file-watcher limits too.
@@ -96,13 +99,7 @@ In a terminal on the Mac, as yourself:
    ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env
    ```
 
-4. Install Orca, which the config leaves out (see [Notes](#notes)):
-
-   ```sh
-   brew install --cask stablyai/orca/orca
-   ```
-
-5. Sign in to Tailscale from its icon in the menu bar. Then open a new
+4. Sign in to Tailscale from its icon in the menu bar. Then open a new
    terminal window, where fish is your shell, and go through
    [the sign-ins](#sign-ins).
 
@@ -286,8 +283,6 @@ writes, `miserc.local.toml`, which names the machine, and any
 
 ## Notes
 
-- **Orca** isn't in the Mac's config: its tap publishes no metadata, so mise
-  would need a Ruby to read it, and Homebrew's own `orca` is another app.
 - If an older machine in your tailnet already has the name, Tailscale calls
   the VPS `kurtis-ubuntu-vps-1`. Remove the old machine in the admin console
   and rename this one; until then, connect to the name Tailscale gave it.

@@ -18,17 +18,11 @@ mole = "latest" # `mo` cleans up and optimizes macOS
 "brew-cask:ghostty" = "latest"
 "brew-cask:herdr-app" = "latest"
 "brew-cask:logi-options+" = "latest"
-"brew-cask:paradev" = "latest" # Superset's new name
-"brew-cask:paseo" = "latest"
 "brew-cask:rectangle" = "latest"
 "brew-cask:stats" = "latest"
 "brew-cask:t3-code" = "latest"
 "brew-cask:tailscale-app" = "latest" # sign in from its menu bar icon
 "brew-cask:vorssaint" = "latest"
-# Orca isn't listed: its tap (stablyai/orca) publishes no metadata, so mise
-# would have to install a Ruby just to read it, and Homebrew's own `orca` is
-# another app. Homebrew keeps the copy it installed. On a new Mac, run
-# `brew install --cask stablyai/orca/orca`.
 
 [bootstrap.brew]
 # Hand the casks mise installs to Homebrew, so `brew upgrade` (in `mise run

@@ -52,7 +52,6 @@ fingerprint = [
 "apt:build-essential" = "latest"
 "apt:git" = "latest"
 "apt:gh" = "latest" # from GitHub's repository above; git runs it for GitHub's sign-in
-"apt:tmux" = "latest"
 "apt:unzip" = "latest"
 "apt:unattended-upgrades" = "latest" # Ubuntu's default security updates
 "apt:ufw" = "latest"                 # the firewall backend below
