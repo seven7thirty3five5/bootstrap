@@ -37,6 +37,17 @@ mole = "latest"
 [bootstrap.brew]
 homebrew_metadata = true
 
+# Always on, since the VM runs on this Mac: sleep = 0 keeps it from sleeping
+# on its own (System Settings' "Prevent automatic sleeping when the display is
+# off"), and autorestart starts it up again after a power failure. mise sets
+# only a value that differs, with `sudo pmset -a`. pmset's newer
+# autorestartatconnect isn't documented, so it isn't here, and the settings
+# for a Mac that sleeps, such as powernap, standby and womp, keep their
+# defaults.
+[bootstrap.settings.macos.power]
+sleep = 0
+autorestart = true
+
 # `mise run update`. Each step stops the update if it fails.
 [tasks.update]
 description = "Update Homebrew, mise, this repository and everything they install"

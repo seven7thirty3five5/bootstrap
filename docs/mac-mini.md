@@ -22,6 +22,8 @@ set up the machines in: this Mac comes first.
   no macOS builds for mise) and the apps: BetterDisplay, CodexBar, Docker
   Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Stats, T3 Code,
   Tailscale and Vorssaint.
+- **Always on:** it never sleeps on its own, and it starts up again after a
+  power failure. [Notes](#notes) has what still waits for you then.
 - **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
   gh-stack extensions.
 - **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, in step 7
@@ -67,10 +69,11 @@ finish what mise can't, and 9 to 14 sign in.
    ```
 
 4. Run the bootstrap. It clones this repository to `~/.config/mise`, installs
-   the Homebrew packages and apps and the mise tools, links the dotfiles, and
-   makes fish your login shell. sudo and chsh ask for your password, maybe
-   more than once. mise isn't on this terminal's `PATH` yet, so the command
-   gives its full path.
+   the Homebrew packages and apps and the mise tools, links the dotfiles,
+   makes fish your login shell, and sets the power settings that keep the Mac
+   on. sudo and chsh ask for your password, maybe more than once, and mise
+   asks before it changes the power settings: answer yes. mise isn't on this
+   terminal's `PATH` yet, so the command gives its full path.
 
    ```sh
    ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env
@@ -172,7 +175,8 @@ About once a week:
 2. `mise bootstrap --self-update --update --upgrade --prune-dotfiles`: mise
    itself, then this repository (a fast-forward pull), then everything it
    declares: Homebrew packages it lacks, every mise tool at its newest
-   version, links for new dotfiles, and no links for deleted ones.
+   version, the power settings if something changed them, links for new
+   dotfiles, and no links for deleted ones.
 3. `gh extension upgrade --all`: gh-dash and gh-stack.
 4. `hc update`: herdr-core, which the Herdr app installs. It swaps in the new
    version while its terminals keep running.
@@ -350,7 +354,7 @@ Git ignores three files in `~/.config/mise`, which belong to this Mac alone:
 - `mise bootstrap --dry-run` shows what a run would still change. When it
   plans nothing, the Mac matches the config.
 - `mise bootstrap status` shows the state of each part, such as packages,
-  dotfiles and tools.
+  power settings, dotfiles and tools.
 - `mise doctor` and `brew doctor` run mise's and Homebrew's own checks.
 - `git -C ~/.config/mise status` shows the branch this checkout is on, and
   changes you haven't committed.
@@ -380,5 +384,12 @@ the step from their guide's Set it up.
 
 ## Notes
 
+- After a power failure, the Mac starts up again by itself, but waits at the
+  login window: the apps that run as you, such as Docker Desktop and Try
+  Omarchy's VM, start only once you log in. With FileVault on, Tailscale
+  waits too, since the disk unlocks only with your password. A Mac that comes
+  back with nobody there needs FileVault off and automatic login on, which
+  leaves its disk readable by whoever has the Mac. This config leaves that
+  choice to you.
 - fish's Catppuccin Mocha theme colors the text only. For the background,
   give Ghostty its Catppuccin Mocha theme too.
