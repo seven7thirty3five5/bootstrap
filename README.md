@@ -42,9 +42,10 @@ changes. mise updates the agents with the other tools, so their own updaters
 are off.
 
 git signs in to GitHub through gh. mise sets git's credential helper to run gh
-with `mise -C ~ exec`, which reads only this global config: mise's shim for gh
-would fail in any repository with a `mise.toml` you haven't trusted, and the
-path of one gh version would break when gh upgrades.
+with `mise -C ~ exec`, which reads only this global config. In a repository
+with a `mise.toml` you haven't trusted, mise's shim for gh would fail, and
+`mise exec` without `-C ~` would trust that file without asking. The path of
+one gh version would break when gh upgrades.
 
 Each machine keeps its system package manager for what doesn't fit mise:
 

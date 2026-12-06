@@ -19,9 +19,10 @@ can't take.
   only what mise can't install, such as fish, git, Tailscale, Rex and the
   Mac's apps.
 - gh is a mise tool. git's credential helper (`[bootstrap.settings.git]` in
-  `conf.d/shared.toml`) runs it through `mise -C ~ exec`: never through mise's
-  shim, which fails in any repository with an untrusted `mise.toml`, nor from
-  one version's path, which an upgrade removes.
+  `conf.d/shared.toml`) runs it through `mise -C ~ exec`. Not through mise's
+  shim, which fails in any repository with an untrusted `mise.toml`; not
+  through `mise exec` without `-C ~`, which would trust that file without
+  asking; and not from one version's path, which an upgrade removes.
 - Software that replaces itself in place, such as herdr-core, installs once
   from a hook, and the machine's update task runs its own updater.
 - `config.toml` and `*.local.toml` belong to one machine and stay out of Git.

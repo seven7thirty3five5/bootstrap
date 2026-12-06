@@ -82,8 +82,9 @@ login_shell = "fish"
 
 # git signs in to GitHub through gh, which comes from [tools], so git runs it
 # through mise. `-C ~` makes mise read only this global config, never the
-# mise.toml of the repository git is working in: mise stops on one that isn't
-# trusted, which is why mise's shim for gh can't be the helper. And mise runs
+# mise.toml of the repository git is working in: without it, `mise exec`
+# would trust that file without asking, as it trusts any config it runs
+# with, and mise's shim for gh stops on one that isn't trusted. mise runs
 # whichever gh is installed, so upgrades never break the helper, as one
 # version's path would. The empty value first clears any helper from git's
 # system config, as `gh auth setup-git` does; don't run that command, since
