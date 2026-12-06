@@ -49,11 +49,11 @@ yq = "latest"
 # straight from the project's GitHub releases.
 "github:sinelaw/fresh" = "latest"
 
-# Coding agents, which you sign in to by hand as README.md lists
-# (antigravity-cli is `agy`), and two tools for working with them: worktrunk
-# (`wt`) gives each task its own Git worktree, and hunk is a terminal diff
-# viewer for reviewing their changes. The fish config loads worktrunk's shell
-# integration, so `wt switch` can change directory.
+# Coding agents, which you sign in to by hand as each machine's guide in
+# docs/ lists (antigravity-cli is `agy`), and two tools for working with them:
+# worktrunk (`wt`) gives each task its own Git worktree, and hunk is a
+# terminal diff viewer for reviewing their changes. The fish config loads
+# worktrunk's shell integration, so `wt switch` can change directory.
 claude = "latest"
 codex = "latest"
 antigravity-cli = "latest"

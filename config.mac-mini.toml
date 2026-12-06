@@ -12,7 +12,7 @@ mole = "latest"
 # fish is the login shell (conf.d/shared.toml). mise's btop is Linux-only,
 # since btop publishes no macOS builds, so Homebrew builds it here. Sign in to
 # Tailscale from its menu bar icon. Rex and Try Omarchy aren't casks yet, so
-# they aren't here: see README.md's Notes.
+# they aren't here: see docs/mac-mini.md.
 [bootstrap.packages]
 "brew:git" = "latest"
 "brew:fish" = "latest"

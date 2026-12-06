@@ -12,7 +12,7 @@
 # everything.
 
 # fish is the login shell (conf.d/shared.toml). Sign in to Tailscale as
-# tag:vm, as README.md shows.
+# tag:vm, as docs/omarchy-vm.md shows.
 [bootstrap.packages]
 "pacman:fish" = "latest"
 "pacman:git" = "latest"

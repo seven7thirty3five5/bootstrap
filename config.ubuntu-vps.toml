@@ -2,8 +2,8 @@
 # reached only over Tailscale. mise reads this file on top of
 # conf.d/shared.toml when miserc.local.toml selects ubuntu-vps.
 #
-# README.md has the one step before mise, as root: creating dev. Then dev
-# runs `mise bootstrap`, which applies this file in one run, over the
+# docs/ubuntu-vps.md has the one step before mise, as root: creating dev.
+# Then dev runs `mise bootstrap`, which applies this file in one run, over the
 # provider's SSH: packages, Tailscale's sign-in, files, services, the
 # firewall, dotfiles, then tools.
 

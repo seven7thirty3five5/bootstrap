@@ -4,8 +4,9 @@ This repository is the global mise config of three machines: `mac-mini`,
 `omarchy-vm` and `ubuntu-vps`. On each one it is a live Git checkout at
 `~/.config/mise`, which `mise bootstrap --adopt` made, and the dotfiles in `~`
 are symlinks into `dotfiles/shared/`, so an edit here is an edit on the
-machine. README.md is the runbook: what each machine gets, and the steps mise
-can't take.
+machine. README.md is the overview, and `docs/<machine>.md` is each machine's
+guide: what it gets, the steps mise can't take, and how to keep it up to date
+and change it.
 
 ## Where a change goes
 
@@ -26,12 +27,16 @@ can't take.
 - Software that replaces itself in place, such as herdr-core, installs once
   from a hook, and the machine's update task runs its own updater.
 - `config.toml` and `*.local.toml` belong to one machine and stay out of Git.
+- Keep the guides in step with the configs. A change someone has to know
+  about, such as a new step, package or update step, also goes in the guide
+  of each machine it touches, and in README.md when it touches every machine.
 
 ## Rules
 
 - **Declarative first.** What mise can declare goes in the configs. What it
   can't, such as the sign-ins, git's name and email, and creating the VPS's
-  dev account, goes in README.md as steps to follow, not in a script.
+  dev account, goes in the machine's guide as steps to follow, not in a
+  script.
 - **Everything runs again.** Hooks run on every `mise bootstrap`, and the
   update tasks on every `mise run update`, so each one is safe to repeat.
 - **Only committed files deploy** (`manifest = "git"`): `git add` a new dotfile
