@@ -26,9 +26,9 @@ an older `~/.config/fish`, moves to `~/.local/state/bootstrap/backup-<time>/`.
 ## What each machine gets
 
 Every machine gets fish as its login shell (Catppuccin Mocha, with starship,
-fzf, atuin and zoxide), yazi with the Catppuccin Mocha flavor, and the same
-tools from mise: Node LTS, Python, uv and pnpm, gh (with gh-dash and gh-stack),
-bat, btop, duf, dust, eza, fd, jq, lazydocker, lazygit, ripgrep, yq, the
+fzf, atuin and zoxide), and the same tools from mise: Node LTS, Python, uv and
+pnpm, gh (with gh-dash and gh-stack), bat, btop, duf, dust, eza, fd, jq,
+lazydocker, lazygit, ripgrep, yazi, yq, the
 [fresh](https://github.com/sinelaw/fresh) editor as `EDITOR`, and the coding
 agents Claude Code, Codex, Antigravity (`agy`) and Pi. mise updates the agents
 with the other tools, so their own updaters are off. git uses gh's sign-in for
@@ -109,9 +109,9 @@ writes, `miserc.local.toml`, which names the machine, and any
   `mise doctor`, checks the sign-ins, then this machine's own things: on the
   Mac, `brew doctor` and Homebrew packages that duplicate mise's or aren't in
   the config; on the Linux machines, Tailscale.
-- **Edit a dotfile:** the files in `~/.config/fish` and `~/.config/yazi` are
-  links into `dotfiles/`, so an edit is already a change here. Commit and push;
-  `update` brings it to the other machines.
+- **Edit a dotfile:** the files in `~/.config/fish` are links into
+  `dotfiles/`, so an edit is already a change here. Commit and push; `update`
+  brings it to the other machines.
 - **Add a dotfile:** put it in `dotfiles/shared/` (or `dotfiles/<machine>/`) at
   its path under `~`, commit it, and run `mise bootstrap`. Only committed files
   are linked. A machine's directory can add files but not replace shared ones:

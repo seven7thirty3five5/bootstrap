@@ -354,7 +354,7 @@ EOF
     # whole, so its leftovers (conf.d files, functions) don't load next to the
     # new files. Only these: other directories, such as ~/.config/gh with its
     # token, can hold files this repository doesn't, so they never move whole.
-    for room_dir in .config/fish .config/yazi; do
+    for room_dir in .config/fish; do
       room_target=$HOME/$room_dir
       if [ -L "$room_target" ] || { [ -e "$room_target" ] && ! holds_our_link "$room_target"; }; then
         back_up "$room_target"
