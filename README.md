@@ -105,7 +105,7 @@ Tagged machines' keys don't expire.
 ├── config.ubuntu-vps.toml   # apt and its sources, Tailscale's sign-in, OpenSSH off, the firewall, herdr-core, the update task
 ├── dotfiles/shared/         # linked into ~ on every machine, file by file
 ├── docs/                    # a guide for each machine
-├── AGENTS.md                # for coding agents working here (CLAUDE.md points to it)
+├── AGENTS.md                # for coding agents working here
 └── .github/workflows/ci.yml # one lint job
 ```
 
