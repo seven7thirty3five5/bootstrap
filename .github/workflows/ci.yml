@@ -5,15 +5,21 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: fish syntax
+        # xargs fails when any file fails, unlike find's -exec ... \;, whose
+        # exit status ignores the command's.
         run: |
+          sudo apt-get update -q
           sudo apt-get install -y -q fish
-          find dotfiles -name '*.fish' -exec fish --no-execute {} \;
+          find dotfiles -name '*.fish' -print0 | xargs -0 -n1 fish --no-execute
       - name: actionlint
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color
       - name: gitleaks
