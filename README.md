@@ -12,21 +12,31 @@ Each machine has its own guide, from the first setup to keeping it running:
 | `omarchy-vm` | Omarchy (Arch Linux) in Try Omarchy, a VM on the Mac mini | [docs/omarchy-vm.md](docs/omarchy-vm.md)     |
 | `ubuntu-vps` | `kurtis-ubuntu-vps`, a headless Ubuntu 26.04 dev box      | [docs/ubuntu-vps.md](docs/ubuntu-vps.md)     |
 
-Each guide covers:
+## Set up the machines, in this order
+
+1. **`mac-mini`**, with [its guide](docs/mac-mini.md#set-it-up). The VM runs
+   on it, and you log in to the VPS from it.
+2. **[The tailnet policy](#the-tailnet-policy)**, once the Mac has signed in
+   to Tailscale: the VM and the VPS sign in with tags it has to allow first.
+3. **`omarchy-vm`**, with [its guide](docs/omarchy-vm.md#set-it-up).
+4. **`ubuntu-vps`**, with [its guide](docs/ubuntu-vps.md#set-it-up).
+
+Each guide numbers its steps, in the order to follow them, and says at the
+step what it needs from another machine. Each one covers:
 
 - **What it gets:** its packages, tools, services and firewall.
-- **Set it up** and **Sign in:** the steps before and after the one mise
-  command, for what mise can't declare, such as the sign-ins.
-- **Keep it up to date:** what `mise run update` does there, and what updates
+- **Set it up:** from a fresh machine to signed in, around the one mise
+  command.
+- **Keep it up to date:** the weekly `mise run update`, and what updates
   outside it.
-- **Change it:** adding and removing tools, packages and dotfiles, and keeping
-  this repository in step with GitHub.
-- **Check on it**, and **rebuild or retire it**. The VPS's guide also covers
+- **Change it:** a change from a branch to merged, and what to edit for
+  tools, packages and dotfiles.
+- **Check on it**, and **Rebuild or retire it**. The VPS's guide also covers
   connecting to it and recovering it.
 
 ## How it works
 
-On each machine, the setup is one command:
+On each machine, mise's part of the setup is one command:
 
 ```sh
 mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env
@@ -40,9 +50,10 @@ alone applies the config again, changing only what differs from it.
 
 The checkout stays live. The dotfiles in `~` are links into
 [`dotfiles/shared/`](dotfiles/shared), so an edit to one is an edit to this
-repository. A change you commit and push reaches the other machines at their
-next `mise run update`, which pulls this repository and applies it, along with
-the machine's own updates.
+repository. `main` on GitHub takes changes only through pull requests, as each
+guide's Change it shows. Once a change is merged, it reaches the other
+machines at their next `mise run update`, which pulls this repository and
+applies it, along with the machine's own updates.
 
 ## What every machine gets
 
@@ -91,18 +102,49 @@ themselves, and Rex comes from its site until it's a cask.
 
 ## The tailnet policy
 
-The VM and the VPS sign in to Tailscale with tags, which the tailnet policy
-has to allow first. The policy lives on the **Access controls** page of the
-Tailscale admin console, not in this repository. It needs:
+The VM and the VPS sign in to Tailscale with tags, `tag:vm` and `tag:hub`,
+which the tailnet policy has to allow first: until then, `tailscale up`
+refuses the tag. The policy lives in the Tailscale admin console, not in this
+repository. Change it once the Mac has signed in to Tailscale, and before you
+set up the VM or the VPS:
 
-- `tag:hub` and `tag:vm` in `tagOwners`. Until then Tailscale refuses the tag,
-  and `tailscale up` fails.
-- Rules that let your devices reach `tag:hub` and `tag:vm`, and Tailscale SSH
-  into them as any user but root, `autogroup:nonroot`: that's `dev` on the
-  VPS, and your own account on the VM. Make the SSH rules `accept`, not
-  `check`, so SSH never stops to ask for a browser re-approval.
+1. Open the **Access controls** page of the Tailscale admin console.
 
-Tagged machines' keys don't expire.
+2. Add the two tags to `tagOwners`, adding the section if the policy doesn't
+   have one. The tailnet's owner and admins can give a machine any tag that
+   `tagOwners` lists.
+
+   ```json
+   "tagOwners": {
+     "tag:hub": ["autogroup:admin"],
+     "tag:vm": ["autogroup:admin"]
+   },
+   ```
+
+3. Add this rule to the `ssh` list, and keep the rule that's there. It lets
+   you log in to the tagged machines over Tailscale SSH as any user but root:
+   that's `dev` on the VPS, and your own account on the VM. The rule that's
+   there covers only your own devices (`autogroup:self`), and a tagged
+   machine belongs to its tag, not to you.
+
+   ```json
+   {
+     "action": "accept",
+     "src": ["autogroup:member"],
+     "dst": ["tag:hub", "tag:vm"],
+     "users": ["autogroup:nonroot"]
+   },
+   ```
+
+   `accept`, unlike `check`, never stops SSH to ask you to sign in again in a
+   browser.
+
+4. Save the policy.
+
+A new tailnet's policy also lets every device reach every other, which covers
+the tagged machines. If you've narrowed it, add a rule that lets your devices
+reach `tag:hub` and `tag:vm`. Tagged machines' keys don't expire, so the VM
+and the VPS never need to sign in to Tailscale again.
 
 ## Layout
 

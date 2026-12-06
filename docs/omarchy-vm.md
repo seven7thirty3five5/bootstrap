@@ -4,11 +4,11 @@ Omarchy, Arch Linux with the Hyprland desktop, in a Try Omarchy virtual
 machine on the Mac mini. Its config is
 [`config.omarchy-vm.toml`](../config.omarchy-vm.toml), applied on top of
 [`conf.d/shared.toml`](../conf.d/shared.toml), which every machine shares.
-[README.md](../README.md) explains how the repository works.
+[README.md](../README.md) explains how the repository works, and the order to
+set up the machines in.
 
 - [What it gets](#what-it-gets)
 - [Set it up](#set-it-up)
-- [Sign in](#sign-in)
 - [Keep it up to date](#keep-it-up-to-date)
 - [Change it](#change-it)
 - [Check on it](#check-on-it)
@@ -34,84 +34,159 @@ them:
 
 ## Set it up
 
-The VM runs in Try Omarchy, on the Mac. Try Omarchy isn't a Homebrew cask yet,
-so you install it by hand, as [the Mac's guide](mac-mini.md#set-it-up) shows.
-The tailnet policy needs `tag:vm` first: see
-[the tailnet policy](../README.md#the-tailnet-policy).
+Two things come first: the Mac, set up with [its guide](mac-mini.md#set-it-up),
+which installs Try Omarchy, and
+[the tailnet policy](../README.md#the-tailnet-policy), which has to allow
+`tag:vm` by step 7. Then do the steps in order, in the VM, as yourself. Steps
+1 to 5 run mise, 6 to 9 finish what mise can't, and 10 to 15 sign in.
 
-In Omarchy's terminal, as yourself. Omarchy ships mise as a pacman package.
-mise adopts only into a `~/.config/mise` that is missing or empty, and never
-links a dotfile over a file that is already there, so first move any older
-`~/.config/mise` or `~/.config/fish` aside.
+### Run mise
 
-1. Update Omarchy, its mise included:
+1. In Try Omarchy, create the VM and go through Omarchy's setup. Then open a
+   terminal in Omarchy.
+
+2. If `~/.config/mise` or `~/.config/fish` is there, move it aside: mise
+   adopts only into a `~/.config/mise` that is missing or empty, and never
+   links a dotfile over a file that's already there. Each line moves its
+   directory only if it's there.
+
+   ```sh
+   test -e ~/.config/mise && mv ~/.config/mise ~/.config/mise.old
+   test -e ~/.config/fish && mv ~/.config/fish ~/.config/fish.old
+   ```
+
+3. Update Omarchy, and answer yes when it asks. Omarchy's mise is a pacman
+   package, and the config needs a recent mise, its `min_version`, which an
+   Omarchy that hasn't updated lately may not have.
 
    ```sh
    omarchy-update
    ```
 
-2. Run the bootstrap. sudo and chsh ask for your password.
+4. Restart the VM with `sudo reboot`, unless `omarchy-update` just did, and
+   open a terminal again. The update usually brings a new kernel, and until
+   the VM restarts, Arch can't load a kernel module that isn't loaded yet,
+   such as the one Tailscale needs in step 5.
+
+5. Run the bootstrap. It clones this repository to `~/.config/mise`, installs
+   the pacman packages, Rex and herdr-core, starts Tailscale, lets the
+   tailnet through the firewall, installs the mise tools, links the
+   dotfiles, and makes fish your login shell. sudo and chsh ask for your
+   password.
 
    ```sh
    mise bootstrap --adopt seven7thirty3five5/bootstrap -E omarchy-vm --save-env
    ```
 
-3. Switch Omarchy to its Catppuccin theme, which uses Mocha's colors:
+   If it stops partway, fix what it reports and run the same command again:
+   it reuses the clone, and every part of it is safe to repeat.
+
+### Finish what mise can't
+
+6. Switch Omarchy to its Catppuccin theme, which uses the same Mocha colors
+   as fish's theme:
 
    ```sh
    omarchy-theme-set catppuccin
    ```
 
-4. Sign in to Tailscale, with Tailscale SSH, as `tag:vm`: open the URL it
-   prints and approve the machine.
+7. Sign in to Tailscale, with Tailscale SSH, as `tag:vm`. It prints a link:
+   open it, in the VM or on the Mac, and sign in to add the VM to your
+   tailnet. If it says the tag is invalid or not permitted, the tailnet
+   policy doesn't have `tag:vm` yet.
 
    ```sh
    sudo tailscale up --ssh --advertise-tags=tag:vm
    ```
 
-5. Open a new terminal, where fish is your shell, and [sign in](#sign-in).
-   From the Mac, `ssh <you>@<name>` connects over Tailscale SSH, with your
-   account on this VM and the name `tailscale status` shows for it.
+8. Restart the VM again, with `sudo reboot`, then open a terminal. The
+   desktop hands its terminals the shell you had when it logged you in, so
+   until it restarts, a terminal still starts bash. Now it starts fish, with
+   starship's `❯` prompt and mise's tools.
 
-## Sign in
+9. Check that the Mac gets in over Tailscale SSH: in a terminal on the Mac,
+   log in with your account on the VM, at the name `tailscale status` shows
+   for the VM. The first time, ssh asks whether to trust the VM's key:
+   answer yes.
+
+   ```sh
+   ssh <you>@<name>
+   ```
+
+### Sign in
 
 Sign-ins wait for you, and git's name and email stay out of this repository,
-so these steps are by hand, in a new terminal:
+so these steps are by hand. Run them in a terminal in the VM.
 
-- [ ] **GitHub**, for gh and for git. When gh asks whether to authenticate Git
-  with your GitHub credentials, answer yes: git then pushes and pulls over
-  HTTPS with gh's sign-in, so the VM needs no SSH key for GitHub.
+10. Sign in to GitHub, for gh and for git:
 
-  ```sh
-  gh auth login --hostname github.com --git-protocol https --web
-  ```
+    ```sh
+    gh auth login --hostname github.com --git-protocol https --web
+    ```
 
-- [ ] **git's name and email**, from your GitHub account, with its private
-  noreply address:
+    It shows a one-time code: press Enter to open GitHub in the VM's
+    browser, and enter the code there. When it asks whether to authenticate
+    Git with your GitHub credentials, answer yes. git then pushes and pulls
+    over HTTPS with gh's sign-in, so the VM needs no SSH key for GitHub. If
+    you answered no, `gh auth setup-git` sets that up afterwards.
 
-  ```sh
-  git config --global user.name "$(gh api user --jq '.name // .login')"
-  git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
-  ```
+11. Set git's name and email from your GitHub account, with its private
+    noreply address. This needs step 10's sign-in.
 
-- [ ] **Claude Code:** `claude auth login`.
-- [ ] **Codex:** `codex login`.
-- [ ] **Antigravity:** run `agy`, choose Google OAuth, open the URL, paste the
-  code back, then type `/exit`.
-- [ ] **Pi:** run `pi`, type `/login`, pick a provider and sign in, then press
-  Ctrl-D.
+    ```sh
+    git config --global user.name "$(gh api user --jq '.name // .login')"
+    git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+    ```
+
+12. Sign in to Claude Code: `claude auth login`.
+
+13. Sign in to Codex: `codex login`.
+
+14. Sign in to Antigravity: run `agy`, choose Google OAuth, open the URL,
+    paste the code back, then type `/exit`.
+
+15. Sign in to Pi: run `pi`, type `/login`, pick a provider and sign in,
+    then press Ctrl-D.
+
+The VM is ready.
 
 ## Keep it up to date
 
-About once a week, from `~`, in the VM's terminal or over Tailscale SSH:
+About once a week, in the VM's terminal or over Tailscale SSH from the Mac:
 
-```sh
-mise run update
-```
+1. If you're in the middle of a change, finish it first.
+   [Change it](#change-it) ends with this repository's checkout back on
+   `main`, and on any other branch the update can't pull GitHub's changes.
 
-In a directory whose project has its own `update` task, that one runs instead,
-which is why you run this one from `~`. It runs these steps, as
-`[tasks.update]` in `config.omarchy-vm.toml` lists them:
+2. Run the update from your home directory. In a project that has its own
+   `update` task, `mise run update` runs that one instead.
+
+   ```sh
+   cd ~
+   mise run update
+   ```
+
+3. If a step fails, the update stops there. Fix what it reports, and run
+   `mise run update` again: every step is safe to repeat.
+   [When Git stops a push or an update](#when-git-stops-a-push-or-an-update)
+   covers failures from this repository's pull.
+
+4. If the update upgraded `linux`, the kernel, restart the VM with
+   `sudo reboot`. Until then, Arch can't load a kernel module that isn't
+   loaded yet.
+
+**Never upgrade only some of the packages.** Arch doesn't support it, so on
+this machine don't run `mise bootstrap --update`, `mise bootstrap --upgrade`,
+`mise bootstrap packages upgrade` or `sudo pacman -Sy <package>`. Each
+refreshes pacman's package lists and then upgrades only a few packages.
+`omarchy-update`, the update's first step, upgrades everything together.
+
+**If an update breaks the VM**, roll back to the snapshot `omarchy-update`
+took, from the boot menu.
+
+### What the update runs
+
+`[tasks.update]` in `config.omarchy-vm.toml`, in this order:
 
 1. `omarchy-update`: the whole system at once, as Arch requires. That's
    Omarchy, every pacman package (mise, gh, Tailscale, Docker and Rex among
@@ -124,57 +199,95 @@ which is why you run this one from `~`. It runs these steps, as
 6. `herdr-core update`: swaps in a new herdr-core while its terminals keep
    running.
 
-Each step stops the update if it fails. Fix what it reports, and run
-`mise run update` again: every step is safe to repeat. When an update brings a
-new kernel, restart the VM.
+### What updates outside it
 
-**Never upgrade only some of the packages.** Arch doesn't support it, so on
-this machine don't run `mise bootstrap --update`, `mise bootstrap --upgrade`,
-`mise bootstrap packages upgrade` or `sudo pacman -Sy <package>`. Each
-refreshes pacman's package lists and then upgrades only a few packages.
-`omarchy-update` upgrades everything together.
+- **Try Omarchy**, the app on the Mac that runs this VM: from its own
+  prompts.
+- **The coding agents** update only through mise: their own updaters are off.
 
-**If an update breaks the VM**, roll back to the snapshot `omarchy-update`
-took, from the boot menu.
+### When a sign-in stops working
 
-Outside `mise run update`:
+None of the sign-ins expires on a schedule, and as a tagged machine, the VM's
+Tailscale key doesn't expire either. When one stops working, such as a
+`git push` that asks for a password, check it, and sign in again with its
+step from [Sign in](#sign-in), or step 7 for Tailscale:
 
-- **Try Omarchy**, the app on the Mac that runs this VM: from its own prompts.
-- **The coding agents:** their own updaters are off, because mise updates
-  them with the other tools.
+```sh
+gh auth status
+claude auth status
+codex login status
+tailscale status
+```
 
 ## Change it
 
-Everything this config adds comes from this repository, which is a Git
-checkout at `~/.config/mise`. So a change is an edit there, then:
+Everything this config adds comes from this repository, a Git checkout at
+`~/.config/mise`, so a change is an edit there. GitHub takes a change into
+`main` only through a pull request, so each change goes on a branch first:
 
-```sh
-cd ~/.config/mise
-mise bootstrap --dry-run
-mise bootstrap
-git add -A
-git commit -m "Say what changed"
-git push
-```
+1. Start a branch from GitHub's latest `main`, named for the change, such as
+   `add-ripgrep`. An edit you've already made, such as to a dotfile through
+   its link in `~`, comes along to the branch.
 
-The dry run shows what applying would change, and `mise bootstrap` applies it.
-The other machines get the change at their next `mise run update`. Put a
-change for every machine in `conf.d/shared.toml`, and one for this VM alone in
-`config.omarchy-vm.toml`. [AGENTS.md](../AGENTS.md) has the rules a change
-follows, such as no email addresses or tokens in the repository.
+   ```sh
+   cd ~/.config/mise
+   git switch main
+   git pull --ff-only
+   git switch -c add-ripgrep
+   ```
+
+2. Make the change. [Tools](#tools), [pacman packages](#pacman-packages) and
+   [Dotfiles](#dotfiles) below show what to edit. A change for every machine
+   goes in `conf.d/shared.toml`, and one for this VM alone in
+   `config.omarchy-vm.toml`. [AGENTS.md](../AGENTS.md) has the rules a change
+   follows, such as no email addresses or tokens in the repository.
+
+3. Stage the change, see what applying it would do, then apply it to this
+   VM. Stage it first, because mise links only the dotfiles in Git's index.
+   If the change adds a pacman package, run `omarchy-update` before this
+   step, as [pacman packages](#pacman-packages) explains.
+
+   ```sh
+   git add -A
+   mise bootstrap --dry-run
+   mise bootstrap
+   ```
+
+4. Commit it, push the branch, and open a pull request:
+
+   ```sh
+   git commit -m "Add ripgrep"
+   git push -u origin HEAD
+   gh pr create --fill
+   ```
+
+5. Wait for CI's lint job to pass, then merge. The merge deletes the branch,
+   here and on GitHub, and switches this checkout back to `main`, with the
+   change in it.
+
+   ```sh
+   gh pr checks --watch
+   gh pr merge --squash --delete-branch
+   ```
+
+   If `gh pr checks` says no checks were reported, CI hasn't started yet: run
+   it again a few seconds later. If lint fails, fix what it reports, commit
+   and `git push` again, then go back to `gh pr checks --watch`.
+
+6. The other machines apply the change at their next `mise run update`. To
+   apply it sooner, run `mise run update` on each, from `~`.
 
 ### Tools
 
-- **Add:** a line in `[tools]`, such as `ripgrep = "latest"`, then
-  `mise bootstrap`. `mise registry` lists the names mise knows, and a tool
-  outside its registry can come from GitHub releases, as fresh does
-  (`"github:sinelaw/fresh"`).
+- **Add:** a line in `[tools]`, such as `ripgrep = "latest"`. `mise registry`
+  lists the names mise knows, and a tool outside its registry can come from
+  GitHub releases, as fresh does (`"github:sinelaw/fresh"`).
 - **Pin:** `"latest"` follows the newest release at every update. A version,
   such as `node = "24"`, keeps it to 24.x.
-- **Remove:** delete its line, then `mise prune`, which deletes the versions
-  no config uses any more.
-- **Try one out:** `mise use -g <tool>` installs it on this VM only, in
-  `~/.config/mise/config.toml`, which Git ignores. And
+- **Remove:** delete its line. After step 3, `mise prune` deletes the
+  versions no config uses any more.
+- **Try one out**, without a change: `mise use -g <tool>` installs it on this
+  VM only, in `~/.config/mise/config.toml`, which Git ignores. And
   `mise exec <tool> -- <command>` runs it once, without adding it to any
   config.
 - **Look:** `mise ls` lists what's installed and which config asked for it,
@@ -183,11 +296,11 @@ follows, such as no email addresses or tokens in the repository.
 ### pacman packages
 
 - **Add:** a `"pacman:<package>"` line in `[bootstrap.packages]` in
-  `config.omarchy-vm.toml`. Run `omarchy-update` first, so pacman's package
-  lists are current, then `mise bootstrap`, which installs from those lists
-  without refreshing them. `pacman -Ss <name>` finds the name.
-- **Remove:** delete the line, then `sudo pacman -Rns <package>`. mise doesn't
-  uninstall what leaves the config.
+  `config.omarchy-vm.toml`. Before step 3, run `omarchy-update`, so pacman's
+  package lists are current: `mise bootstrap` installs from them as they
+  are, without refreshing them. `pacman -Ss <name>` finds the name.
+- **Remove:** delete the line. After step 3, `sudo pacman -Rns <package>`
+  uninstalls it: mise doesn't uninstall what leaves the config.
 - What you install from Omarchy's menu, or by hand, stays on this VM only,
   outside the config, and a rebuilt VM won't have it. Add it to the config to
   keep it.
@@ -204,44 +317,66 @@ runs Rex's installer again, which adds it back.
 
 ### Dotfiles
 
+Every machine gets the same dotfiles, from `dotfiles/shared/`. A file only
+this VM needs is a `[dotfiles]` entry in `config.omarchy-vm.toml`. Leave
+Omarchy's own configs out of it.
+
 - **Edit:** the files in `~/.config/fish` are links into `dotfiles/shared/`,
-  so an edit there is already a change to the repository. Commit and push it.
-- **Add:** put the file in `dotfiles/shared/` at its path under `~`, then
-  `git add` it and run `mise bootstrap`. Only files Git knows about are
-  linked, and mise never links over a file that's already there, so move an
-  existing one aside first. Leave Omarchy's own configs out of it.
-- **Remove:** `git rm` it, commit and push. `mise run update` removes its link.
-- Every machine gets the same dotfiles. A file only this VM needs is a
-  `[dotfiles]` entry in `config.omarchy-vm.toml`.
+  so an edit there is an edit to this repository, and takes effect at once.
+  The steps above make it a change.
+- **Add:** put the file in `dotfiles/shared/` at its path under `~`. Step 3
+  stages it and links it. mise never links over a file that's already there,
+  so move an existing one aside first.
+- **Remove:** `git rm` it. In step 3, run `mise bootstrap --prune-dotfiles`
+  instead of `mise bootstrap`, which removes its link here as well. The other
+  machines' links go at their next `mise run update`.
 
-### This repository
+### When Git stops a push or an update
 
-- `mise run update` pulls with a fast-forward only. When your commits and
-  GitHub's have diverged, it stops; sort them out, then run it again:
+- **`git push` says changes must be made through a pull request, or the
+  update says it's not possible to fast-forward:** `main` here has a commit
+  that GitHub's doesn't, made on `main` instead of a branch. Move it to a
+  branch, put `main` back where GitHub has it, push the branch and open the
+  pull request, then go on with step 5 of [Change it](#change-it):
 
   ```sh
-  git -C ~/.config/mise pull --rebase
-  git -C ~/.config/mise push
+  cd ~/.config/mise
+  git switch -c add-ripgrep
+  git branch -f main origin/main
+  git push -u origin HEAD
+  gh pr create --fill
   ```
 
-- Git ignores three files that belong to this VM alone: `miserc.local.toml`,
-  which names the machine, so that `mise bootstrap` alone knows it's
-  omarchy-vm (keep it); `config.toml`, which `mise use -g` writes; and any
-  `config.local.toml` you add for settings that stay off GitHub.
+- **The update says there is no tracking information for the current
+  branch, or no such ref was fetched:** the checkout is on a change's
+  branch, not `main`. If the change isn't merged yet, finish it with
+  [Change it](#change-it). If its pull request was merged on github.com,
+  which deleted the branch there, go back to `main`, delete the branch here
+  too, and run the update again:
 
-### Sign-ins
+  ```sh
+  git -C ~/.config/mise switch main
+  git -C ~/.config/mise branch -D add-ripgrep
+  ```
 
-None of them needs renewing on a schedule. Tagged machines' Tailscale keys
-don't expire either. When a sign-in stops working, such as a `git push` that
-asks for a password, check it, and sign in again with the command from
-[Sign in](#sign-in):
+- **The update says your local changes would be overwritten:** a file you've
+  edited here, and not committed, changed on GitHub too. Set your edit
+  aside, update, then bring it back:
 
-```sh
-gh auth status
-claude auth status
-codex login status
-tailscale status
-```
+  ```sh
+  git -C ~/.config/mise stash
+  mise run update
+  git -C ~/.config/mise stash pop
+  ```
+
+### Files that stay on this VM
+
+Git ignores three files in `~/.config/mise`, which belong to this VM alone:
+
+- `miserc.local.toml` names the machine, so that `mise bootstrap` alone knows
+  it's omarchy-vm. Keep it.
+- `config.toml` holds the tools you try out with `mise use -g`.
+- `config.local.toml`, if you add one, holds settings that stay off GitHub.
 
 ## Check on it
 
@@ -252,24 +387,38 @@ tailscale status
 - `mise doctor` runs mise's own checks.
 - `tailscale status` shows the tailnet as this VM sees it, and
   `sudo ufw status verbose` the firewall's rules.
-- `git -C ~/.config/mise status` shows changes you haven't committed.
+- `git -C ~/.config/mise status` shows the branch this checkout is on, and
+  changes you haven't committed.
 
 ## Rebuild or retire it
 
-The repository holds everything but the sign-ins and git's name and email. To
-set up a new VM, commit and push any changes on the old one, then follow
-[Set it up](#set-it-up) and [Sign in](#sign-in) again. Remove the old machine
-from the Tailscale admin console's **Machines** page first, or the new one gets
-its name with `-1` added.
+The repository holds everything but the sign-ins and git's name and email.
 
-When the VM goes for good, run `gh auth logout` on it, and remove it from the
-admin console. If it's already gone, revoke GitHub CLI under
+To set up a new VM:
+
+1. On the old VM, if it still runs, check that everything is on GitHub:
+   `git -C ~/.config/mise status` shows `main`, with nothing to commit.
+   Otherwise, finish the change with [Change it](#change-it).
+2. Remove the old VM from the **Machines** page of the Tailscale admin
+   console, so the new one gets its name, not the name with `-1` added.
+3. On the Mac, forget the old VM's SSH key, which the new one doesn't have:
+   `ssh-keygen -R <name>`, with the name you log in to. Otherwise ssh refuses
+   the new VM, warning that its identification has changed.
+4. Follow [Set it up](#set-it-up) for the new VM, from step 1.
+
+To retire the VM for good:
+
+1. Run `gh auth logout` on it.
+2. Remove it from the **Machines** page of the Tailscale admin console.
+
+If it's already gone, instead of step 1, revoke **GitHub CLI** under
 **Applications → Authorized OAuth Apps** in GitHub's settings. That signs gh
-out on every machine, so sign in again on the ones you keep.
+out on every machine, so sign in to GitHub again on the ones you keep, with
+the step from their guide's Set it up.
 
 ## Notes
 
 - Docker publishes container ports past ufw. Omarchy's ufw-docker rules block
   them from outside.
 - fish's Catppuccin Mocha theme colors the text only. Omarchy's Catppuccin
-  theme colors the terminal's background.
+  theme, from step 6, colors the terminal's background.

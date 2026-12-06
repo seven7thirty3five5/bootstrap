@@ -3,11 +3,11 @@
 The Mac mini, macOS on Apple Silicon. Its config is
 [`config.mac-mini.toml`](../config.mac-mini.toml), applied on top of
 [`conf.d/shared.toml`](../conf.d/shared.toml), which every machine shares.
-[README.md](../README.md) explains how the repository works.
+[README.md](../README.md) explains how the repository works, and the order to
+set up the machines in: this Mac comes first.
 
 - [What it gets](#what-it-gets)
 - [Set it up](#set-it-up)
-- [Sign in](#sign-in)
 - [Keep it up to date](#keep-it-up-to-date)
 - [Change it](#change-it)
 - [Check on it](#check-on-it)
@@ -24,94 +24,151 @@ The Mac mini, macOS on Apple Silicon. Its config is
   Tailscale and Vorssaint.
 - **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
   gh-stack extensions.
-
-Rex and Try Omarchy aren't Homebrew casks yet, so you install them by hand,
-from their own sites, as [Set it up](#set-it-up) shows. Once they are casks,
-they go in `config.mac-mini.toml`.
+- **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, in step 7
+  of [Set it up](#set-it-up). Once they're casks, they go in
+  `config.mac-mini.toml`.
 
 ## Set it up
 
-In a terminal on the Mac, as yourself. mise adopts only into a
-`~/.config/mise` that is missing or empty, and never links a dotfile over a
-file that is already there, so first move any older `~/.config/mise` or
-`~/.config/fish` aside.
+Do the steps in order, in Terminal, as yourself. Steps 1 to 4 run mise, 5 to 8
+finish what mise can't, and 9 to 14 sign in.
 
-1. Install Homebrew with [its installer](https://brew.sh), and put it on this
-   terminal's `PATH`:
+### Run mise
+
+1. If this Mac has had mise or fish before, move their configs aside: mise
+   adopts only into a `~/.config/mise` that is missing or empty, and never
+   links a dotfile over a file that's already there. Each line moves its
+   directory only if it's there, so on a new Mac they do nothing.
+
+   ```sh
+   test -e ~/.config/mise && mv ~/.config/mise ~/.config/mise.old
+   test -e ~/.config/fish && mv ~/.config/fish ~/.config/fish.old
+   ```
+
+2. Install Homebrew with [its installer](https://brew.sh). It asks for your
+   password, and installs Apple's Command Line Tools first if they're
+   missing. Then put Homebrew on this terminal's `PATH`, because step 4 runs
+   gh, which Homebrew installs:
 
    ```sh
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    eval "$(/opt/homebrew/bin/brew shellenv)"
    ```
 
-2. Install mise with [its installer](https://mise.jdx.dev/installing-mise.html),
-   which puts it in `~/.local/bin`:
+   Skip the **Next steps** the installer prints. They set up zsh, and from
+   step 8 on your shell is fish, whose config puts Homebrew on `PATH` itself.
+
+3. Install mise with [its installer](https://mise.jdx.dev/installing-mise.html),
+   which puts it in `~/.local/bin`. Skip the line it suggests for activating
+   mise, for the same reason: fish's config activates it.
 
    ```sh
    curl -fsSL https://mise.run | sh
    ```
 
-3. Run the bootstrap. sudo and chsh ask for your password.
+4. Run the bootstrap. It clones this repository to `~/.config/mise`, installs
+   the Homebrew packages and apps and the mise tools, links the dotfiles, and
+   makes fish your login shell. sudo and chsh ask for your password, maybe
+   more than once. mise isn't on this terminal's `PATH` yet, so the command
+   gives its full path.
 
    ```sh
    ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env
    ```
 
-4. Sign in to Tailscale from its icon in the menu bar.
+   If it stops partway, fix what it reports and run the same command again:
+   it reuses the clone, and every part of it is safe to repeat.
 
-5. Open Docker Desktop once, from Applications, and accept its terms to
-   finish its setup. Docker's engine runs inside it, so `docker` works while
-   it's running.
+### Finish what mise can't
 
-6. Install Rex and Try Omarchy from their own sites, since they aren't
-   Homebrew casks yet. Try Omarchy runs [omarchy-vm](omarchy-vm.md).
+5. Open Tailscale from Applications, let macOS add its system extension and
+   VPN configuration when it asks, then sign in from its icon in the menu
+   bar. If you don't have a tailnet yet, signing in creates one.
 
-7. Open a new terminal window, where fish is your shell, and
-   [sign in](#sign-in).
+6. Open Docker Desktop from Applications, accept its terms, and give it your
+   password if it asks. Docker's engine runs inside the app, so `docker`
+   works only while the app is running.
 
-## Sign in
+7. Install Rex and Try Omarchy from their own sites. Try Omarchy runs
+   [omarchy-vm](omarchy-vm.md).
+
+8. Log out of macOS and back in, then open a terminal. macOS hands apps the
+   shell you had when you logged in, so until you log in again, a terminal
+   can still start zsh. Now it starts fish, with starship's `❯` prompt and
+   mise's tools.
+
+### Sign in
 
 Sign-ins wait for you, and git's name and email stay out of this repository,
-so these steps are by hand, in a new terminal:
+so these steps are by hand. Run them in the new terminal.
 
-- [ ] **GitHub**, for gh and for git. When gh asks whether to authenticate Git
-  with your GitHub credentials, answer yes: git then pushes and pulls over
-  HTTPS with gh's sign-in, so the Mac needs no SSH key for GitHub.
+9. Sign in to GitHub, for gh and for git:
 
-  ```sh
-  gh auth login --hostname github.com --git-protocol https --web
-  ```
+   ```sh
+   gh auth login --hostname github.com --git-protocol https --web
+   ```
 
-- [ ] **git's name and email**, from your GitHub account, with its private
-  noreply address:
+   It shows a one-time code: press Enter to open GitHub in your browser, and
+   enter the code there. When it asks whether to authenticate Git with your
+   GitHub credentials, answer yes. git then pushes and pulls over HTTPS with
+   gh's sign-in, so the Mac needs no SSH key for GitHub. If you answered no,
+   `gh auth setup-git` sets that up afterwards.
 
-  ```sh
-  git config --global user.name "$(gh api user --jq '.name // .login')"
-  git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
-  ```
+10. Set git's name and email from your GitHub account, with its private
+    noreply address. This needs step 9's sign-in.
 
-- [ ] **Claude Code:** `claude auth login`.
-- [ ] **Codex:** `codex login`.
-- [ ] **Antigravity:** run `agy`, choose Google OAuth, open the URL, paste the
-  code back, then type `/exit`.
-- [ ] **Pi:** run `pi`, type `/login`, pick a provider and sign in, then press
-  Ctrl-D.
+    ```sh
+    git config --global user.name "$(gh api user --jq '.name // .login')"
+    git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+    ```
+
+11. Sign in to Claude Code: `claude auth login`.
+
+12. Sign in to Codex: `codex login`.
+
+13. Sign in to Antigravity: run `agy`, choose Google OAuth, open the URL,
+    paste the code back, then type `/exit`.
+
+14. Sign in to Pi: run `pi`, type `/login`, pick a provider and sign in,
+    then press Ctrl-D.
+
+The Mac is ready. Next comes
+[the tailnet policy](../README.md#the-tailnet-policy), which the VM and the
+VPS need before they sign in to Tailscale.
 
 ## Keep it up to date
 
-About once a week, from `~`:
+About once a week:
 
-```sh
-mise run update
-```
+1. If you're in the middle of a change, finish it first.
+   [Change it](#change-it) ends with this repository's checkout back on
+   `main`, and on any other branch the update doesn't bring in GitHub's
+   changes.
 
-In a directory whose project has its own `update` task, that one runs instead,
-which is why you run this one from `~`. It runs these steps, as
-`[tasks.update]` in `config.mac-mini.toml` lists them:
+2. Run the update from your home directory. In a project that has its own
+   `update` task, `mise run update` runs that one instead.
 
-1. `brew update` and `brew upgrade`: Homebrew, its formulae, gh among them,
-   and the apps. Apps that update themselves, such as Tailscale and Docker
-   Desktop, are left to do that.
+   ```sh
+   cd ~
+   mise run update
+   ```
+
+3. If a step fails, the update stops there. Fix what it reports, and run
+   `mise run update` again: every step is safe to repeat.
+   [When Git stops a push or an update](#when-git-stops-a-push-or-an-update)
+   covers failures from this repository's pull.
+
+4. Install macOS's own updates, from System Settings → General → Software
+   Update. `mise run update` leaves macOS alone.
+
+### What the update runs
+
+`[tasks.update]` in `config.mac-mini.toml`, in this order:
+
+1. `brew update` and `brew upgrade`: Homebrew, its formulae (gh among them)
+   and the apps. It runs without `--greedy`, so apps that update themselves,
+   such as Tailscale and Docker Desktop, are left to do that, and Logi
+   Options+ never runs its installer with sudo in the middle of an update.
 2. `mise bootstrap --self-update --update --upgrade --prune-dotfiles`: mise
    itself, then this repository (a fast-forward pull), then everything it
    declares: Homebrew packages it lacks, every mise tool at its newest
@@ -120,49 +177,98 @@ which is why you run this one from `~`. It runs these steps, as
 4. `hc update`: herdr-core, which the Herdr app installs. It swaps in the new
    version while its terminals keep running.
 
-Each step stops the update if it fails. Fix what it reports, and run
-`mise run update` again: every step is safe to repeat.
+### What updates outside it
 
-Outside `mise run update`:
-
-- **macOS:** System Settings → General → Software Update.
+- **macOS**, in step 4 above.
 - **Apps that update themselves**, and Rex and Try Omarchy, which didn't come
   from Homebrew: from their own menus or prompts.
-- **The coding agents:** their own updaters are off, because mise updates
-  them with the other tools.
+- **The coding agents** update only through mise: their own updaters are off.
+
+### When a sign-in stops working
+
+None of the sign-ins expires on a schedule but Tailscale's, below. When one
+stops working, such as a `git push` that asks for a password, check it, and
+sign in again with its step from [Sign in](#sign-in):
+
+```sh
+gh auth status
+claude auth status
+codex login status
+```
+
+Tailscale signs the Mac out after 180 days, its default for a device signed in
+as a person, and its menu bar icon then asks you to sign in again. To keep
+that from happening, choose **Disable key expiry** for the Mac on the
+**Machines** page of the Tailscale admin console.
 
 ## Change it
 
-Everything this Mac gets comes from this repository, which is a Git checkout
-at `~/.config/mise`. So a change is an edit there, then:
+Everything this Mac gets comes from this repository, a Git checkout at
+`~/.config/mise`, so a change is an edit there. GitHub takes a change into
+`main` only through a pull request, so each change goes on a branch first:
 
-```sh
-cd ~/.config/mise
-mise bootstrap --dry-run
-mise bootstrap
-git add -A
-git commit -m "Say what changed"
-git push
-```
+1. Start a branch from GitHub's latest `main`, named for the change, such as
+   `add-ripgrep`. An edit you've already made, such as to a dotfile through
+   its link in `~`, comes along to the branch.
 
-The dry run shows what applying would change, and `mise bootstrap` applies it.
-The other machines get the change at their next `mise run update`. Put a
-change for every machine in `conf.d/shared.toml`, and one for this Mac alone in
-`config.mac-mini.toml`. [AGENTS.md](../AGENTS.md) has the rules a change
-follows, such as no email addresses or tokens in the repository.
+   ```sh
+   cd ~/.config/mise
+   git switch main
+   git pull --ff-only
+   git switch -c add-ripgrep
+   ```
+
+2. Make the change. [Tools](#tools),
+   [Homebrew packages and apps](#homebrew-packages-and-apps) and
+   [Dotfiles](#dotfiles) below show what to edit. A change for every machine
+   goes in `conf.d/shared.toml`, and one for this Mac alone in
+   `config.mac-mini.toml`. [AGENTS.md](../AGENTS.md) has the rules a change
+   follows, such as no email addresses or tokens in the repository.
+
+3. Stage the change, see what applying it would do, then apply it to this
+   Mac. Stage it first, because mise links only the dotfiles in Git's index.
+
+   ```sh
+   git add -A
+   mise bootstrap --dry-run
+   mise bootstrap
+   ```
+
+4. Commit it, push the branch, and open a pull request:
+
+   ```sh
+   git commit -m "Add ripgrep"
+   git push -u origin HEAD
+   gh pr create --fill
+   ```
+
+5. Wait for CI's lint job to pass, then merge. The merge deletes the branch,
+   here and on GitHub, and switches this checkout back to `main`, with the
+   change in it.
+
+   ```sh
+   gh pr checks --watch
+   gh pr merge --squash --delete-branch
+   ```
+
+   If `gh pr checks` says no checks were reported, CI hasn't started yet: run
+   it again a few seconds later. If lint fails, fix what it reports, commit
+   and `git push` again, then go back to `gh pr checks --watch`.
+
+6. The other machines apply the change at their next `mise run update`. To
+   apply it sooner, run `mise run update` on each, from `~`.
 
 ### Tools
 
-- **Add:** a line in `[tools]`, such as `ripgrep = "latest"`, then
-  `mise bootstrap`. `mise registry` lists the names mise knows, and a tool
-  outside its registry can come from GitHub releases, as fresh does
-  (`"github:sinelaw/fresh"`).
+- **Add:** a line in `[tools]`, such as `ripgrep = "latest"`. `mise registry`
+  lists the names mise knows, and a tool outside its registry can come from
+  GitHub releases, as fresh does (`"github:sinelaw/fresh"`).
 - **Pin:** `"latest"` follows the newest release at every update. A version,
   such as `node = "24"`, keeps it to 24.x.
-- **Remove:** delete its line, then `mise prune`, which deletes the versions
-  no config uses any more.
-- **Try one out:** `mise use -g <tool>` installs it on this Mac only, in
-  `~/.config/mise/config.toml`, which Git ignores. And
+- **Remove:** delete its line. After step 3, `mise prune` deletes the
+  versions no config uses any more.
+- **Try one out**, without a change: `mise use -g <tool>` installs it on this
+  Mac only, in `~/.config/mise/config.toml`, which Git ignores. And
   `mise exec <tool> -- <command>` runs it once, without adding it to any
   config.
 - **Look:** `mise ls` lists what's installed and which config asked for it,
@@ -171,52 +277,73 @@ follows, such as no email addresses or tokens in the repository.
 ### Homebrew packages and apps
 
 - **Add:** a `"brew:<formula>"` or `"brew-cask:<app>"` line in
-  `[bootstrap.packages]` in `config.mac-mini.toml`, then `mise bootstrap`.
-  `brew search <name>` finds the name.
-- **Remove:** delete the line, then `brew uninstall <name>`, or
-  `brew uninstall --cask <name>` for an app. mise doesn't uninstall what
-  leaves the config.
+  `[bootstrap.packages]` in `config.mac-mini.toml`. `brew search <name>`
+  finds the name.
+- **Remove:** delete the line. After step 3, `brew uninstall <name>`, or
+  `brew uninstall --cask <name>` for an app, uninstalls it: mise doesn't
+  uninstall what leaves the config.
 - Something you `brew install` by hand stays on this Mac only, outside the
   config, and a rebuilt Mac won't have it. Add it to the config to keep it.
 
 ### Dotfiles
 
+Every machine gets the same dotfiles, from `dotfiles/shared/`. A file only
+this Mac needs is a `[dotfiles]` entry in `config.mac-mini.toml`.
+
 - **Edit:** the files in `~/.config/fish` are links into `dotfiles/shared/`,
-  so an edit there is already a change to the repository. Commit and push it.
-- **Add:** put the file in `dotfiles/shared/` at its path under `~`, then
-  `git add` it and run `mise bootstrap`. Only files Git knows about are
-  linked, and mise never links over a file that's already there, so move an
-  existing one aside first.
-- **Remove:** `git rm` it, commit and push. `mise run update` removes its link.
-- Every machine gets the same dotfiles. A file only this Mac needs is a
-  `[dotfiles]` entry in `config.mac-mini.toml`.
+  so an edit there is an edit to this repository, and takes effect at once.
+  The steps above make it a change.
+- **Add:** put the file in `dotfiles/shared/` at its path under `~`. Step 3
+  stages it and links it. mise never links over a file that's already there,
+  so move an existing one aside first.
+- **Remove:** `git rm` it. In step 3, run `mise bootstrap --prune-dotfiles`
+  instead of `mise bootstrap`, which removes its link here as well. The other
+  machines' links go at their next `mise run update`.
 
-### This repository
+### When Git stops a push or an update
 
-- `mise run update` pulls with a fast-forward only. When your commits and
-  GitHub's have diverged, it stops; sort them out, then run it again:
+- **`git push` says changes must be made through a pull request, or the
+  update says it's not possible to fast-forward:** `main` here has a commit
+  that GitHub's doesn't, made on `main` instead of a branch. Move it to a
+  branch, put `main` back where GitHub has it, push the branch and open the
+  pull request, then go on with step 5 of [Change it](#change-it):
 
   ```sh
-  git -C ~/.config/mise pull --rebase
-  git -C ~/.config/mise push
+  cd ~/.config/mise
+  git switch -c add-ripgrep
+  git branch -f main origin/main
+  git push -u origin HEAD
+  gh pr create --fill
   ```
 
-- Git ignores three files that belong to this Mac alone: `miserc.local.toml`,
-  which names the machine, so that `mise bootstrap` alone knows it's mac-mini
-  (keep it); `config.toml`, which `mise use -g` writes; and any
-  `config.local.toml` you add for settings that stay off GitHub.
+- **The update says no such ref was fetched, or doesn't bring in a change
+  merged on GitHub:** the checkout is still on a branch whose pull request
+  was merged on github.com, which deleted the branch there. Go back to
+  `main`, delete the branch here too, and run the update again:
 
-### Sign-ins
+  ```sh
+  git -C ~/.config/mise switch main
+  git -C ~/.config/mise branch -D add-ripgrep
+  ```
 
-None of them needs renewing on a schedule. When one stops working, such as a
-`git push` that asks for a password, check it, and sign in again with the
-command from [Sign in](#sign-in):
+- **The update says your local changes would be overwritten:** a file you've
+  edited here, and not committed, changed on GitHub too. Set your edit
+  aside, update, then bring it back:
 
-```sh
-gh auth status
-claude auth status
-codex login status
-```
+  ```sh
+  git -C ~/.config/mise stash
+  mise run update
+  git -C ~/.config/mise stash pop
+  ```
+
+### Files that stay on this Mac
+
+Git ignores three files in `~/.config/mise`, which belong to this Mac alone:
+
+- `miserc.local.toml` names the machine, so that `mise bootstrap` alone knows
+  it's mac-mini. Keep it.
+- `config.toml` holds the tools you try out with `mise use -g`.
+- `config.local.toml`, if you add one, holds settings that stay off GitHub.
 
 ## Check on it
 
@@ -225,23 +352,33 @@ codex login status
 - `mise bootstrap status` shows the state of each part, such as packages,
   dotfiles and tools.
 - `mise doctor` and `brew doctor` run mise's and Homebrew's own checks.
-- `git -C ~/.config/mise status` shows changes you haven't committed.
+- `git -C ~/.config/mise status` shows the branch this checkout is on, and
+  changes you haven't committed.
 
 ## Rebuild or retire it
 
-The repository holds everything but the sign-ins and git's name and email. To
-set up a new or wiped Mac, commit and push any changes on the old one, then
-follow [Set it up](#set-it-up) and [Sign in](#sign-in) again.
+The repository holds everything but the sign-ins and git's name and email.
 
-When a Mac leaves for good, run `gh auth logout` on it, and remove it from
-the Tailscale admin console's **Machines** page. If it's already gone, revoke
-GitHub CLI under **Applications → Authorized OAuth Apps** in GitHub's settings.
-That signs gh out on every machine, so sign in again on the ones you keep.
+To set up a new or wiped Mac:
+
+1. On the old Mac, if it still runs, check that everything is on GitHub:
+   `git -C ~/.config/mise status` shows `main`, with nothing to commit.
+   Otherwise, finish the change with [Change it](#change-it).
+2. Remove the old Mac from the **Machines** page of the Tailscale admin
+   console.
+3. Follow [Set it up](#set-it-up) on the new Mac, from step 1.
+
+To retire the Mac for good:
+
+1. Run `gh auth logout` on it.
+2. Remove it from the **Machines** page of the Tailscale admin console.
+
+If it's already gone, instead of step 1, revoke **GitHub CLI** under
+**Applications → Authorized OAuth Apps** in GitHub's settings. That signs gh
+out on every machine, so sign in to GitHub again on the ones you keep, with
+the step from their guide's Set it up.
 
 ## Notes
 
 - fish's Catppuccin Mocha theme colors the text only. For the background,
   give Ghostty its Catppuccin Mocha theme too.
-- `brew upgrade` runs without `--greedy`, so apps that update themselves are
-  left alone, and Logi Options+ never runs its installer with sudo in the
-  middle of an update.

@@ -34,6 +34,8 @@ and change it.
 - Keep the guides in step with the configs. A change someone has to know
   about, such as a new step, package or update step, also goes in the guide
   of each machine it touches, and in README.md when it touches every machine.
+  A guide numbers its steps in the order to follow them, and a quirk goes in
+  the step it affects.
 
 ## Rules
 
@@ -48,6 +50,10 @@ and change it.
   update tasks on every `mise run update`, so each one is safe to repeat.
 - **Only committed files deploy** (`manifest = "git"`): `git add` a new dotfile
   before `mise bootstrap` links it.
+- **`main` takes pull requests only.** Its ruleset refuses direct pushes, so
+  commit on a branch and open a pull request, as each guide's Change it
+  shows. On a machine, the branch is the live checkout: its config and
+  dotfiles apply as you change them.
 - **On `omarchy-vm`, the whole system upgrades together** through
   `omarchy-update`. `mise bootstrap --update`, `mise bootstrap --upgrade` and
   `mise bootstrap packages upgrade` refresh pacman's database and upgrade a few

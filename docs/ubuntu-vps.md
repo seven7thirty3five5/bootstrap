@@ -4,11 +4,11 @@
 over Tailscale. Its config is
 [`config.ubuntu-vps.toml`](../config.ubuntu-vps.toml), applied on top of
 [`conf.d/shared.toml`](../conf.d/shared.toml), which every machine shares.
-[README.md](../README.md) explains how the repository works.
+[README.md](../README.md) explains how the repository works, and the order to
+set up the machines in.
 
 - [What it gets](#what-it-gets)
 - [Set it up](#set-it-up)
-- [Sign in](#sign-in)
 - [Connect to it](#connect-to-it)
 - [Keep it up to date](#keep-it-up-to-date)
 - [Change it](#change-it)
@@ -42,13 +42,20 @@ over Tailscale. Its config is
 
 ## Set it up
 
-The tailnet policy needs `tag:hub` first: see
-[the tailnet policy](../README.md#the-tailnet-policy). Start from a fresh
-Ubuntu 26.04 image. Over the provider's SSH, or its web console, as root:
+Two things come first: the Mac, set up with [its guide](mac-mini.md#set-it-up),
+since you log in to the VPS from it in step 4, and
+[the tailnet policy](../README.md#the-tailnet-policy), which has to allow
+`tag:hub` by step 3. Start from a fresh Ubuntu 26.04 image, then do the steps
+in order. Steps 1 to 3 run mise, in the provider's SSH session or web
+console, step 4 checks the way in from the Mac, step 5 closes the provider's
+session, and 6 to 11 sign in.
 
-1. Create dev, with passwordless sudo and a password. The password logs you in
-   on the provider's web console if Tailscale ever locks you out, so keep it
-   in your password manager.
+### Run mise
+
+1. Log in as root, over the provider's SSH or its web console, and create
+   dev, with passwordless sudo and a password. The password logs you in on
+   the provider's web console if Tailscale ever locks you out, so keep it in
+   your password manager.
 
    ```sh
    useradd --create-home --shell /bin/bash dev
@@ -57,72 +64,103 @@ Ubuntu 26.04 image. Over the provider's SSH, or its web console, as root:
    passwd dev
    ```
 
-2. Become dev, in the same session, and install mise:
+2. Become dev, in the same session, and install mise with
+   [its installer](https://mise.jdx.dev/installing-mise.html), which puts it
+   in `~/.local/bin`. Skip the line it suggests for activating mise: fish's
+   config, which the next step links, activates it.
 
    ```sh
    su - dev
    curl -fsSL https://mise.run | sh
    ```
 
-3. Run the bootstrap. It installs Tailscale, Rex and Docker with their
-   install scripts and the rest from apt, then names the machine
-   `kurtis-ubuntu-vps` and signs in to Tailscale, with Tailscale SSH, as
-   `tag:hub`: open the link it prints, or scan its QR code with a phone. chsh
-   asks for dev's password.
+3. Run the bootstrap. mise isn't on `PATH` yet, so the command gives its full
+   path. chsh asks for dev's password.
 
    ```sh
    ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E ubuntu-vps --save-env
    ```
 
-   Once Tailscale is signed in, the run masks OpenSSH, deletes root's SSH key
-   and closes the firewall to everything but Tailscale. If the sign-in fails,
-   it stops before any of that. Run it as it stands: with `--only`,
-   `--no-hooks` or `MISE_NO_HOOKS=1`, the sign-in doesn't run, but OpenSSH can
-   still close.
+   It installs Tailscale, Rex and Docker with their install scripts and the
+   rest from apt, then names the machine `kurtis-ubuntu-vps` and signs in to
+   Tailscale, with Tailscale SSH, as `tag:hub`. The sign-in waits for you:
+   open the link it prints on the Mac or another device, or scan its QR code
+   with a phone. Once Tailscale is signed in, the run masks OpenSSH, deletes
+   root's SSH key and closes the firewall to everything but Tailscale. If the
+   sign-in fails, it stops before any of that.
 
-4. Keep this session open, and log in from the Mac over Tailscale SSH. Then
-   [sign in](#sign-in) there, where fish is your shell.
+   If it stops because apt's lock is held, the image's own updates, which
+   run in its first minutes, aren't done yet: wait a few minutes, then run
+   the same command again. If it stops for another reason, fix what it
+   reports and run the same command again. It reuses the clone, and every
+   part of it is safe to repeat.
+
+   Run the command as it stands. With `--only`, `--no-hooks` or
+   `MISE_NO_HOOKS=1`, the sign-in doesn't run, but OpenSSH can still close.
+
+### Check the way in
+
+4. Keep the provider's session open, and from a terminal on the Mac, log in
+   over Tailscale SSH. The first time, ssh asks whether to trust the VPS's
+   key: answer yes.
 
    ```sh
    ssh dev@kurtis-ubuntu-vps
    ```
 
-   The run leaves the session it ran in connected. If Tailscale SSH doesn't
-   let you in, fix the tailnet policy while you still have that session; once
-   it's closed, the provider's web console is the only other way in.
+   The bootstrap leaves the session it ran in connected. If Tailscale SSH
+   doesn't let you in, fix it while you still have that session:
+   [Recover it](#recover-it) shows how. If Tailscale named the machine
+   `kurtis-ubuntu-vps-1`, see [Notes](#notes).
 
-## Sign in
+5. Once you're in from the Mac, and only then, close the provider's session:
+   type `exit` twice, once for dev and once for root. From now on, Tailscale
+   SSH and the provider's web console are the only ways in.
+
+### Sign in
 
 Sign-ins wait for you, and git's name and email stay out of this repository,
-so these steps are by hand, logged in as dev. The VPS has no browser, so each
-sign-in prints a link or a code to open on another device.
+so these steps are by hand. Run them in the session from step 4, where fish is
+your shell. The VPS has no browser, so each sign-in prints a link or a code to
+open on the Mac or another device.
 
-- [ ] **GitHub**, for gh and for git. Open the link it prints on any device.
-  There is no keyring over SSH, so `--insecure-storage` keeps the token in
-  `~/.config/gh/hosts.yml`. When gh asks whether to authenticate Git with
-  your GitHub credentials, answer yes: git then pushes and pulls over HTTPS
-  with gh's sign-in, so the VPS needs no SSH key for GitHub.
+6. Sign in to GitHub, for gh and for git:
 
-  ```sh
-  gh auth login --hostname github.com --git-protocol https --web --insecure-storage
-  ```
+   ```sh
+   gh auth login --hostname github.com --git-protocol https --web --insecure-storage
+   ```
 
-- [ ] **git's name and email**, from your GitHub account, with its private
-  noreply address:
+   It shows a one-time code and a link: open the link on the Mac, and enter
+   the code there. There's no keyring over SSH, so `--insecure-storage` keeps
+   the token in `~/.config/gh/hosts.yml`. When it asks whether to
+   authenticate Git with your GitHub credentials, answer yes. git then pushes
+   and pulls over HTTPS with gh's sign-in, so the VPS needs no SSH key for
+   GitHub. If you answered no, `gh auth setup-git` sets that up afterwards.
 
-  ```sh
-  git config --global user.name "$(gh api user --jq '.name // .login')"
-  git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
-  ```
+7. Set git's name and email from your GitHub account, with its private
+   noreply address. This needs step 6's sign-in.
 
-- [ ] **Claude Code:** `claude auth login`.
-- [ ] **Codex:** `codex login --device-auth`, which works once device code
-  sign-in is on in ChatGPT's security settings.
-- [ ] **Antigravity:** run `agy`, choose Google OAuth, open the URL, paste the
-  code back, then type `/exit`. If it doesn't stay signed in, see
-  [Notes](#notes).
-- [ ] **Pi:** run `pi`, type `/login`, pick a provider and sign in, then press
-  Ctrl-D.
+   ```sh
+   git config --global user.name "$(gh api user --jq '.name // .login')"
+   git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+   ```
+
+8. Sign in to Claude Code: `claude auth login`, then open the link it prints
+   on the Mac.
+
+9. Sign in to Codex, with a device code. First turn on device code sign-in in
+   ChatGPT's security settings, in a browser on the Mac, since Codex refuses
+   it until then. Then run `codex login --device-auth`, open the link it
+   prints, and enter its code.
+
+10. Sign in to Antigravity: run `agy`, choose Google OAuth, open the URL on
+    the Mac, paste the code back, then type `/exit`. If it doesn't stay
+    signed in, see [Notes](#notes).
+
+11. Sign in to Pi: run `pi`, type `/login`, pick a provider and sign in,
+    then press Ctrl-D.
+
+The VPS is ready.
 
 ## Connect to it
 
@@ -140,15 +178,39 @@ are the exception: see [Notes](#notes).
 ## Keep it up to date
 
 Ubuntu's security updates install themselves every day. For everything else,
-about once a week, from `~`:
+about once a week:
 
-```sh
-mise run update
-```
+1. If you're in the middle of a change, finish it first.
+   [Change it](#change-it) ends with this repository's checkout back on
+   `main`, and on any other branch the update doesn't bring in GitHub's
+   changes.
 
-In a directory whose project has its own `update` task, that one runs instead,
-which is why you run this one from `~`. It runs these steps, as
-`[tasks.update]` in `config.ubuntu-vps.toml` lists them:
+2. Run the update from your home directory. In a project that has its own
+   `update` task, `mise run update` runs that one instead.
+
+   ```sh
+   cd ~
+   mise run update
+   ```
+
+3. If a step fails, the update stops there. Fix what it reports, and run
+   `mise run update` again: every step is safe to repeat.
+   [When Git stops a push or an update](#when-git-stops-a-push-or-an-update)
+   covers failures from this repository's pull.
+
+4. Reboot if the update ends by saying a reboot finishes it, or whenever
+   `/var/run/reboot-required` exists:
+
+   ```sh
+   sudo reboot
+   ```
+
+   Running programs stop, herdr-core's terminals among them. Tailscale starts
+   at boot, so after a minute `ssh dev@kurtis-ubuntu-vps` gets back in.
+
+### What the update runs
+
+`[tasks.update]` in `config.ubuntu-vps.toml`, in this order:
 
 1. `apt-get update` and `apt-get full-upgrade`: every apt package, gh,
    Tailscale, Rex and Docker included, and new kernels. Config files you
@@ -162,54 +224,105 @@ which is why you run this one from `~`. It runs these steps, as
    running.
 5. A note to reboot, when an update needs it.
 
-Each step stops the update if it fails. Fix what it reports, and run
-`mise run update` again: every step is safe to repeat.
+### What updates outside it
 
-**Reboot** when it says so, or when `/var/run/reboot-required` exists:
+- **Ubuntu's security updates**, every day, from unattended-upgrades.
+- **The coding agents** update only through mise: their own updaters are off.
+- **A new Ubuntu release**, below.
+
+### A new Ubuntu release
+
+`mise run update` stays on 26.04, a long-term release that Ubuntu supports for
+years. To move to the next one:
+
+1. Check that the fish PPA, Tailscale, Rex and Docker publish packages for
+   it.
+2. Run `sudo do-release-upgrade`, and let it restart the VPS at the end. It
+   turns off the repositories that aren't Ubuntu's: the fish PPA, GitHub's
+   for gh, and Tailscale's, Rex's and Docker's.
+3. Log in again, and run `mise bootstrap`. It turns the fish PPA and GitHub's
+   repository back on, and points the PPA at the new release.
+4. Run the three install scripts again, which do the same for their apps'
+   repositories:
+
+   ```sh
+   curl -fsSL https://tailscale.com/install.sh | sh
+   curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
+   curl -fsSL https://get.docker.com | sh
+   ```
+
+5. Run `mise run update`, from `~`.
+
+### When a sign-in stops working
+
+None of the sign-ins expires on a schedule, and as a tagged machine, the VPS's
+Tailscale key doesn't expire either. When one stops working, such as a
+`git push` that asks for a password, check it, and sign in again with its
+step from [Sign in](#sign-in):
 
 ```sh
-sudo reboot
-```
-
-Tailscale starts at boot, so after a minute `ssh dev@kurtis-ubuntu-vps` gets
-back in. Running programs stop, herdr-core's terminals among them.
-
-The coding agents' own updaters are off, because mise updates them with the
-other tools.
-
-**A new Ubuntu release** isn't something `mise run update` does. 26.04 is a
-long-term release, supported for years. Before you move to the next one with
-`do-release-upgrade`, check that the fish PPA, Tailscale, Rex and Docker
-publish packages for it. The upgrade turns their repositories off, and
-GitHub's for gh. Afterwards, `mise bootstrap` turns the fish PPA and GitHub's
-repository back on, pointing the PPA at the new release, and running the
-install scripts again does the same for the other three:
-
-```sh
-curl -fsSL https://tailscale.com/install.sh | sh
-curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
-curl -fsSL https://get.docker.com | sh
+gh auth status
+claude auth status
+codex login status
+tailscale status
 ```
 
 ## Change it
 
-Everything the VPS gets comes from this repository, which is a Git checkout at
-`~/.config/mise`. So a change is an edit there, then:
+Everything the VPS gets comes from this repository, a Git checkout at
+`~/.config/mise`, so a change is an edit there. GitHub takes a change into
+`main` only through a pull request, so each change goes on a branch first:
 
-```sh
-cd ~/.config/mise
-mise bootstrap --dry-run
-mise bootstrap
-git add -A
-git commit -m "Say what changed"
-git push
-```
+1. Start a branch from GitHub's latest `main`, named for the change, such as
+   `add-ripgrep`. An edit you've already made, such as to a dotfile through
+   its link in `~`, comes along to the branch.
 
-The dry run shows what applying would change, and `mise bootstrap` applies it.
-The other machines get the change at their next `mise run update`. Put a
-change for every machine in `conf.d/shared.toml`, and one for this VPS alone in
-`config.ubuntu-vps.toml`. [AGENTS.md](../AGENTS.md) has the rules a change
-follows, such as no email addresses or tokens in the repository.
+   ```sh
+   cd ~/.config/mise
+   git switch main
+   git pull --ff-only
+   git switch -c add-ripgrep
+   ```
+
+2. Make the change. [Tools](#tools), [apt packages](#apt-packages),
+   [The firewall](#the-firewall) and [Dotfiles](#dotfiles) below show what to
+   edit. A change for every machine goes in `conf.d/shared.toml`, and one for
+   this VPS alone in `config.ubuntu-vps.toml`. [AGENTS.md](../AGENTS.md) has
+   the rules a change follows, such as no email addresses or tokens in the
+   repository.
+
+3. Stage the change, see what applying it would do, then apply it to this
+   VPS. Stage it first, because mise links only the dotfiles in Git's index.
+
+   ```sh
+   git add -A
+   mise bootstrap --dry-run
+   mise bootstrap
+   ```
+
+4. Commit it, push the branch, and open a pull request:
+
+   ```sh
+   git commit -m "Add ripgrep"
+   git push -u origin HEAD
+   gh pr create --fill
+   ```
+
+5. Wait for CI's lint job to pass, then merge. The merge deletes the branch,
+   here and on GitHub, and switches this checkout back to `main`, with the
+   change in it.
+
+   ```sh
+   gh pr checks --watch
+   gh pr merge --squash --delete-branch
+   ```
+
+   If `gh pr checks` says no checks were reported, CI hasn't started yet: run
+   it again a few seconds later. If lint fails, fix what it reports, commit
+   and `git push` again, then go back to `gh pr checks --watch`.
+
+6. The other machines apply the change at their next `mise run update`. To
+   apply it sooner, run `mise run update` on each, from `~`.
 
 Keep the hook that signs in to Tailscale ahead of the files, services and
 firewall, as `config.ubuntu-vps.toml` has it: it's what keeps a run from
@@ -217,16 +330,15 @@ closing OpenSSH before Tailscale SSH works.
 
 ### Tools
 
-- **Add:** a line in `[tools]`, such as `ripgrep = "latest"`, then
-  `mise bootstrap`. `mise registry` lists the names mise knows, and a tool
-  outside its registry can come from GitHub releases, as fresh does
-  (`"github:sinelaw/fresh"`).
+- **Add:** a line in `[tools]`, such as `ripgrep = "latest"`. `mise registry`
+  lists the names mise knows, and a tool outside its registry can come from
+  GitHub releases, as fresh does (`"github:sinelaw/fresh"`).
 - **Pin:** `"latest"` follows the newest release at every update. A version,
   such as `node = "24"`, keeps it to 24.x.
-- **Remove:** delete its line, then `mise prune`, which deletes the versions
-  no config uses any more.
-- **Try one out:** `mise use -g <tool>` installs it on this VPS only, in
-  `~/.config/mise/config.toml`, which Git ignores. And
+- **Remove:** delete its line. After step 3, `mise prune` deletes the
+  versions no config uses any more.
+- **Try one out**, without a change: `mise use -g <tool>` installs it on this
+  VPS only, in `~/.config/mise/config.toml`, which Git ignores. And
   `mise exec <tool> -- <command>` runs it once, without adding it to any
   config.
 - **Look:** `mise ls` lists what's installed and which config asked for it,
@@ -235,16 +347,16 @@ closing OpenSSH before Tailscale SSH works.
 ### apt packages
 
 - **Add:** an `"apt:<package>"` line in `[bootstrap.packages]` in
-  `config.ubuntu-vps.toml`, then `mise bootstrap`. `apt search <name>` finds
-  the name.
+  `config.ubuntu-vps.toml`. `apt search <name>` finds the name.
 - **From another repository:** if the app has an install script, run it from
   the `pre-packages` hook in `config.ubuntu-vps.toml`, only when the app is
   missing, as Tailscale, Rex and Docker are. For a PPA, a
   `[bootstrap.apt.sources.<name>]` table with its `ppa` is enough, as fish's
   is. Otherwise, the table names the repository, its key and the key's
   fingerprint, as gh's does.
-- **Remove:** delete the line, then `sudo apt remove <package>` and
-  `sudo apt autoremove`. mise doesn't uninstall what leaves the config.
+- **Remove:** delete the line. After step 3, `sudo apt remove <package>` and
+  `sudo apt autoremove` uninstall it: mise doesn't uninstall what leaves the
+  config.
 - What you `apt install` by hand stays on this VPS only, outside the config,
   and a rebuilt VPS won't have it. Add it to the config to keep it.
 
@@ -267,44 +379,63 @@ console are the ways in.
 
 ### Dotfiles
 
+Every machine gets the same dotfiles, from `dotfiles/shared/`. A file only
+this VPS needs is a `[dotfiles]` entry in `config.ubuntu-vps.toml`.
+
 - **Edit:** the files in `~/.config/fish` are links into `dotfiles/shared/`,
-  so an edit there is already a change to the repository. Commit and push it.
-- **Add:** put the file in `dotfiles/shared/` at its path under `~`, then
-  `git add` it and run `mise bootstrap`. Only files Git knows about are
-  linked, and mise never links over a file that's already there, so move an
-  existing one aside first.
-- **Remove:** `git rm` it, commit and push. `mise run update` removes its link.
-- Every machine gets the same dotfiles. A file only this VPS needs is a
-  `[dotfiles]` entry in `config.ubuntu-vps.toml`.
+  so an edit there is an edit to this repository, and takes effect at once.
+  The steps above make it a change.
+- **Add:** put the file in `dotfiles/shared/` at its path under `~`. Step 3
+  stages it and links it. mise never links over a file that's already there,
+  so move an existing one aside first.
+- **Remove:** `git rm` it. In step 3, run `mise bootstrap --prune-dotfiles`
+  instead of `mise bootstrap`, which removes its link here as well. The other
+  machines' links go at their next `mise run update`.
 
-### This repository
+### When Git stops a push or an update
 
-- `mise run update` pulls with a fast-forward only. When your commits and
-  GitHub's have diverged, it stops; sort them out, then run it again:
+- **`git push` says changes must be made through a pull request, or the
+  update says it's not possible to fast-forward:** `main` here has a commit
+  that GitHub's doesn't, made on `main` instead of a branch. Move it to a
+  branch, put `main` back where GitHub has it, push the branch and open the
+  pull request, then go on with step 5 of [Change it](#change-it):
 
   ```sh
-  git -C ~/.config/mise pull --rebase
-  git -C ~/.config/mise push
+  cd ~/.config/mise
+  git switch -c add-ripgrep
+  git branch -f main origin/main
+  git push -u origin HEAD
+  gh pr create --fill
   ```
 
-- Git ignores three files that belong to this VPS alone: `miserc.local.toml`,
-  which names the machine, so that `mise bootstrap` alone knows it's
-  ubuntu-vps (keep it); `config.toml`, which `mise use -g` writes; and any
-  `config.local.toml` you add for settings that stay off GitHub.
+- **The update says no such ref was fetched, or doesn't bring in a change
+  merged on GitHub:** the checkout is still on a branch whose pull request
+  was merged on github.com, which deleted the branch there. Go back to
+  `main`, delete the branch here too, and run the update again:
 
-### Sign-ins
+  ```sh
+  git -C ~/.config/mise switch main
+  git -C ~/.config/mise branch -D add-ripgrep
+  ```
 
-None of them needs renewing on a schedule. Tagged machines' Tailscale keys
-don't expire either. When a sign-in stops working, such as a `git push` that
-asks for a password, check it, and sign in again with the command from
-[Sign in](#sign-in):
+- **The update says your local changes would be overwritten:** a file you've
+  edited here, and not committed, changed on GitHub too. Set your edit
+  aside, update, then bring it back:
 
-```sh
-gh auth status
-claude auth status
-codex login status
-tailscale status
-```
+  ```sh
+  git -C ~/.config/mise stash
+  mise run update
+  git -C ~/.config/mise stash pop
+  ```
+
+### Files that stay on this VPS
+
+Git ignores three files in `~/.config/mise`, which belong to this VPS alone:
+
+- `miserc.local.toml` names the machine, so that `mise bootstrap` alone knows
+  it's ubuntu-vps. Keep it.
+- `config.toml` holds the tools you try out with `mise use -g`.
+- `config.local.toml`, if you add one, holds settings that stay off GitHub.
 
 ## Check on it
 
@@ -317,44 +448,77 @@ tailscale status
   `sudo ufw status verbose` the firewall's rules.
 - `duf` and `dust` show disk use. `sudo apt autoremove`, `mise prune`,
   `docker system prune` and `sudo journalctl --vacuum-time=4weeks` free space.
-- `git -C ~/.config/mise status` shows changes you haven't committed.
+- `git -C ~/.config/mise status` shows the branch this checkout is on, and
+  changes you haven't committed.
 
 ## Recover it
 
-- **Tailscale SSH doesn't let you in:** use the first run's session, if it's
-  still open, or the provider's web console, where you log in as `dev` with
-  your password. `tailscale status` shows what's wrong, and this signs the
-  machine in again:
+**Tailscale SSH doesn't let you in:**
 
-  ```sh
-  sudo tailscale up --ssh --hostname=kurtis-ubuntu-vps --advertise-tags=tag:hub --force-reauth
-  ```
+1. Get a shell another way: the first run's provider session, if it's still
+   open, or the provider's web console, where you log in as `dev` with your
+   password.
+2. Run `tailscale status`, which shows what's wrong.
+3. If the machine is signed out, sign it in again, and open the link it
+   prints:
 
-  If it's signed in but SSH still refuses you, the tailnet policy is the
-  likely cause: check its SSH rules in the admin console.
-- **An update failed partway:** fix what it reported and run
-  `mise run update` again. Every step is safe to repeat.
-- **`apt-get update` fails on cli.github.com with NO_PUBKEY:** GitHub has a
-  new key for gh's packages. Put its fingerprint, from
-  [gh's install guide](https://github.com/cli/cli/blob/trunk/docs/install_linux.md#recommended-official),
-  in `fingerprint` under `[bootstrap.apt.sources.github-cli]` in
-  `config.ubuntu-vps.toml`. Then run `mise bootstrap`, which fetches the new
-  key, and `mise run update` again. Commit and push the change.
-- **The config needs applying again,** such as after an edit by hand: as dev,
-  `mise bootstrap`.
+   ```sh
+   sudo tailscale up --ssh --hostname=kurtis-ubuntu-vps --advertise-tags=tag:hub --force-reauth
+   ```
+
+4. If it's signed in but SSH still refuses you, the tailnet policy is the
+   likely cause: check its SSH rules, as
+   [the tailnet policy](../README.md#the-tailnet-policy) has them.
+
+**An update failed partway:** fix what it reported and run `mise run update`
+again. Every step is safe to repeat.
+
+**`apt-get update` fails on cli.github.com with NO_PUBKEY:** GitHub has a new
+key for gh's packages.
+
+1. Make the change with [Change it](#change-it). In its step 2, put the new
+   key's fingerprint, from
+   [gh's install guide](https://github.com/cli/cli/blob/trunk/docs/install_linux.md#recommended-official),
+   in `fingerprint` under `[bootstrap.apt.sources.github-cli]` in
+   `config.ubuntu-vps.toml`. Its step 3's `mise bootstrap` fetches the new
+   key.
+2. Run `mise run update` again, from `~`.
+
+**The config needs applying again,** such as after an edit by hand: as dev,
+`mise bootstrap`.
 
 ## Rebuild or retire it
 
-The repository holds everything but the sign-ins and git's name and email. To
-rebuild, commit and push any changes on the old VPS, and remove it from the
-Tailscale admin console's **Machines** page, so the new one can take the name
-`kurtis-ubuntu-vps`. Then follow [Set it up](#set-it-up) and
-[Sign in](#sign-in) on a fresh image.
+The repository holds everything but the sign-ins and git's name and email.
 
-When the VPS goes for good, run `gh auth logout` on it, remove it from the
-admin console, and delete it at the provider. If it's already gone, revoke
-GitHub CLI under **Applications → Authorized OAuth Apps** in GitHub's settings.
-That signs gh out on every machine, so sign in again on the ones you keep.
+To set up a new VPS:
+
+1. On the old VPS, if it still runs, check that everything is on GitHub:
+   `git -C ~/.config/mise status` shows `main`, with nothing to commit.
+   Otherwise, finish the change with [Change it](#change-it).
+2. Remove the old VPS from the **Machines** page of the Tailscale admin
+   console, so the new one can take the name `kurtis-ubuntu-vps`.
+3. On the Mac, forget the old VPS's SSH key, which the new one doesn't have.
+   Otherwise ssh refuses the new VPS, warning that its identification has
+   changed.
+
+   ```sh
+   ssh-keygen -R kurtis-ubuntu-vps
+   ```
+
+4. Follow [Set it up](#set-it-up) on a fresh Ubuntu 26.04 image, from step 1.
+   If the new VPS is a different server, delete the old one at the provider.
+
+To retire the VPS for good:
+
+1. Run `gh auth logout` on it.
+2. Remove it from the **Machines** page of the Tailscale admin console.
+3. Delete it at the provider.
+
+If it's already gone, instead of step 1, revoke **GitHub CLI** under
+**Applications → Authorized OAuth Apps** in GitHub's settings. That signs gh
+out on every machine, so sign in to GitHub again on the ones you keep, with
+the step from their guide's Set it up.
 
 ## Notes
 
