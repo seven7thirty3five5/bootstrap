@@ -1,6 +1,6 @@
 # Sourced by every fish, interactive or not, before config.fish.
 
-# Homebrew's git and fish on the Mac; skipped where Homebrew isn't installed.
+# Homebrew's git, fish and gh on the Mac; skipped where Homebrew isn't installed.
 test -x /opt/homebrew/bin/brew; and /opt/homebrew/bin/brew shellenv fish | source
 
 # Omarchy's commands, such as omarchy-update in `mise run update`. Omarchy's desktop session has them on PATH, but an SSH login doesn't; skipped where Omarchy isn't installed.

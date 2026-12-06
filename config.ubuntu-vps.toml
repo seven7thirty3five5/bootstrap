@@ -38,8 +38,21 @@ fi
 [bootstrap.apt.sources.fish]
 ppa = "fish-shell/release-4"
 
-# fish is the login shell. ufw is the firewall's backend below, and
-# unattended-upgrades installs Ubuntu's security updates every day.
+# Ubuntu 26.04's own gh is 2.46, from March 2024, and stays at that version,
+# so gh comes from GitHub's repository, the one gh's install guide adds, and
+# apt takes its newer gh. GitHub has no install script, so the repository is
+# declared here, with the fingerprint of the key that signs it. If GitHub
+# replaces that key, apt-get update fails on this repository until the new
+# fingerprint is here: docs/ubuntu-vps.md shows how.
+[bootstrap.apt.sources.github-cli]
+uris = "https://cli.github.com/packages"
+suites = "stable"
+key = "https://cli.github.com/packages/githubcli-archive-keyring.gpg"
+fingerprint = "7F38BBB59D064DBCB3D84D725612B36462313325"
+
+# fish is the login shell, and gh signs git in to GitHub (conf.d/shared.toml).
+# ufw is the firewall's backend below, and unattended-upgrades installs
+# Ubuntu's security updates every day.
 [bootstrap.packages]
 "apt:build-essential" = "latest"
 "apt:git" = "latest"
@@ -47,6 +60,7 @@ ppa = "fish-shell/release-4"
 "apt:unattended-upgrades" = "latest"
 "apt:ufw" = "latest"
 "apt:fish" = "latest"
+"apt:gh" = "latest"
 
 # Tailscale's sign-in ---------------------------------------------------------
 
@@ -200,8 +214,9 @@ description = "Update apt's packages, mise, this repository and everything they 
 run = [
 
   # full-upgrade also takes updates that need new packages, such as a new
-  # kernel, and upgrades Tailscale, Rex and Docker from their repositories.
-  # confdef and confold keep config files you changed, without asking.
+  # kernel, and upgrades Tailscale, Rex, Docker and gh from their
+  # repositories. confdef and confold keep config files you changed, without
+  # asking.
   "sudo apt-get update",
   "sudo env DEBIAN_FRONTEND=noninteractive apt-get full-upgrade -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold",
 
@@ -210,7 +225,7 @@ run = [
   # repository no longer has.
   "mise bootstrap --self-update --update --upgrade --prune-dotfiles --yes",
 
-  # gh's extensions, now that mise has upgraded gh.
+  # gh's extensions, now that apt has upgraded gh.
   "gh extension upgrade --all",
 
   # A new herdr-core takes over while its terminals keep running.

@@ -48,24 +48,25 @@ the machine's own updates.
 
 Every machine gets fish as its login shell (Catppuccin Mocha, with starship,
 fzf, atuin and zoxide), and the same tools from mise: Node LTS, Python, uv and
-pnpm, gh with the gh-dash and gh-stack extensions, bat, btop, duf, dust, eza,
-fd, jq, lazydocker, lazygit, ripgrep, yazi, yq, the
-[fresh](https://github.com/sinelaw/fresh) editor as `EDITOR`, the coding
-agents Claude Code, Codex, Antigravity (`agy`) and Pi, and two tools for
-working with them: [worktrunk](https://worktrunk.dev) (`wt`), a Git worktree
-per task, and [hunk](https://hunk.dev), a diff viewer for reviewing their
-changes. mise updates the agents with the other tools, so their own updaters
-are off.
-
-git signs in to GitHub through gh. mise sets git's credential helper to run gh
-with `mise -C ~ exec`, which reads only this global config. In a repository
-with a `mise.toml` you haven't trusted, mise's shim for gh would fail, and
-`mise exec` without `-C ~` would trust that file without asking. The path of
-one gh version would break when gh upgrades.
+pnpm, bat, btop, duf, dust, eza, fd, jq, lazydocker, lazygit, ripgrep, yazi,
+yq, the [fresh](https://github.com/sinelaw/fresh) editor as `EDITOR`, the
+coding agents Claude Code, Codex, Antigravity (`agy`) and Pi, and two tools
+for working with them: [worktrunk](https://worktrunk.dev) (`wt`), a Git
+worktree per task, and [hunk](https://hunk.dev), a diff viewer for reviewing
+their changes. mise updates the agents with the other tools, so their own
+updaters are off.
 
 Each machine keeps its system package manager, Homebrew, pacman or apt, for
-what doesn't fit mise, such as fish, git, Tailscale, Rex, Docker (Docker
+what doesn't fit mise, such as fish, git, gh, Tailscale, Rex, Docker (Docker
 Desktop on the Mac) and the Mac's apps. The machine's guide lists them.
+
+Every machine also gets gh, with the gh-dash and gh-stack extensions, and git
+signs in to GitHub through it, with no SSH key: `gh auth login` sets that up,
+as each guide's Sign in shows. gh comes from the package manager, not mise,
+because git runs it by the path `gh auth login` gives it: a package
+manager's gh keeps its path when it upgrades, and a mise tool's changes with
+every version. On the VPS, gh comes from GitHub's own apt repository, since
+Ubuntu's is from 2024.
 
 Try Omarchy and Rex aren't Homebrew casks yet, so mise can't install them on
 the Mac. Install them by hand, as [its guide](docs/mac-mini.md#set-it-up)
@@ -81,6 +82,7 @@ themselves, and Rex comes from its site until it's a cask.
 | -------------------------- | ------------------------- | --------------------------------------- | -------------------------------- |
 | mise and its tools         | mise                      | `omarchy-update`, then mise             | mise                             |
 | System packages            | Homebrew                  | `omarchy-update`                        | apt, and security updates daily  |
+| gh                         | Homebrew                  | `omarchy-update`                        | apt, from GitHub's repository    |
 | Tailscale                  | the app itself            | `omarchy-update`                        | apt, from Tailscale's repository |
 | Docker                     | the app itself            | `omarchy-update`                        | apt, from Docker's repository    |
 | Rex                        | from its site, for now    | `omarchy-update`, from Rex's repository | apt, from Rex's repository       |
@@ -106,10 +108,10 @@ Tagged machines' keys don't expire.
 
 ```text
 .
-├── conf.d/shared.toml       # every machine: tools, environment, dotfiles, login shell, git's GitHub sign-in
+├── conf.d/shared.toml       # every machine: tools, environment, dotfiles, login shell, gh's extensions
 ├── config.mac-mini.toml     # Homebrew packages and apps, the update task
 ├── config.omarchy-vm.toml   # pacman packages, Rex, herdr-core, Tailscale, a firewall rule, the update task
-├── config.ubuntu-vps.toml   # apt packages, install scripts (Tailscale, Rex, Docker), Tailscale's sign-in, OpenSSH off, the firewall, herdr-core, the update task
+├── config.ubuntu-vps.toml   # apt packages and repositories (fish, gh), install scripts (Tailscale, Rex, Docker), Tailscale's sign-in, OpenSSH off, the firewall, herdr-core, the update task
 ├── dotfiles/shared/         # linked into ~ on every machine, file by file
 ├── docs/                    # a guide for each machine
 ├── AGENTS.md                # for coding agents working here

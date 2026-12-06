@@ -17,16 +17,17 @@ and change it.
 - Packages are mise syntax: `brew:`, `brew-cask:`, `apt:` and `pacman:` entries
   in `[bootstrap.packages]`, and tools in `[tools]`, with `os = [...]` for a
   tool that only some platforms can install. A system package manager holds
-  only what mise can't install, such as fish, git and the Mac's apps.
+  only what doesn't suit mise, such as fish, git, gh and the Mac's apps.
 - An app whose vendor has an install script, such as Tailscale, Rex and
   Docker on the VPS, comes from that script, which sets up the app's own
-  repository: a hook runs it only when the app is missing. Don't write a
-  vendor's repository, key or fingerprint into a config.
-- gh is a mise tool. git's credential helper (`[bootstrap.settings.git]` in
-  `conf.d/shared.toml`) runs it through `mise -C ~ exec`. Not through mise's
-  shim, which fails in any repository with an untrusted `mise.toml`; not
-  through `mise exec` without `-C ~`, which would trust that file without
-  asking; and not from one version's path, which an upgrade removes.
+  repository: a hook runs it only when the app is missing. Don't write such
+  a vendor's repository, key or fingerprint into a config.
+- gh comes from each machine's package manager, not `[tools]`, because git
+  runs it by the path `gh auth login` gives it: a package manager's gh keeps
+  its path when it upgrades, and a mise tool's changes with every version.
+  The VPS takes it from GitHub's repository, declared with its key's
+  fingerprint: Ubuntu's own gh is from 2024, and GitHub has no install
+  script.
 - Software that replaces itself in place, such as herdr-core, installs once
   from a hook, and the machine's update task runs its own updater.
 - `config.toml` and `*.local.toml` belong to one machine and stay out of Git.

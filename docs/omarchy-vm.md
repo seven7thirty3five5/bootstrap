@@ -21,16 +21,16 @@ Omarchy owns the system and its desktop configs, and this config only adds to
 them:
 
 - **From mise:** [every machine's tools](../README.md#what-every-machine-gets).
-- **From pacman:** fish (the login shell), git and Tailscale, with tailscaled
-  running. Docker comes with Omarchy, which installs and starts it.
+- **From pacman:** fish (the login shell), git, gh and Tailscale, with
+  tailscaled running. Docker comes with Omarchy, which installs and starts it.
 - **Rex**, from its own pacman repository, which Rex's installer adds. Its
   services come installed but stopped.
 - **herdr-core** (`hc`), the Herdr server, which its installer puts in
   `~/.local/bin`. The installer doesn't start it.
 - **A firewall rule** that lets tailnet traffic in, such as a dev server here
   that the Mac opens. Omarchy's own rules stay as they are.
-- **The fish config**, linked from `dotfiles/shared/`, and git's GitHub
-  sign-in through gh.
+- **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
+  gh-stack extensions.
 
 ## Set it up
 
@@ -78,14 +78,12 @@ links a dotfile over a file that is already there, so first move any older
 Sign-ins wait for you, and git's name and email stay out of this repository,
 so these steps are by hand, in a new terminal:
 
-- [ ] **GitHub**, for gh and for git. mise has already set git to push and pull
-  over HTTPS with gh's sign-in, so the VM needs no SSH key for GitHub. When gh
-  offers to authenticate Git with your GitHub credentials, answer no: that
-  would point git at one gh version, until the next `mise bootstrap` puts
-  mise's helper back.
+- [ ] **GitHub**, for gh and for git. When gh asks whether to authenticate Git
+  with your GitHub credentials, answer yes: git then pushes and pulls over
+  HTTPS with gh's sign-in, so the VM needs no SSH key for GitHub.
 
   ```sh
-  gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+  gh auth login --hostname github.com --git-protocol https --web
   ```
 
 - [ ] **git's name and email**, from your GitHub account, with its private
@@ -116,8 +114,8 @@ which is why you run this one from `~`. It runs these steps, as
 `[tasks.update]` in `config.omarchy-vm.toml` lists them:
 
 1. `omarchy-update`: the whole system at once, as Arch requires. That's
-   Omarchy, every pacman package (mise, Tailscale, Docker and Rex among them)
-   and Omarchy's migrations. It takes a snapshot first.
+   Omarchy, every pacman package (mise, gh, Tailscale, Docker and Rex among
+   them) and Omarchy's migrations. It takes a snapshot first.
 2. `git pull --ff-only` in `~/.config/mise`: this repository.
 3. `mise upgrade`: every mise tool, at its newest version.
 4. `mise bootstrap --prune-dotfiles`: anything the config declares that the

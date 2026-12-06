@@ -20,9 +20,9 @@ over Tailscale. Its config is
 ## What it gets
 
 - **From mise:** [every machine's tools](../README.md#what-every-machine-gets).
-- **From apt:** fish 4 (the login shell, from the fish project's PPA), git,
-  build-essential, unzip, ufw and unattended-upgrades, which installs Ubuntu's
-  security updates every day.
+- **From apt:** fish 4 (the login shell, from the fish project's PPA), gh
+  (from GitHub's repository), git, build-essential, unzip, ufw and
+  unattended-upgrades, which installs Ubuntu's security updates every day.
 - **From their own install scripts:** Tailscale, Rex and Docker. Each script
   adds its app's apt repository, so apt keeps them up to date. Rex's services
   come installed but stopped.
@@ -37,8 +37,8 @@ over Tailscale. Its config is
   deleted. You log in as `dev` over Tailscale SSH.
 - **Higher file-watcher limits**, for editors, dev servers and test runners,
   and a hostname that cloud-init no longer resets.
-- **The fish config**, linked from `dotfiles/shared/`, and git's GitHub
-  sign-in through gh.
+- **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
+  gh-stack extensions.
 
 ## Set it up
 
@@ -97,16 +97,14 @@ Sign-ins wait for you, and git's name and email stay out of this repository,
 so these steps are by hand, logged in as dev. The VPS has no browser, so each
 sign-in prints a link or a code to open on another device.
 
-- [ ] **GitHub**, for gh and for git. mise has already set git to push and pull
-  over HTTPS with gh's sign-in, so the VPS needs no SSH key for GitHub. Open
-  the link it prints on any device. There is no keyring over SSH, so
-  `--insecure-storage` keeps the token in `~/.config/gh/hosts.yml`. When gh
-  offers to authenticate Git with your GitHub credentials, answer no: that
-  would point git at one gh version, until the next `mise bootstrap` puts
-  mise's helper back.
+- [ ] **GitHub**, for gh and for git. Open the link it prints on any device.
+  There is no keyring over SSH, so `--insecure-storage` keeps the token in
+  `~/.config/gh/hosts.yml`. When gh asks whether to authenticate Git with
+  your GitHub credentials, answer yes: git then pushes and pulls over HTTPS
+  with gh's sign-in, so the VPS needs no SSH key for GitHub.
 
   ```sh
-  gh auth login --hostname github.com --git-protocol https --web --scopes workflow --insecure-storage
+  gh auth login --hostname github.com --git-protocol https --web --insecure-storage
   ```
 
 - [ ] **git's name and email**, from your GitHub account, with its private
@@ -152,9 +150,9 @@ In a directory whose project has its own `update` task, that one runs instead,
 which is why you run this one from `~`. It runs these steps, as
 `[tasks.update]` in `config.ubuntu-vps.toml` lists them:
 
-1. `apt-get update` and `apt-get full-upgrade`: every apt package, Tailscale,
-   Rex and Docker included, and new kernels. Config files you changed are
-   kept, without asking.
+1. `apt-get update` and `apt-get full-upgrade`: every apt package, gh,
+   Tailscale, Rex and Docker included, and new kernels. Config files you
+   changed are kept, without asking.
 2. `mise bootstrap --self-update --update --upgrade --prune-dotfiles`: mise
    itself, then this repository (a fast-forward pull), then everything it
    declares: packages it lacks, every mise tool at its newest version, links
@@ -182,9 +180,10 @@ other tools.
 **A new Ubuntu release** isn't something `mise run update` does. 26.04 is a
 long-term release, supported for years. Before you move to the next one with
 `do-release-upgrade`, check that the fish PPA, Tailscale, Rex and Docker
-publish packages for it. The upgrade turns their repositories off.
-Afterwards, `mise bootstrap` points the fish PPA at the new release, and
-running the install scripts again does the same for the other three:
+publish packages for it. The upgrade turns their repositories off, and
+GitHub's for gh. Afterwards, `mise bootstrap` turns the fish PPA and GitHub's
+repository back on, pointing the PPA at the new release, and running the
+install scripts again does the same for the other three:
 
 ```sh
 curl -fsSL https://tailscale.com/install.sh | sh
@@ -242,7 +241,8 @@ closing OpenSSH before Tailscale SSH works.
   the `pre-packages` hook in `config.ubuntu-vps.toml`, only when the app is
   missing, as Tailscale, Rex and Docker are. For a PPA, a
   `[bootstrap.apt.sources.<name>]` table with its `ppa` is enough, as fish's
-  is.
+  is. Otherwise, the table names the repository, its key and the key's
+  fingerprint, as gh's does.
 - **Remove:** delete the line, then `sudo apt remove <package>` and
   `sudo apt autoremove`. mise doesn't uninstall what leaves the config.
 - What you `apt install` by hand stays on this VPS only, outside the config,
@@ -252,8 +252,8 @@ closing OpenSSH before Tailscale SSH works.
 
 The config's rules are the firewall's whole policy (`exclusive = true`), so a
 rule you add with `ufw allow` disappears at the next `mise bootstrap`.
-Everything on the tailnet already gets in. To open a port to the whole internet, such as
-a public web server, add a rule to `config.ubuntu-vps.toml`:
+Everything on the tailnet already gets in. To open a port to the whole
+internet, such as a public web server, add a rule to `config.ubuntu-vps.toml`:
 
 ```toml
 [[bootstrap.linux.firewall.rules]]
@@ -334,6 +334,12 @@ tailscale status
   likely cause: check its SSH rules in the admin console.
 - **An update failed partway:** fix what it reported and run
   `mise run update` again. Every step is safe to repeat.
+- **`apt-get update` fails on cli.github.com with NO_PUBKEY:** GitHub has a
+  new key for gh's packages. Put its fingerprint, from
+  [gh's install guide](https://github.com/cli/cli/blob/trunk/docs/install_linux.md#recommended-official),
+  in `fingerprint` under `[bootstrap.apt.sources.github-cli]` in
+  `config.ubuntu-vps.toml`. Then run `mise bootstrap`, which fetches the new
+  key, and `mise run update` again. Commit and push the change.
 - **The config needs applying again,** such as after an edit by hand: as dev,
   `mise bootstrap`.
 

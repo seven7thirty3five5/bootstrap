@@ -11,12 +11,13 @@
 # support. `mise run update` runs omarchy-update instead, which upgrades
 # everything.
 
-# fish is the login shell (conf.d/shared.toml). Sign in to Tailscale as
-# tag:vm, as docs/omarchy-vm.md shows. Docker comes with Omarchy, which
-# installs and starts it, so it isn't here.
+# fish is the login shell, and gh signs git in to GitHub (conf.d/shared.toml).
+# Sign in to Tailscale as tag:vm, as docs/omarchy-vm.md shows. Docker comes
+# with Omarchy, which installs and starts it, so it isn't here.
 [bootstrap.packages]
 "pacman:fish" = "latest"
 "pacman:git" = "latest"
+"pacman:github-cli" = "latest"
 "pacman:tailscale" = "latest"
 
 [bootstrap.services.tailscaled]
@@ -74,8 +75,8 @@ description = "Update Omarchy, then this repository, the tools it declares and h
 run = [
 
   # The whole system at once, as Arch requires: Omarchy, its packages (mise,
-  # Docker and Rex among them) and its migrations. It takes a snapshot first,
-  # so you can roll back from the boot menu. -y skips its confirmation.
+  # gh, Docker and Rex among them) and its migrations. It takes a snapshot
+  # first, so you can roll back from the boot menu. -y skips its confirmation.
   "omarchy-update -y",
 
   # This repository, a fast-forward only. `mise bootstrap --update` pulls it
@@ -89,7 +90,7 @@ run = [
   "mise upgrade --yes",
   "mise bootstrap --prune-dotfiles --yes",
 
-  # gh's extensions, now that mise has upgraded gh.
+  # gh's extensions, now that omarchy-update has upgraded gh.
   "gh extension upgrade --all",
 
   # A new herdr-core takes over while its terminals keep running.

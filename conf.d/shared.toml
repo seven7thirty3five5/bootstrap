@@ -22,9 +22,8 @@ uv = "latest"
 pnpm = "latest"
 
 # Command-line tools. The fish config sets up starship, fzf (0.48 or newer,
-# for `fzf --fish`), atuin and zoxide. git signs in to GitHub through gh, as
-# [bootstrap.settings.git] below sets up.
-gh = "latest"
+# for `fzf --fish`), atuin and zoxide. gh isn't one of them: it comes from
+# each machine's package manager, as the end of this file explains.
 starship = "latest"
 fzf = "latest"
 atuin = "latest"
@@ -80,27 +79,17 @@ manifest = "git"
 [bootstrap.user]
 login_shell = "fish"
 
-# git signs in to GitHub through gh, which comes from [tools], so git runs it
-# through mise. `-C ~` makes mise read only this global config, never the
-# mise.toml of the repository git is working in: without it, `mise exec`
-# would trust that file without asking, as it trusts any config it runs
-# with, and mise's shim for gh stops on one that isn't trusted. mise runs
-# whichever gh is installed, so upgrades never break the helper, as one
-# version's path would. The empty value first clears any helper from git's
-# system config, as `gh auth setup-git` does; don't run that command, since
-# it writes one version's path.
-[bootstrap.settings.git.credential."https://github.com"]
-helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
-
-[bootstrap.settings.git.credential."https://gist.github.com"]
-helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
-
-# mise has no section for gh extensions, so a hook adds them. They install
-# without a GitHub sign-in. Hooks don't get [tools] on PATH, so gh runs
-# through the mise that runs the hook.
+# gh, and git's sign-in to GitHub through it. Each machine's config installs
+# gh from its package manager, not [tools], and `gh auth login` makes it
+# git's credential helper, as each machine's guide shows under Sign in. git
+# runs gh by the path `gh auth login` gives it: a package manager's gh keeps
+# that path when it upgrades, and a mise tool's changes with every version.
+#
+# mise has no section for gh extensions, so a hook adds them when they're
+# missing. They install without a GitHub sign-in.
 [bootstrap.hooks.post-tools]
 description = "Add the gh-dash and gh-stack extensions"
 run = [
-  "[ -d ~/.local/share/gh/extensions/gh-dash ] || {{ mise_bin }} exec -- gh extension install dlvhdr/gh-dash",
-  "[ -d ~/.local/share/gh/extensions/gh-stack ] || {{ mise_bin }} exec -- gh extension install github/gh-stack",
+  "[ -d ~/.local/share/gh/extensions/gh-dash ] || gh extension install dlvhdr/gh-dash",
+  "[ -d ~/.local/share/gh/extensions/gh-stack ] || gh extension install github/gh-stack",
 ]

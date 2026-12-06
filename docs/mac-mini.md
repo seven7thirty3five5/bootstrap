@@ -18,12 +18,12 @@ The Mac mini, macOS on Apple Silicon. Its config is
 
 - **From mise:** [every machine's tools](../README.md#what-every-machine-gets),
   plus mole (`mo`), which cleans up and optimizes macOS.
-- **From Homebrew:** git, fish (the login shell), btop (which publishes no
-  macOS builds for mise) and the apps: BetterDisplay, CodexBar, Docker
+- **From Homebrew:** git, gh, fish (the login shell), btop (which publishes
+  no macOS builds for mise) and the apps: BetterDisplay, CodexBar, Docker
   Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Stats, T3 Code,
   Tailscale and Vorssaint.
-- **The fish config**, linked from `dotfiles/shared/`, and git's GitHub
-  sign-in through gh.
+- **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
+  gh-stack extensions.
 
 Rex and Try Omarchy aren't Homebrew casks yet, so you install them by hand,
 from their own sites, as [Set it up](#set-it-up) shows. Once they are casks,
@@ -74,14 +74,12 @@ file that is already there, so first move any older `~/.config/mise` or
 Sign-ins wait for you, and git's name and email stay out of this repository,
 so these steps are by hand, in a new terminal:
 
-- [ ] **GitHub**, for gh and for git. mise has already set git to push and pull
-  over HTTPS with gh's sign-in, so the Mac needs no SSH key for GitHub. When gh
-  offers to authenticate Git with your GitHub credentials, answer no: that
-  would point git at one gh version, until the next `mise bootstrap` puts
-  mise's helper back.
+- [ ] **GitHub**, for gh and for git. When gh asks whether to authenticate Git
+  with your GitHub credentials, answer yes: git then pushes and pulls over
+  HTTPS with gh's sign-in, so the Mac needs no SSH key for GitHub.
 
   ```sh
-  gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+  gh auth login --hostname github.com --git-protocol https --web
   ```
 
 - [ ] **git's name and email**, from your GitHub account, with its private
@@ -111,9 +109,9 @@ In a directory whose project has its own `update` task, that one runs instead,
 which is why you run this one from `~`. It runs these steps, as
 `[tasks.update]` in `config.mac-mini.toml` lists them:
 
-1. `brew update` and `brew upgrade`: Homebrew, its formulae and the apps.
-   Apps that update themselves, such as Tailscale and Docker Desktop, are
-   left to do that.
+1. `brew update` and `brew upgrade`: Homebrew, its formulae, gh among them,
+   and the apps. Apps that update themselves, such as Tailscale and Docker
+   Desktop, are left to do that.
 2. `mise bootstrap --self-update --update --upgrade --prune-dotfiles`: mise
    itself, then this repository (a fast-forward pull), then everything it
    declares: Homebrew packages it lacks, every mise tool at its newest
