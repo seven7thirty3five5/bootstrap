@@ -77,6 +77,13 @@ read, and `~/.claude/skills` is a link to that folder, so Claude Code reads
 the same skills. `mise bootstrap` links new ones and unlinks removed ones,
 and `mise run update` moves each to its newest commit.
 
+So are their instructions: `~/.agents/AGENTS.md`, a dotfile from
+[`dotfiles/shared/.agents/AGENTS.md`](dotfiles/shared/.agents/AGENTS.md), is
+the one global AGENTS.md, which every agent follows in every project. No
+agent reads it there, so the global file each one does read is a link to it:
+Claude Code's `~/.claude/CLAUDE.md`, Codex's `~/.codex/AGENTS.md`,
+Antigravity's `~/.gemini/AGENTS.md` and Pi's `~/.pi/agent/AGENTS.md`.
+
 Each machine keeps its system package manager, Homebrew, pacman or apt, for
 what doesn't fit mise, such as fish, git, gh, Tailscale, Rex, Docker (Docker
 Desktop on the Mac) and the Mac's apps. The machine's guide lists them.
@@ -170,7 +177,7 @@ and the VPS never need to sign in to Tailscale again.
 ├── config.mac-mini.toml     # Homebrew packages and apps, power settings, login items, the update task
 ├── config.omarchy-vm.toml   # pacman packages, Rex, herdr-core, Tailscale, a firewall rule, the update task
 ├── config.ubuntu-vps.toml   # apt packages and repositories (fish, gh), install scripts (Tailscale, Rex, Docker), Tailscale's sign-in, OpenSSH off, the firewall, swap, herdr-core, the update task
-├── dotfiles/shared/         # linked into ~ on every machine, file by file
+├── dotfiles/shared/         # linked into ~ on every machine, file by file: fish's config, the agents' global AGENTS.md
 ├── docs/                    # a guide for each machine
 ├── AGENTS.md                # for coding agents working here
 └── .github/workflows/ci.yml # one lint job

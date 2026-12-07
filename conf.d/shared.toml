@@ -123,6 +123,18 @@ source = "github:herdrdev/herdr-core"
 [dotfiles]
 "~/.claude/skills" = "~/.agents/skills"
 
+# One AGENTS.md for every agent: ~/.agents/AGENTS.md, a dotfile (below), holds
+# the instructions they all follow, in every project. None of them reads it
+# there, so the global file each one does read is a link to it: Claude
+# Code's, Codex's, Antigravity's (in ~/.gemini) and Pi's. `depends` has mise
+# link the dotfiles first, so that ~/.agents/AGENTS.md is there. A real file
+# at one of these paths stops the run instead: each guide's Dotfiles section
+# shows how to move it.
+"~/.claude/CLAUDE.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
+"~/.codex/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
+"~/.gemini/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
+"~/.pi/agent/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
+
 # Dotfiles: every file in dotfiles/shared/ is linked into ~ at the same path,
 # one link per file, and only files committed to Git, never strays such as
 # .DS_Store.

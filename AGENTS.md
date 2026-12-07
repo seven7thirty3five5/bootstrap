@@ -28,6 +28,12 @@ and change it.
   worktrunk's two, comes with the tool: it needs no entry, and mise has no
   setting that leaves it out. One its maker installs only with its own
   command is a step in each guide.
+- The coding agents' global instructions are one file, `~/.agents/AGENTS.md`,
+  a dotfile in `dotfiles/shared/.agents/`. No agent reads that path, so the
+  global file each one does read, such as Claude Code's `~/.claude/CLAUDE.md`,
+  is a `[dotfiles]` link to it in `conf.d/shared.toml`, with
+  `depends = ["shared"]` so that mise links the dotfiles first. An agent added
+  later gets a link too, never a copy.
 - An app whose vendor has an install script, such as Tailscale, Rex and
   Docker on the VPS, comes from that script, which sets up the app's own
   repository: a hook runs it only when the app is missing. Don't write such

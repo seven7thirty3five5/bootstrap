@@ -40,8 +40,9 @@ set up the machines in.
   and a hostname that cloud-init no longer resets.
 - **A 4 GiB swap file**, `/swapfile`, so a build or an agent that runs out of
   memory slows down instead of being killed.
-- **The fish config**, linked from `dotfiles/shared/`, gh's gh-dash and
-  gh-stack extensions, and Pi's pi-web-access package.
+- **The fish config and the coding agents' global AGENTS.md**, linked from
+  `dotfiles/shared/`, gh's gh-dash and gh-stack extensions, and Pi's
+  pi-web-access package.
 
 ## Set it up
 
@@ -204,9 +205,10 @@ about once a week:
 3. If a step fails, the update stops there. Fix what it reports, and run
    `update` again: every step is safe to repeat.
    [When Git stops a push or an update](#when-git-stops-a-push-or-an-update)
-   covers failures from this repository's pull, and [Skills](#skills) a stop
-   at `~/.claude/skills`. If the update ran in a plain session that ended, apt
-   may have stopped halfway through a package, and says dpkg was interrupted.
+   covers failures from this repository's pull, [Skills](#skills) a stop at
+   `~/.claude/skills`, and [Dotfiles](#dotfiles) one at an agent's AGENTS.md
+   or CLAUDE.md. If the update ran in a plain session that ended, apt may
+   have stopped halfway through a package, and says dpkg was interrupted.
    Log in again, let dpkg finish, then run the update again:
 
    ```sh
@@ -440,15 +442,27 @@ console are the ways in.
 Every machine gets the same dotfiles, from `dotfiles/shared/`. A file only
 this VPS needs is a `[dotfiles]` entry in `config.ubuntu-vps.toml`.
 
-- **Edit:** the files in `~/.config/fish` are links into `dotfiles/shared/`,
-  so an edit there is an edit to this repository, and takes effect at once.
-  The steps above make it a change.
+- **Edit:** the files in `~/.config/fish`, and `~/.agents/AGENTS.md`, are
+  links into `dotfiles/shared/`, so an edit there is an edit to this
+  repository, and takes effect at once. The steps above make it a change.
 - **Add:** put the file in `dotfiles/shared/` at its path under `~`. Step 3
   stages it and links it. mise never links over a file that's already there,
   so move an existing one aside first.
 - **Remove:** `git rm` it. In step 3, run `mise bootstrap --prune-dotfiles`
   instead of `mise bootstrap`, which removes its link here as well. The other
   machines' links go at their next `mise run update`.
+- **The coding agents' global AGENTS.md** is `~/.agents/AGENTS.md`, from
+  `dotfiles/shared/.agents/AGENTS.md`: the instructions every agent follows,
+  in every project. Each agent reads only its own global file, so
+  `[dotfiles]` in `conf.d/shared.toml` makes each of those a link to it:
+  `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/AGENTS.md`
+  (Antigravity's) and `~/.pi/agent/AGENTS.md`. A new agent's file gets a
+  line there too.
+- **If `mise bootstrap` stops at one of the agents' files,** it's a file from
+  before, not the link. Rename it, such as with
+  `mv ~/.codex/AGENTS.md ~/.codex/AGENTS.md.old`, and run `mise bootstrap`
+  again. Then copy what you want to keep from it into `~/.agents/AGENTS.md`,
+  and make that a change with the steps above.
 
 ### When Git stops a push or an update
 

@@ -30,8 +30,9 @@ them:
   `~/.local/bin`. The installer doesn't start it.
 - **A firewall rule** that lets tailnet traffic in, such as a dev server here
   that the Mac opens. Omarchy's own rules stay as they are.
-- **The fish config**, linked from `dotfiles/shared/`, gh's gh-dash and
-  gh-stack extensions, and Pi's pi-web-access package.
+- **The fish config and the coding agents' global AGENTS.md**, linked from
+  `dotfiles/shared/`, gh's gh-dash and gh-stack extensions, and Pi's
+  pi-web-access package.
 
 ## Set it up
 
@@ -49,14 +50,18 @@ which installs Try Omarchy, and
    launcher. Hold Option as it opens to see the launcher again. Then go
    through Omarchy's setup, and open a terminal in Omarchy.
 
-2. If `~/.config/mise` or `~/.config/fish` is there, move it aside: mise
-   adopts only into a `~/.config/mise` that is missing or empty, and never
-   links a dotfile over a file that's already there. Each line moves its
-   directory only if it's there.
+2. If `~/.config/mise`, `~/.config/fish` or a coding agent's own AGENTS.md
+   or CLAUDE.md is there, move it aside: mise adopts only into a
+   `~/.config/mise` that is missing or empty, and never links a dotfile over
+   a file that's already there. The loop moves each one only if it's there.
+   [Dotfiles](#dotfiles) shows where the agents' instructions go now.
 
    ```sh
-   test -e ~/.config/mise && mv ~/.config/mise ~/.config/mise.old
-   test -e ~/.config/fish && mv ~/.config/fish ~/.config/fish.old
+   for f in ~/.config/mise ~/.config/fish ~/.agents/AGENTS.md \
+     ~/.claude/CLAUDE.md ~/.codex/AGENTS.md ~/.gemini/AGENTS.md \
+     ~/.pi/agent/AGENTS.md; do
+     test -e "$f" && mv "$f" "$f.old"
+   done
    ```
 
 3. Update Omarchy, and answer yes when it asks. Omarchy's mise is a pacman
@@ -176,8 +181,9 @@ About once a week, in the VM's terminal or over Tailscale SSH from the Mac:
 3. If a step fails, the update stops there. Fix what it reports, and run
    `update` again: every step is safe to repeat.
    [When Git stops a push or an update](#when-git-stops-a-push-or-an-update)
-   covers failures from this repository's pull, and [Skills](#skills) a stop
-   at `~/.claude/skills`.
+   covers failures from this repository's pull, [Skills](#skills) a stop at
+   `~/.claude/skills`, and [Dotfiles](#dotfiles) one at an agent's AGENTS.md
+   or CLAUDE.md.
 
 4. If the update upgraded `linux`, the kernel, restart the VM with
    `sudo reboot`. Until then, Arch can't load a kernel module that isn't
@@ -371,15 +377,27 @@ Every machine gets the same dotfiles, from `dotfiles/shared/`. A file only
 this VM needs is a `[dotfiles]` entry in `config.omarchy-vm.toml`. Leave
 Omarchy's own configs out of it.
 
-- **Edit:** the files in `~/.config/fish` are links into `dotfiles/shared/`,
-  so an edit there is an edit to this repository, and takes effect at once.
-  The steps above make it a change.
+- **Edit:** the files in `~/.config/fish`, and `~/.agents/AGENTS.md`, are
+  links into `dotfiles/shared/`, so an edit there is an edit to this
+  repository, and takes effect at once. The steps above make it a change.
 - **Add:** put the file in `dotfiles/shared/` at its path under `~`. Step 3
   stages it and links it. mise never links over a file that's already there,
   so move an existing one aside first.
 - **Remove:** `git rm` it. In step 3, run `mise bootstrap --prune-dotfiles`
   instead of `mise bootstrap`, which removes its link here as well. The other
   machines' links go at their next `mise run update`.
+- **The coding agents' global AGENTS.md** is `~/.agents/AGENTS.md`, from
+  `dotfiles/shared/.agents/AGENTS.md`: the instructions every agent follows,
+  in every project. Each agent reads only its own global file, so
+  `[dotfiles]` in `conf.d/shared.toml` makes each of those a link to it:
+  `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/AGENTS.md`
+  (Antigravity's) and `~/.pi/agent/AGENTS.md`. A new agent's file gets a
+  line there too.
+- **If `mise bootstrap` stops at one of the agents' files,** it's a file from
+  before, not the link. Rename it, such as with
+  `mv ~/.codex/AGENTS.md ~/.codex/AGENTS.md.old`, and run `mise bootstrap`
+  again. Then copy what you want to keep from it into `~/.agents/AGENTS.md`,
+  and make that a change with the steps above.
 
 ### When Git stops a push or an update
 
