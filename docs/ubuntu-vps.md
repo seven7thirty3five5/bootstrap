@@ -185,7 +185,11 @@ about once a week:
    `main`, and on any other branch the update doesn't bring in GitHub's
    changes.
 
-2. Run the update from your home directory. In a project that has its own
+2. Run the update from your home directory, in a Herdr terminal rather than
+   a plain `ssh` session. When apt upgrades Tailscale, it restarts tailscaled,
+   which ends every Tailscale SSH session, and an update running in one stops
+   partway. A Herdr terminal runs in herdr-core, on the VPS, so the update
+   carries on, and Herdr reconnects to it. In a project that has its own
    `update` task, `mise run update` runs that one instead.
 
    ```sh
@@ -196,7 +200,15 @@ about once a week:
 3. If a step fails, the update stops there. Fix what it reports, and run
    `mise run update` again: every step is safe to repeat.
    [When Git stops a push or an update](#when-git-stops-a-push-or-an-update)
-   covers failures from this repository's pull.
+   covers failures from this repository's pull. If the update ran in a plain
+   session that ended, apt may have stopped halfway through a package, and
+   says dpkg was interrupted. Log in again, let dpkg finish, then run the
+   update again:
+
+   ```sh
+   sudo dpkg --configure -a
+   mise run update
+   ```
 
 4. Reboot if the update ends by saying a reboot finishes it, or whenever
    `/var/run/reboot-required` exists:
@@ -233,7 +245,8 @@ about once a week:
 ### A new Ubuntu release
 
 `mise run update` stays on 26.04, a long-term release that Ubuntu supports for
-years. To move to the next one:
+years. To move to the next one, in a Herdr terminal, as for the update, so a
+session that ends can't stop it partway:
 
 1. Check that the fish PPA, Tailscale, Rex and Docker publish packages for
    it.
@@ -471,7 +484,8 @@ Git ignores three files in `~/.config/mise`, which belong to this VPS alone:
    [the tailnet policy](../README.md#the-tailnet-policy) has them.
 
 **An update failed partway:** fix what it reported and run `mise run update`
-again. Every step is safe to repeat.
+again. Every step is safe to repeat. If apt says dpkg was interrupted, run
+`sudo dpkg --configure -a` first.
 
 **`apt-get update` fails on cli.github.com with NO_PUBKEY:** GitHub has a new
 key for gh's packages.
