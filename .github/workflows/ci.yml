@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # xargs fails when any file fails, unlike find's -exec ... \;, whose
+      # exit status ignores the command's.
+      - name: fish syntax
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q fish
+          find dotfiles -name '*.fish' -print0 | xargs -0 -n1 fish --no-execute
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color
+      - name: gitleaks
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest dir /repo --no-banner
+      - name: The mise configs against mise's latest schema
+        run: pipx run check-jsonschema --schemafile https://mise.jdx.dev/schema/mise.json conf.d/shared.toml config.*.toml

@@ -1,0 +1,158 @@
+# mac-mini
+
+The Mac mini, macOS on Apple Silicon. Its config is
+[`config.mac-mini.toml`](../config.mac-mini.toml), on top of
+[`conf.d/shared.toml`](../conf.d/shared.toml). Set it up first.
+
+- [What it gets](#what-it-gets)
+- [Set it up](#set-it-up)
+- [Keep it up to date](#keep-it-up-to-date)
+- [Change it](#change-it)
+- [Check on it](#check-on-it)
+- [Rebuild or retire it](#rebuild-or-retire-it)
+- [Notes](#notes)
+
+## What it gets
+
+- [Every machine's tools, skills and
+  dotfiles](../README.md#what-every-machine-gets), plus mole (`mo`), which
+  cleans up macOS.
+- **From Homebrew:** git, fish, btop and the apps: BetterDisplay, CodexBar,
+  Docker Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Stats, T3 Code,
+  Tailscale and Vorssaint.
+- **Always on:** it never sleeps, starts up again after a power failure, and
+  opens Try Omarchy at login, to start the VM, with BetterDisplay, CodexBar,
+  Rectangle, Stats and Tailscale.
+- **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, and SSH
+  from your phone.
+
+## Set it up
+
+In Terminal, as yourself.
+
+### Run mise
+
+1. Install Homebrew. Skip the **Next steps** it prints: fish's config puts
+   Homebrew on `PATH`.
+
+   ```sh
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+
+2. Install mise. Skip the activation line it suggests: fish's config
+   activates it.
+
+   ```sh
+   curl -fsSL https://mise.run | sh
+   ```
+
+3. Install Rex and Try Omarchy from their own sites, into Applications. Try
+   Omarchy has to be there before the next step, which adds it to the login
+   items.
+
+4. Run the bootstrap. It replaces any file already where a dotfile goes.
+   Answer yes when it asks to apply the dotfiles and to change the power
+   settings and login items, and give sudo and chsh your password.
+
+   ```sh
+   ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env --force-dotfiles
+   ```
+
+   If it stops, fix what it reports and run it again.
+
+### Finish what mise can't
+
+5. Open Tailscale, allow its system extension and VPN configuration, and sign
+   in from its menu bar icon.
+
+6. Open Docker Desktop and accept its terms. `docker` works only while it's
+   running.
+
+7. Log out and back in, so terminals start fish. Quit Try Omarchy until
+   [omarchy-vm](omarchy-vm.md) is set up.
+
+### Sign in
+
+8. Sign in to GitHub. When it asks whether to authenticate Git with your
+   GitHub credentials, answer **no**: git already signs in through gh.
+
+   ```sh
+   gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+   ```
+
+9. Set git's name and email from your GitHub account:
+
+   ```sh
+   git config --global user.name "$(gh api user --jq '.name // .login')"
+   git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+   ```
+
+10. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
+    (choose Google OAuth, paste back the code, then `/exit`) and `pi`
+    (`/login`, then Ctrl-D).
+
+### Let your phone in
+
+The Tailscale app can't serve Tailscale SSH, so your phone uses plain SSH over
+the tailnet.
+
+11. Turn on **Remote Login**, in System Settings → General → Sharing.
+
+12. Make a key in your phone's SSH app, copy its public key to the Mac, and
+    add it:
+
+    ```sh
+    mkdir -p ~/.ssh && echo '<public key>' >> ~/.ssh/authorized_keys
+    ```
+
+    Then connect from the app to your user, at the Mac's tailnet name.
+
+## Keep it up to date
+
+About once a week, run:
+
+```sh
+update
+```
+
+It updates Homebrew and its apps, mise, this repository, every tool and
+skill, gh's extensions, Pi's packages and herdr-core. If a step fails, fix it
+and run `update` again. Finish a change first: on a branch, the update doesn't
+bring in GitHub's `main`.
+
+macOS updates come from System Settings. Tailscale, Docker Desktop, Rex and
+Try Omarchy update themselves.
+
+If a sign-in stops working, run its step from [Sign in](#sign-in) again.
+Tailscale signs the Mac out after 180 days, unless you choose **Disable key
+expiry** for it on the Tailscale admin console's **Machines** page.
+
+## Change it
+
+Use the [bootstrap skill](../skills/bootstrap/SKILL.md): in a coding agent,
+run `/bootstrap` with what you want (`$bootstrap` in Codex, `/skill:bootstrap`
+in Pi). It proposes the change, and once you confirm it, makes it on a branch
+and opens a pull request that says how to try it here, merge it, and finish it
+on the other machines.
+
+## Check on it
+
+- `mise bootstrap --force-dotfiles --dry-run` shows what a run would still
+  change.
+- `mise doctor` and `brew doctor` run their own checks.
+
+## Rebuild or retire it
+
+To rebuild it, check that `git -C ~/.config/mise status` shows `main` with
+nothing to commit, remove the old Mac from the Tailscale admin console's
+**Machines** page, make your phone's SSH app forget the Mac's old key, and
+follow [Set it up](#set-it-up).
+
+To retire it, run `gh auth logout`, and remove it from the **Machines** page.
+
+## Notes
+
+- After a power failure, the Mac waits at the login window, and with FileVault
+  on, so does Tailscale. Log in to start the login items and the VM.
+- fish's theme colors only the text. Give Ghostty its Catppuccin Mocha theme
+  for the background.

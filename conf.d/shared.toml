@@ -1,0 +1,125 @@
+# Every machine. mise reads this file, then config.<machine>.toml for the
+# machine miserc.local.toml names. Apply a change with
+# `mise bootstrap --force-dotfiles`.
+# Docs: https://mise.jdx.dev/bootstrap.html
+
+# A mise older than `hard` stops; one older than `soft` warns and skips what it
+# doesn't know, such as [skills]. Omarchy's mise lags behind, so `hard` stays
+# low.
+min_version = { hard = "2026.11.16", soft = "2026.12.4" }
+
+[settings]
+
+# Dotfiles live in this repository's dotfiles/ directory.
+dotfiles.root = "{{ mise_config_dir }}/dotfiles"
+
+# [skills] needs it.
+experimental = true
+
+# Keep the skills' links current on every install and upgrade, and drop links
+# to skills that are gone.
+skills.auto_sync = true
+skills.prune = true
+
+[tools]
+
+# Runtimes and their package managers.
+node = "lts"
+python = "latest"
+uv = "latest"
+pnpm = "latest"
+
+# Command-line tools. The fish config sets up starship, fzf, atuin and zoxide.
+gh = "latest"
+starship = "latest"
+fzf = "latest"
+atuin = "latest"
+zoxide = "latest"
+bat = "latest"
+
+# btop has no macOS builds, so the Mac gets it from Homebrew.
+btop = { version = "latest", os = ["linux"] }
+duf = "latest"
+dust = "latest"
+eza = "latest"
+fd = "latest"
+jq = "latest"
+lazydocker = "latest"
+lazygit = "latest"
+ripgrep = "latest"
+yazi = "latest"
+yq = "latest"
+
+# The editor (EDITOR), from its GitHub releases.
+"github:sinelaw/fresh" = "latest"
+
+# Coding agents (antigravity-cli is `agy`).
+claude = "latest"
+codex = "latest"
+antigravity-cli = "latest"
+pi = "latest"
+
+# For working with the agents: worktrunk (`wt`) gives each task its own Git
+# worktree, and hunk shows their changes.
+worktrunk = "latest"
+hunk = "latest"
+
+# Antigravity's CLI would update itself inside mise's install folder, so its
+# updater is off and mise updates it. Claude Code already leaves a mise
+# install to mise.
+[env]
+AGY_CLI_DISABLE_AUTO_UPDATE = "true"
+
+# The agents' skills, linked into ~/.agents/skills. worktrunk's come with it.
+[skills.herdr-core]
+source = "github:herdrdev/herdr-core"
+
+# /bootstrap has an agent change this repository. mise fetches it from
+# skills/bootstrap on GitHub's main, so a merged change reaches the agents at
+# the next update.
+[skills.bootstrap]
+source = "github:seven7thirty3five5/bootstrap"
+
+# One skills folder for every agent: Claude Code's links to the one the others
+# read.
+[bootstrap.directories."~/.agents/skills"]
+
+[dotfiles]
+"~/.claude/skills" = "~/.agents/skills"
+
+# One AGENTS.md for every agent: each one's global file links to
+# ~/.agents/AGENTS.md, which `depends` has mise link first.
+"~/.claude/CLAUDE.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
+"~/.codex/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
+"~/.gemini/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
+"~/.pi/agent/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
+
+# Each file in dotfiles/shared/ that Git tracks, linked into ~ at the same
+# path.
+[dotfile_groups.shared]
+manifest = "git"
+
+# fish comes from each machine's package manager.
+[bootstrap.user]
+login_shell = "fish"
+
+# git signs in to GitHub through gh. Running gh through mise keeps the helper
+# working after gh upgrades, and `-C ~` keeps mise out of the repository's own
+# mise.toml.
+[bootstrap.settings.git.credential."https://github.com"]
+helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
+
+[bootstrap.settings.git.credential."https://gist.github.com"]
+helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
+
+# Adds gh's extensions and Pi's packages that are missing. It's a task, not a
+# hook, because it needs mise's tools on PATH.
+[tasks.bootstrap]
+description = "Add gh's extensions and Pi's packages that are missing"
+run = [
+  "[ -d ~/.local/share/gh/extensions/gh-dash ] || gh extension install dlvhdr/gh-dash",
+  "[ -d ~/.local/share/gh/extensions/gh-stack ] || gh extension install github/gh-stack",
+
+  # Lets Pi search and read the web, with no API key.
+  "[ -d ~/.pi/agent/npm/node_modules/pi-web-access ] || pi install npm:pi-web-access",
+]

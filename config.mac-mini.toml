@@ -1,0 +1,66 @@
+# mac-mini: the Mac mini. mise reads this file on top of conf.d/shared.toml.
+
+# mole (`mo`) cleans up macOS.
+[tools]
+mole = "latest"
+
+# Homebrew holds what doesn't suit mise. Rex and Try Omarchy aren't casks yet,
+# so docs/mac-mini.md installs them by hand.
+[bootstrap.packages]
+"brew:git" = "latest"
+"brew:fish" = "latest"
+"brew:btop" = "latest"
+"brew-cask:betterdisplay" = "latest"
+"brew-cask:codexbar" = "latest"
+"brew-cask:docker-desktop" = "latest"
+"brew-cask:ghostty" = "latest"
+"brew-cask:herdr-app" = "latest"
+"brew-cask:logi-options+" = "latest"
+"brew-cask:rectangle" = "latest"
+"brew-cask:stats" = "latest"
+"brew-cask:t3-code" = "latest"
+"brew-cask:tailscale-app" = "latest"
+"brew-cask:vorssaint" = "latest"
+
+# Lets `brew upgrade` update the casks mise installs.
+[bootstrap.brew]
+homebrew_metadata = true
+
+# Always on, since the VM runs here: never sleep, and start up again after a
+# power failure.
+[bootstrap.settings.macos.power]
+sleep = 0
+autorestart = true
+
+# Opened at login. Try Omarchy starts the VM. Logi Options+ isn't here: it
+# starts itself. Each app has to be installed first, or the run stops.
+[bootstrap.settings.macos.login_items]
+apps = [
+  "/Applications/BetterDisplay.app",
+  "/Applications/CodexBar.app",
+  "/Applications/Rectangle.app",
+  "/Applications/Stats.app",
+  "/Applications/Tailscale.app",
+  "/Applications/Try Omarchy.app",
+]
+
+# `update` in fish. A step that fails stops the update.
+[tasks.update]
+description = "Update Homebrew, mise, this repository and everything they install"
+run = [
+
+  # Not --greedy: apps that update themselves are left to it.
+  "brew update",
+  "brew upgrade --no-ask",
+
+  # mise, this repository, then everything it declares.
+  "mise bootstrap --self-update --update --upgrade --force-dotfiles --prune-dotfiles --yes",
+
+  "gh extension upgrade --all",
+
+  # Pi's packages. mise updates Pi itself.
+  "pi update --extensions",
+
+  # The Herdr app installs herdr-core.
+  "if command -v herdr-core >/dev/null; then herdr-core update; fi",
+]

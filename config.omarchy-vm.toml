@@ -1,0 +1,70 @@
+# omarchy-vm: Omarchy (Arch Linux) in a Try Omarchy VM on the Mac mini. mise
+# reads this file on top of conf.d/shared.toml. Omarchy owns the system, and
+# this file only adds to it.
+#
+# Never run `mise bootstrap --update`, `--upgrade` or `packages upgrade` here:
+# they upgrade only some packages, which Arch doesn't support.
+
+# Rex and herdr-core aren't in Arch's repositories, so their install scripts
+# run first, each only if its command is missing. Rex's adds its own pacman
+# repository. Each script is downloaded before it runs, since a hook doesn't
+# set pipefail.
+[bootstrap.hooks.pre-packages]
+description = "Install Rex and herdr-core from their install scripts"
+run = '''
+if ! command -v rex >/dev/null; then
+  installer=$(curl -fsSL https://pkgs.superlogical.com/rex/install.sh)
+  sh -c "$installer"
+fi
+if ! command -v herdr-core >/dev/null; then
+  installer=$(curl -fsSL https://releases.herdr.dev/core/install.sh)
+  sh -c "$installer"
+fi
+'''
+
+# Arch keeps Tailscale current, so it's a package here. Docker comes with
+# Omarchy. mise doesn't refresh pacman's package lists, so run
+# `omarchy-update` before applying a new package.
+[bootstrap.packages]
+"pacman:fish" = "latest"
+"pacman:git" = "latest"
+"pacman:tailscale" = "latest"
+
+[bootstrap.services.tailscaled]
+state = "running"
+
+# Adds a rule to Omarchy's firewall, and keeps its own.
+[bootstrap.linux.firewall]
+backend = "ufw"
+
+# Tailscale SSH doesn't pass through this firewall, so applying it over SSH is
+# safe.
+allow_lockout = true
+
+# Lets the tailnet in, such as the Mac opening a dev server here.
+[[bootstrap.linux.firewall.rules]]
+name = "tailnet"
+interface = "tailscale0"
+
+# `update` in fish. A step that fails stops the update.
+[tasks.update]
+description = "Update Omarchy, then this repository, the tools it declares and herdr-core"
+run = [
+
+  # The whole system at once, as Arch requires, after a snapshot.
+  "omarchy-update -y",
+
+  # This repository, without the pacman refresh `mise bootstrap --update` does.
+  "git -C '{{ mise_config_dir }}' pull --ff-only",
+
+  # Every tool at its newest version, then the rest of the config.
+  "mise upgrade --yes",
+  "mise bootstrap --force-dotfiles --prune-dotfiles --yes",
+
+  "gh extension upgrade --all",
+
+  # Pi's packages. mise updates Pi itself.
+  "pi update --extensions",
+
+  "herdr-core update",
+]

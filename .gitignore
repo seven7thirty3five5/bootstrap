@@ -1,0 +1,5 @@
+# What stays on each machine: config.toml, which `mise use -g` writes, and the
+# *.local.toml files, such as miserc.local.toml, which names the machine.
+/config.toml
+*.local.toml
+.DS_Store
