@@ -19,7 +19,8 @@ set up the machines in.
 
 ## What it gets
 
-- **From mise:** [every machine's tools](../README.md#what-every-machine-gets).
+- **From mise:**
+  [every machine's tools and skills](../README.md#what-every-machine-gets).
 - **From apt:** fish 4 (the login shell, from the fish project's PPA), gh
   (from GitHub's repository), git, build-essential, unzip, ufw and
   unattended-upgrades, which installs Ubuntu's security updates every day.
@@ -231,8 +232,9 @@ about once a week:
    changed are kept, without asking.
 2. `mise bootstrap --self-update --update --upgrade --prune-dotfiles`: mise
    itself, then this repository (a fast-forward pull), then everything it
-   declares: packages it lacks, every mise tool at its newest version, links
-   for new dotfiles, and no links for deleted ones.
+   declares: packages it lacks, every mise tool at its newest version, every
+   skill at its newest commit, links for new dotfiles, and no links for
+   deleted ones.
 3. `gh extension upgrade --all`: gh-dash and gh-stack.
 4. `herdr-core update`: swaps in a new herdr-core while its terminals keep
    running.
@@ -299,12 +301,12 @@ Everything the VPS gets comes from this repository, a Git checkout at
    git switch -c add-ripgrep
    ```
 
-2. Make the change. [Tools](#tools), [apt packages](#apt-packages),
-   [The firewall](#the-firewall) and [Dotfiles](#dotfiles) below show what to
-   edit. A change for every machine goes in `conf.d/shared.toml`, and one for
-   this VPS alone in `config.ubuntu-vps.toml`. [AGENTS.md](../AGENTS.md) has
-   the rules a change follows, such as no email addresses or tokens in the
-   repository.
+2. Make the change. [Tools](#tools), [Skills](#skills),
+   [apt packages](#apt-packages), [The firewall](#the-firewall) and
+   [Dotfiles](#dotfiles) below show what to edit. A change for every machine
+   goes in `conf.d/shared.toml`, and one for this VPS alone in
+   `config.ubuntu-vps.toml`. [AGENTS.md](../AGENTS.md) has the rules a change
+   follows, such as no email addresses or tokens in the repository.
 
 3. Stage the change, see what applying it would do, then apply it to this
    VPS. Stage it first, because mise links only the dotfiles in Git's index.
@@ -358,6 +360,31 @@ closing OpenSSH before Tailscale SSH works.
   config.
 - **Look:** `mise ls` lists what's installed and which config asked for it,
   and `mise outdated` what the next update would upgrade.
+
+### Skills
+
+The coding agents' skills are the same on every machine, so they go in
+`[skills]` in `conf.d/shared.toml`, and one only this VPS needs in
+`config.ubuntu-vps.toml`.
+
+- **Add one from GitHub:** a table that names its repository:
+
+  ```toml
+  [skills.<name>]
+  source = "github:<owner>/<repo>"
+  ```
+
+  mise takes the folder `skills/<name>` from the default branch. `path`
+  names another folder, and `ref` or `version` a branch, tag, commit or
+  release. `mise skills add --path ~/.config/mise/conf.d/shared.toml <url>`
+  writes the table from the URL of the skill's folder on GitHub.
+- **Add your own:** put it in this repository's `skills/<name>/`, beside its
+  `SKILL.md`, with `source = "path:~/.config/mise/skills/<name>"`. Its links
+  lead into this checkout, so an edit to it is live.
+- **Remove:** delete its table. Step 3's `mise bootstrap` removes its links.
+- **Try one out**, without a change: `mise skills add -g <url>` adds it on
+  this VPS only, in `~/.config/mise/config.toml`, which Git ignores.
+- **Look:** `mise skills ls` lists them, with the commit each is at.
 
 ### apt packages
 

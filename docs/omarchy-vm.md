@@ -20,7 +20,8 @@ set up the machines in.
 Omarchy owns the system and its desktop configs, and this config only adds to
 them:
 
-- **From mise:** [every machine's tools](../README.md#what-every-machine-gets).
+- **From mise:**
+  [every machine's tools and skills](../README.md#what-every-machine-gets).
 - **From pacman:** fish (the login shell), git, gh and Tailscale, with
   tailscaled running. Docker comes with Omarchy, which installs and starts it.
 - **Rex**, from its own pacman repository, which Rex's installer adds. Its
@@ -60,7 +61,10 @@ which installs Try Omarchy, and
 
 3. Update Omarchy, and answer yes when it asks. Omarchy's mise is a pacman
    package, and the config needs a recent mise, its `min_version`, which an
-   Omarchy that hasn't updated lately may not have.
+   Omarchy that hasn't updated lately may not have. A mise that is new
+   enough for `min_version`'s `hard` version but not its `soft` one still
+   runs, with a warning, and leaves out what it doesn't know yet, such as
+   the skills, until pacman brings a newer one.
 
    ```sh
    omarchy-update
@@ -195,7 +199,8 @@ took, from the boot menu.
    Omarchy, every pacman package (mise, gh, Tailscale, Docker and Rex among
    them) and Omarchy's migrations. It takes a snapshot first.
 2. `git pull --ff-only` in `~/.config/mise`: this repository.
-3. `mise upgrade`: every mise tool, at its newest version.
+3. `mise upgrade`: every mise tool at its newest version, and every skill at
+   its newest commit.
 4. `mise bootstrap --prune-dotfiles`: anything the config declares that the
    VM lacks, links for new dotfiles, and no links for deleted ones.
 5. `gh extension upgrade --all`: gh-dash and gh-stack.
@@ -239,11 +244,12 @@ Everything this config adds comes from this repository, a Git checkout at
    git switch -c add-ripgrep
    ```
 
-2. Make the change. [Tools](#tools), [pacman packages](#pacman-packages) and
-   [Dotfiles](#dotfiles) below show what to edit. A change for every machine
-   goes in `conf.d/shared.toml`, and one for this VM alone in
-   `config.omarchy-vm.toml`. [AGENTS.md](../AGENTS.md) has the rules a change
-   follows, such as no email addresses or tokens in the repository.
+2. Make the change. [Tools](#tools), [Skills](#skills),
+   [pacman packages](#pacman-packages) and [Dotfiles](#dotfiles) below show
+   what to edit. A change for every machine goes in `conf.d/shared.toml`, and
+   one for this VM alone in `config.omarchy-vm.toml`.
+   [AGENTS.md](../AGENTS.md) has the rules a change follows, such as no email
+   addresses or tokens in the repository.
 
 3. Stage the change, see what applying it would do, then apply it to this
    VM. Stage it first, because mise links only the dotfiles in Git's index.
@@ -295,6 +301,31 @@ Everything this config adds comes from this repository, a Git checkout at
   config.
 - **Look:** `mise ls` lists what's installed and which config asked for it,
   and `mise outdated` what the next update would upgrade.
+
+### Skills
+
+The coding agents' skills are the same on every machine, so they go in
+`[skills]` in `conf.d/shared.toml`, and one only this VM needs in
+`config.omarchy-vm.toml`.
+
+- **Add one from GitHub:** a table that names its repository:
+
+  ```toml
+  [skills.<name>]
+  source = "github:<owner>/<repo>"
+  ```
+
+  mise takes the folder `skills/<name>` from the default branch. `path`
+  names another folder, and `ref` or `version` a branch, tag, commit or
+  release. `mise skills add --path ~/.config/mise/conf.d/shared.toml <url>`
+  writes the table from the URL of the skill's folder on GitHub.
+- **Add your own:** put it in this repository's `skills/<name>/`, beside its
+  `SKILL.md`, with `source = "path:~/.config/mise/skills/<name>"`. Its links
+  lead into this checkout, so an edit to it is live.
+- **Remove:** delete its table. Step 3's `mise bootstrap` removes its links.
+- **Try one out**, without a change: `mise skills add -g <url>` adds it on
+  this VM only, in `~/.config/mise/config.toml`, which Git ignores.
+- **Look:** `mise skills ls` lists them, with the commit each is at.
 
 ### pacman packages
 

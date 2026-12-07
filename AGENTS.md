@@ -18,6 +18,11 @@ and change it.
   in `[bootstrap.packages]`, and tools in `[tools]`, with `os = [...]` for a
   tool that only some platforms can install. A system package manager holds
   only what doesn't suit mise, such as fish, git, gh and the Mac's apps.
+- The coding agents' skills are `[skills]` entries, like tools: in
+  `conf.d/shared.toml` for every machine, or a machine's config for one. One
+  from GitHub names its repository. One of your own goes in `skills/<name>/`,
+  beside its `SKILL.md`, with `source = "path:~/.config/mise/skills/<name>"`.
+  `[settings]` in `conf.d/shared.toml` links them for every agent.
 - An app whose vendor has an install script, such as Tailscale, Rex and
   Docker on the VPS, comes from that script, which sets up the app's own
   repository: a hook runs it only when the app is missing. Don't write such

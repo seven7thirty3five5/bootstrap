@@ -16,7 +16,8 @@ set up the machines in: this Mac comes first.
 
 ## What it gets
 
-- **From mise:** [every machine's tools](../README.md#what-every-machine-gets),
+- **From mise:**
+  [every machine's tools and skills](../README.md#what-every-machine-gets),
   plus mole (`mo`), which cleans up and optimizes macOS.
 - **From Homebrew:** git, gh, fish (the login shell), btop (which publishes
   no macOS builds for mise) and the apps: BetterDisplay, CodexBar, Docker
@@ -183,8 +184,9 @@ About once a week:
 2. `mise bootstrap --self-update --update --upgrade --prune-dotfiles`: mise
    itself, then this repository (a fast-forward pull), then everything it
    declares: Homebrew packages it lacks, every mise tool at its newest
-   version, the power settings if something changed them, links for new
-   dotfiles, and no links for deleted ones.
+   version, every skill at its newest commit, the power settings and login
+   item if something changed them, links for new dotfiles, and no links for
+   deleted ones.
 3. `gh extension upgrade --all`: gh-dash and gh-stack.
 4. `hc update`: herdr-core, which the Herdr app installs. It swaps in the new
    version while its terminals keep running.
@@ -230,7 +232,7 @@ Everything this Mac gets comes from this repository, a Git checkout at
    git switch -c add-ripgrep
    ```
 
-2. Make the change. [Tools](#tools),
+2. Make the change. [Tools](#tools), [Skills](#skills),
    [Homebrew packages and apps](#homebrew-packages-and-apps) and
    [Dotfiles](#dotfiles) below show what to edit. A change for every machine
    goes in `conf.d/shared.toml`, and one for this Mac alone in
@@ -285,6 +287,31 @@ Everything this Mac gets comes from this repository, a Git checkout at
   config.
 - **Look:** `mise ls` lists what's installed and which config asked for it,
   and `mise outdated` what the next update would upgrade.
+
+### Skills
+
+The coding agents' skills are the same on every machine, so they go in
+`[skills]` in `conf.d/shared.toml`, and one only this Mac needs in
+`config.mac-mini.toml`.
+
+- **Add one from GitHub:** a table that names its repository:
+
+  ```toml
+  [skills.<name>]
+  source = "github:<owner>/<repo>"
+  ```
+
+  mise takes the folder `skills/<name>` from the default branch. `path`
+  names another folder, and `ref` or `version` a branch, tag, commit or
+  release. `mise skills add --path ~/.config/mise/conf.d/shared.toml <url>`
+  writes the table from the URL of the skill's folder on GitHub.
+- **Add your own:** put it in this repository's `skills/<name>/`, beside its
+  `SKILL.md`, with `source = "path:~/.config/mise/skills/<name>"`. Its links
+  lead into this checkout, so an edit to it is live.
+- **Remove:** delete its table. Step 3's `mise bootstrap` removes its links.
+- **Try one out**, without a change: `mise skills add -g <url>` adds it on
+  this Mac only, in `~/.config/mise/config.toml`, which Git ignores.
+- **Look:** `mise skills ls` lists them, with the commit each is at.
 
 ### Homebrew packages and apps
 

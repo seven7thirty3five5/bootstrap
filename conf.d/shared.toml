@@ -6,12 +6,32 @@
 # After changing it, apply it with `mise bootstrap`, or run `mise run update`.
 # Docs: https://mise.jdx.dev/bootstrap.html
 
-# The mise this repository was tested with. An older one stops with an error.
-min_version = "2026.11.16"
+# The mise this repository needs. One older than `hard` stops with an error.
+# One older than `soft` warns, and leaves out what it doesn't know yet, such
+# as the skills settings below. Omarchy's mise is a pacman package, which
+# comes out some time after mise's own release, so `hard` moves only when a
+# config can't work without a newer mise.
+min_version = { hard = "2026.11.16", soft = "2026.12.4" }
+
+[settings]
 
 # Dotfile sources live in this repository's dotfiles/ directory.
-[settings]
 dotfiles.root = "{{ mise_config_dir }}/dotfiles"
+
+# [skills] is experimental, so mise reads it only with this on. mise's other
+# experimental features act only when a config uses them, and no tool here
+# comes from an experimental backend, so nothing else changes.
+experimental = true
+
+# Agent skills are linked into the folder each coding agent reads its own
+# from: ~/.agents/skills for Codex and Pi, ~/.claude/skills for Claude Code,
+# and ~/.gemini/config/skills for Antigravity. auto_sync links them whenever
+# mise installs or upgrades, so `mise bootstrap` and `mise run update` keep
+# them current, and prune removes the link to one that leaves [skills]. mise
+# changes only the links it made, never your own skills there.
+skills.auto_sync = true
+skills.prune = true
+skills.global_dirs = [".agents/skills", ".claude/skills", ".gemini/config/skills"]
 
 [tools]
 
@@ -66,6 +86,22 @@ hunk = "latest"
 [env]
 DISABLE_AUTOUPDATER = "1"
 AGY_CLI_DISABLE_AUTO_UPDATE = "true"
+
+# The coding agents' skills, the same on every machine, each under the name
+# it's linked as. One from GitHub names its repository, and mise fetches the
+# skill's folder, skills/<name> unless `path` names another, from the default
+# branch, or from a `ref` or a release `version`, and `mise run update` moves
+# it to the newest commit those allow. One of your own goes in this
+# repository's skills/<name>/, beside its SKILL.md, and is linked from there,
+# so an edit to it is live, as a dotfile's is:
+#
+#   [skills.<name>]
+#   source = "github:<owner>/<repo>"
+#
+#   [skills.<name>]
+#   source = "path:~/.config/mise/skills/<name>"
+#
+# A skill only one machine needs goes in its config.<machine>.toml instead.
 
 # Dotfiles: every file in dotfiles/shared/ is linked into ~ at the same path,
 # one link per file, and only files committed to Git, never strays such as
