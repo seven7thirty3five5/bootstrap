@@ -39,9 +39,12 @@ if ! command -v herdr-core >/dev/null; then
 fi
 '''
 
-# fish is the login shell (conf.d/shared.toml). Sign in to Tailscale as
-# tag:vm, as docs/omarchy-vm.md shows. Docker comes with Omarchy, which
-# installs and starts it, so it isn't here.
+# fish is the login shell (conf.d/shared.toml). Tailscale is a package in
+# Arch's own repositories, which Tailscale's instructions for Arch install, so
+# unlike on the VPS it needs no install script, and omarchy-update upgrades it
+# with the rest of the system. Sign in to it as tag:vm, as docs/omarchy-vm.md
+# shows. Docker comes with Omarchy, which installs and starts it, so it isn't
+# here.
 [bootstrap.packages]
 "pacman:fish" = "latest"
 "pacman:git" = "latest"

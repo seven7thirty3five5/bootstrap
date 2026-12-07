@@ -33,15 +33,15 @@ set up the machines in: this Mac comes first.
 - **gh's gh-dash and gh-stack extensions**, Pi's pi-web-access package, and
   git set to sign in to GitHub through gh.
 - **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, in step 4
-  of [Set it up](#set-it-up), and SSH from your other devices, through Remote
-  Login, in steps 12 and 13. Once Rex and Try Omarchy are casks, they go in
+  of [Set it up](#set-it-up), and SSH from your phone, through Remote Login,
+  in steps 12 and 13. Once Rex and Try Omarchy are casks, they go in
   `config.mac-mini.toml`.
 
 ## Set it up
 
 Do the steps in order, in Terminal, as yourself. Steps 1 to 5 run mise, 6 to 8
-finish what mise can't, 9 to 11 sign in, and 12 and 13 let your other devices
-in over SSH.
+finish what mise can't, 9 to 11 sign in, and 12 and 13 let your phone in over
+SSH.
 
 ### Run mise
 
@@ -140,8 +140,9 @@ so these steps are by hand. Run them in the new terminal.
    `mise bootstrap` sets it back. `--scopes workflow` lets git push changes
    to GitHub Actions workflows, which gh asks for on its own only after a
    yes. Then it shows a one-time code: press Enter to open GitHub in your
-   browser, and enter the code there. git now pushes and pulls over HTTPS
-   with gh's sign-in, so the Mac needs no SSH key for GitHub.
+   browser, and enter the code there. gh keeps its token in your login
+   keychain. git now pushes and pulls over HTTPS with gh's sign-in, so the
+   Mac needs no SSH key for GitHub.
 
 10. Set git's name and email from your GitHub account, with its private
     noreply address. This needs step 9's sign-in.
@@ -160,40 +161,31 @@ so these steps are by hand. Run them in the new terminal.
     - **Pi:** run `pi`, type `/login`, pick a provider and sign in, then
       press Ctrl-D.
 
-### Let your other devices in
+### Let your phone in
 
 Unlike the VM and the VPS, the Mac doesn't run Tailscale SSH, since on a Mac
 only Tailscale's open-source `tailscaled` can serve it, not the Tailscale app.
-So your other devices reach the Mac over the tailnet with plain SSH, through
-macOS's Remote Login, and log in with their SSH keys.
+So your phone reaches the Mac over the tailnet with plain SSH, through
+macOS's Remote Login, and logs in with an SSH key.
 
 12. Turn on **Remote Login**, in System Settings → General → Sharing. mise
     has no setting for it.
 
-13. Add the public key of each device you SSH in from to
-    `~/.ssh/authorized_keys`. On a device with a terminal, `ssh-copy-id`
-    adds its key for you: it asks for your Mac password once, and the first
-    time, ssh asks whether to trust the Mac's key: answer yes. Use the name
-    `tailscale status` shows for the Mac.
+13. In your phone's SSH app, make an SSH key, and copy its public key over to
+    the Mac: a line that starts with its type, such as `ssh-ed25519`. Then
+    add it with `add-key`, a fish function from this repository's dotfiles.
+    It checks the key, adds it to `~/.ssh/authorized_keys`, and prints its
+    fingerprint, to compare with the one the app shows.
 
     ```sh
-    ssh-copy-id <you>@<mac>
+    add-key '<public key>'
     ```
 
-    For a device without it, such as a phone's SSH app, copy the device's
-    public key, a line that starts with its type, such as `ssh-ed25519`, and
-    add it here, on the Mac:
+    In the app, connect to your user on the Mac, at the name
+    `tailscale status` shows for the Mac. The first time, the app asks
+    whether to trust the Mac's key: answer yes.
 
-    ```sh
-    mkdir -p ~/.ssh
-    chmod 700 ~/.ssh
-    echo '<public key>' >> ~/.ssh/authorized_keys
-    chmod 600 ~/.ssh/authorized_keys
-    ```
-
-The Mac is ready. Next comes
-[the tailnet policy](../README.md#the-tailnet-policy), which the VM and the
-VPS need before they sign in to Tailscale.
+The Mac is ready.
 
 ## Keep it up to date
 
@@ -485,12 +477,11 @@ To set up a new or wiped Mac:
    Otherwise, finish the change with [Change it](#change-it).
 2. Remove the old Mac from the **Machines** page of the Tailscale admin
    console.
-3. On each device that SSHes in to the Mac, forget the old Mac's SSH key,
-   which the new one doesn't have: `ssh-keygen -R <mac>`, with the name you
-   log in to. Otherwise ssh refuses the new Mac, warning that its
-   identification has changed.
+3. In your phone's SSH app, forget the old Mac's key, which the new one
+   doesn't have. Otherwise the app refuses the new Mac, warning that its key
+   has changed.
 4. Follow [Set it up](#set-it-up) on the new Mac, from step 1. Its steps 12
-   and 13 let your devices in again.
+   and 13 let your phone in again.
 
 To retire the Mac for good:
 

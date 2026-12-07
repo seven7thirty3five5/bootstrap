@@ -16,10 +16,8 @@ Each machine has its own guide, from the first setup to keeping it running:
 
 1. **`mac-mini`**, with [its guide](docs/mac-mini.md#set-it-up). The VM runs
    on it, and you log in to the VPS from it.
-2. **[The tailnet policy](#the-tailnet-policy)**, once the Mac has signed in
-   to Tailscale: the VM and the VPS sign in with tags it has to allow first.
-3. **`omarchy-vm`**, with [its guide](docs/omarchy-vm.md#set-it-up).
-4. **`ubuntu-vps`**, with [its guide](docs/ubuntu-vps.md#set-it-up).
+2. **`omarchy-vm`**, with [its guide](docs/omarchy-vm.md#set-it-up).
+3. **`ubuntu-vps`**, with [its guide](docs/ubuntu-vps.md#set-it-up).
 
 Each guide numbers its steps, in the order to follow them, and says at the
 step what it needs from another machine. Each one covers:
@@ -85,10 +83,12 @@ Claude Code's `~/.claude/CLAUDE.md`, Codex's `~/.codex/AGENTS.md`,
 Antigravity's `~/.gemini/AGENTS.md` and Pi's `~/.pi/agent/AGENTS.md`.
 
 Each machine keeps its system package manager, Homebrew, pacman or apt, for
-what doesn't fit mise, such as fish, git and the Mac's apps. An app whose
-maker has an install script comes from that script, which adds the app's own
-repository where it has one: Rex and herdr-core on Linux, and Tailscale and
-Docker on the VPS. The machine's guide lists them.
+what doesn't fit mise, such as fish, git and the Mac's apps. An app that the
+system's repositories lack, or hold back at an old version, comes from its
+maker's install script, which adds the app's own repository where it has one:
+Rex and herdr-core on Linux, and Tailscale and Docker on the VPS. Arch's own
+repositories keep up with Tailscale, so the VM gets it from pacman. The
+machine's guide lists them.
 
 Every machine also gets gh from mise, with the gh-dash and gh-stack
 extensions, and git signs in to GitHub through it, with no SSH key.
@@ -124,51 +124,8 @@ Desktop apps update themselves, and Rex comes from its site until it's a cask.
 
 ## The tailnet policy
 
-The VM and the VPS sign in to Tailscale with tags, `tag:vm` and `tag:hub`,
-which the tailnet policy has to allow first: until then, `tailscale up`
-refuses the tag. The policy lives in the Tailscale admin console, not in this
-repository. Change it once the Mac has signed in to Tailscale, and before you
-set up the VM or the VPS:
-
-1. Open the **Access controls** page of the Tailscale admin console.
-
-2. Add the two tags to `tagOwners`, adding the section if the policy doesn't
-   have one. The tailnet's owner and admins can give a machine any tag that
-   `tagOwners` lists.
-
-   ```json
-   "tagOwners": {
-     "tag:hub": ["autogroup:admin"],
-     "tag:vm": ["autogroup:admin"]
-   },
-   ```
-
-3. Add this rule to the `ssh` list, and keep the rule that's there. It lets
-   you log in to the tagged machines over Tailscale SSH as any user but root:
-   that's `dev` on the VPS, and your own account on the VM. The rule that's
-   there covers only your own devices (`autogroup:self`), and a tagged
-   machine belongs to its tag, not to you. The Mac isn't tagged and doesn't
-   run Tailscale SSH: you log in to it with plain SSH and keys, as
-   [its guide](docs/mac-mini.md#let-your-other-devices-in) shows.
-
-   ```json
-   {
-     "action": "accept",
-     "src": ["autogroup:member"],
-     "dst": ["tag:hub", "tag:vm"],
-     "users": ["autogroup:nonroot"]
-   },
-   ```
-
-   `accept`, unlike `check`, never stops SSH to ask you to sign in again in a
-   browser.
-
-4. Save the policy.
-
-A new tailnet's policy also lets every device reach every other, which covers
-the tagged machines. If you've narrowed it, add a rule that lets your devices
-reach `tag:hub` and `tag:vm`. Tagged machines' keys don't expire, so the VM
-and the VPS never need to sign in to Tailscale again.
+The tailnet policy is managed in the Tailscale admin console, not in this
+repository.
 
 ## Layout
 
@@ -177,8 +134,8 @@ and the VPS never need to sign in to Tailscale again.
 ├── conf.d/shared.toml       # every machine: tools (gh among them), environment, skills, dotfiles, login shell, git's sign-in through gh, gh's extensions, Pi's packages
 ├── config.mac-mini.toml     # Homebrew packages and apps, power settings, login items, the update task
 ├── config.omarchy-vm.toml   # install scripts (Rex, herdr-core), pacman packages, Tailscale, a firewall rule, the update task
-├── config.ubuntu-vps.toml   # install scripts (Tailscale, Rex, Docker, herdr-core), apt packages and fish's PPA, Tailscale's sign-in, OpenSSH off, the firewall, swap, the update task
-├── dotfiles/shared/         # linked into ~ on every machine, file by file: fish's config, the agents' global AGENTS.md
+├── config.ubuntu-vps.toml   # install scripts (Tailscale, Rex, Docker, herdr-core), apt packages and fish's PPA, Tailscale's sign-in, OpenSSH off, the firewall, swap and inotify limits, the update task
+├── dotfiles/shared/         # linked into ~ on every machine, file by file: fish's config and its add-key function, the agents' global AGENTS.md
 ├── docs/                    # a guide for each machine
 ├── AGENTS.md                # for coding agents working here
 └── .github/workflows/ci.yml # one lint job
@@ -191,6 +148,5 @@ writes, `miserc.local.toml`, which names the machine, and any
 ## TODO
 
 - Version the tailnet policy with
-  [Tailscale GitOps](https://tailscale.com/docs/gitops). For now it lives only
-  in the admin console.
+  [Tailscale GitOps](https://tailscale.com/docs/gitops).
 - Run OpenClaw or Hermes on the VPS.

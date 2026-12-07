@@ -37,11 +37,9 @@ them:
 
 ## Set it up
 
-Two things come first: the Mac, set up with [its guide](mac-mini.md#set-it-up),
-which installs Try Omarchy, and
-[the tailnet policy](../README.md#the-tailnet-policy), which has to allow
-`tag:vm` by step 7. Then do the steps in order, in the VM, as yourself. Steps
-1 to 5 run mise, 6 to 9 finish what mise can't, and 10 to 12 sign in.
+The Mac comes first, set up with [its guide](mac-mini.md#set-it-up), which
+installs Try Omarchy. Then do the steps in order, in the VM, as yourself.
+Steps 1 to 5 run mise, 6 to 9 finish what mise can't, and 10 to 12 sign in.
 
 ### Run mise
 
@@ -106,8 +104,8 @@ which installs Try Omarchy, and
 
 7. Sign in to Tailscale, with Tailscale SSH, as `tag:vm`. It prints a link:
    open it, in the VM or on the Mac, and sign in to add the VM to your
-   tailnet. If it says the tag is invalid or not permitted, the tailnet
-   policy doesn't have `tag:vm` yet.
+   tailnet. If it says the tag is invalid or not permitted, add `tag:vm` to
+   the tailnet policy, in the Tailscale admin console, and run it again.
 
    ```sh
    sudo tailscale up --ssh --advertise-tags=tag:vm
@@ -145,8 +143,9 @@ so these steps are by hand. Run them in a terminal in the VM.
     `mise bootstrap` sets it back. `--scopes workflow` lets git push changes
     to GitHub Actions workflows, which gh asks for on its own only after a
     yes. Then it shows a one-time code: press Enter to open GitHub in the
-    VM's browser, and enter the code there. git now pushes and pulls over
-    HTTPS with gh's sign-in, so the VM needs no SSH key for GitHub.
+    VM's browser, and enter the code there. gh keeps its token in the
+    desktop's keyring. git now pushes and pulls over HTTPS with gh's sign-in,
+    so the VM needs no SSH key for GitHub.
 
 11. Set git's name and email from your GitHub account, with its private
     noreply address. This needs step 10's sign-in.

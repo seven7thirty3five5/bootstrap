@@ -36,8 +36,7 @@ set up the machines in.
 - **Locked down to Tailscale:** OpenSSH is masked, ufw lets in only the
   tailnet (`tailscale0`) and Tailscale's UDP port 41641, and root's SSH key is
   deleted. You log in as `dev` over Tailscale SSH.
-- **Higher file-watcher limits**, for editors, dev servers and test runners,
-  and a hostname that cloud-init no longer resets.
+- **Higher file-watcher limits**, for editors, dev servers and test runners.
 - **A 4 GiB swap file**, `/swapfile`, so a build or an agent that runs out of
   memory slows down instead of being killed.
 - **Every machine's dotfiles:** the fish config and the coding agents' global
@@ -47,17 +46,21 @@ set up the machines in.
 
 ## Set it up
 
-Two things come first: the Mac, set up with [its guide](mac-mini.md#set-it-up),
-since you log in to the VPS from it in step 4, and
-[the tailnet policy](../README.md#the-tailnet-policy), which has to allow
-`tag:hub` by step 3. Start from a fresh Ubuntu 26.04 image, then do the steps
-in order. Steps 1 to 3 run mise, in the provider's SSH session or web
-console, step 4 checks the way in from the Mac, step 5 closes the provider's
-session, and 6 to 8 sign in.
+The Mac comes first, set up with [its guide](mac-mini.md#set-it-up), since
+you log in to the VPS from it in step 5. Then do the steps in order. Step 1
+creates the server, 2 to 4 run mise, in the provider's SSH session or web
+console, 5 checks the way in from the Mac, 6 closes the provider's session,
+and 7 to 9 sign in.
+
+### Create the server
+
+1. Create the server at your provider, from its Ubuntu 26.04 image, and name
+   it `kurtis-ubuntu-vps`. The provider makes that name the server's
+   hostname, which Tailscale names the machine after in step 4.
 
 ### Run mise
 
-1. Log in as root, over the provider's SSH or its web console, and create
+2. Log in as root, over the provider's SSH or its web console, and create
    dev, with passwordless sudo and a password. The password logs you in on
    the provider's web console if Tailscale ever locks you out, so keep it in
    your password manager.
@@ -69,7 +72,7 @@ session, and 6 to 8 sign in.
    passwd dev
    ```
 
-2. Become dev, in the same session, and install mise with
+3. Become dev, in the same session, and install mise with
    [its installer](https://mise.jdx.dev/installing-mise.html), which puts it
    in `~/.local/bin`. Skip the line it suggests for activating mise: fish's
    config, which the next step links, activates it.
@@ -79,7 +82,7 @@ session, and 6 to 8 sign in.
    curl -fsSL https://mise.run | sh
    ```
 
-3. Run the bootstrap. mise isn't on `PATH` yet, so the command gives its full
+4. Run the bootstrap. mise isn't on `PATH` yet, so the command gives its full
    path. chsh asks for dev's password.
 
    ```sh
@@ -87,15 +90,16 @@ session, and 6 to 8 sign in.
    ```
 
    It installs Tailscale, Rex, Docker and herdr-core with their install
-   scripts and the rest from apt, then names the machine `kurtis-ubuntu-vps`
-   and signs in to Tailscale, with Tailscale SSH, as `tag:hub`. The sign-in
-   waits for you: open the link it prints on the Mac or another device, or
-   scan its QR code with a phone. Once Tailscale is signed in, the run masks
-   OpenSSH, deletes root's SSH key and closes the firewall to everything but
-   Tailscale. If the sign-in fails, it stops before any of that. Then it
-   links the dotfiles, makes fish dev's login shell, turns on swap, installs
-   the mise tools, gh among them, and sets git to sign in to GitHub through
-   gh.
+   scripts and the rest from apt, then signs in to Tailscale, with Tailscale
+   SSH, as `tag:hub`. The sign-in waits for you: open the link it prints, on
+   the Mac. If it says the tag is invalid or not permitted, add `tag:hub` to
+   the tailnet policy, in the Tailscale admin console, and run the command
+   again. Once Tailscale is signed in, the run masks OpenSSH, deletes root's
+   SSH key and closes the firewall to everything but Tailscale. If the
+   sign-in fails, it stops before any of that. Then it links the dotfiles,
+   makes fish dev's login shell, turns on swap and loads the file-watcher
+   limits, installs the mise tools, gh among them, and sets git to sign in to
+   GitHub through gh.
 
    If it stops because apt's lock is held, the image's own updates, which
    run in its first minutes, aren't done yet: wait a few minutes, then run
@@ -108,7 +112,7 @@ session, and 6 to 8 sign in.
 
 ### Check the way in
 
-4. Keep the provider's session open, and from a terminal on the Mac, log in
+5. Keep the provider's session open, and from a terminal on the Mac, log in
    over Tailscale SSH. The first time, ssh asks whether to trust the VPS's
    key: answer yes.
 
@@ -121,44 +125,45 @@ session, and 6 to 8 sign in.
    [Recover it](#recover-it) shows how. If Tailscale named the machine
    `kurtis-ubuntu-vps-1`, see [Notes](#notes).
 
-5. Once you're in from the Mac, and only then, close the provider's session:
+6. Once you're in from the Mac, and only then, close the provider's session:
    type `exit` twice, once for dev and once for root. From now on, Tailscale
    SSH and the provider's web console are the only ways in.
 
 ### Sign in
 
 Sign-ins wait for you, and git's name and email stay out of this repository,
-so these steps are by hand. Run them in the session from step 4, where fish is
+so these steps are by hand. Run them in the session from step 5, where fish is
 your shell. The VPS has no browser, so each sign-in prints a link or a code to
 open on the Mac or another device.
 
-6. Sign in to GitHub, for gh and for git:
+7. Sign in to GitHub, for gh and for git:
 
    ```sh
    gh auth login --hostname github.com --git-protocol https --web --insecure-storage --scopes workflow
    ```
 
    It first asks whether to authenticate Git with your GitHub credentials:
-   answer no. Step 3 already set git to sign in through gh, by way of mise,
+   answer no. Step 4 already set git to sign in through gh, by way of mise,
    which finds gh after every upgrade. A yes, or `gh auth setup-git`, would
    point git at this gh version's path instead, until the next
    `mise bootstrap` sets it back. `--scopes workflow` lets git push changes
    to GitHub Actions workflows, which gh asks for on its own only after a
    yes. Then it shows a one-time code and a link: open the link on the Mac,
-   and enter the code there. There's no keyring over SSH, so
-   `--insecure-storage` keeps the token in `~/.config/gh/hosts.yml`. git now
-   pushes and pulls over HTTPS with gh's sign-in, so the VPS needs no SSH key
-   for GitHub.
+   and enter the code there. On the Mac and the VM, gh keeps its token in
+   the system's keyring, but the VPS has none, so `--insecure-storage` has gh
+   keep it in `~/.config/gh/hosts.yml`, without trying a keyring first. git
+   now pushes and pulls over HTTPS with gh's sign-in, so the VPS needs no SSH
+   key for GitHub.
 
-7. Set git's name and email from your GitHub account, with its private
-   noreply address. This needs step 6's sign-in.
+8. Set git's name and email from your GitHub account, with its private
+   noreply address. This needs step 7's sign-in.
 
    ```sh
    git config --global user.name "$(gh api user --jq '.name // .login')"
    git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
    ```
 
-8. Sign in to the coding agents:
+9. Sign in to the coding agents:
 
    - **Claude Code:** `claude auth login`, then open the link it prints on
      the Mac.
@@ -177,7 +182,7 @@ The VPS is ready.
 
 ## Connect to it
 
-From any device in your tailnet that the policy lets in:
+From any device in your tailnet that the tailnet policy lets in:
 
 ```sh
 ssh dev@kurtis-ubuntu-vps
@@ -549,12 +554,11 @@ Git ignores three files in `~/.config/mise`, which belong to this VPS alone:
    prints:
 
    ```sh
-   sudo tailscale up --ssh --hostname=kurtis-ubuntu-vps --advertise-tags=tag:hub --force-reauth
+   sudo tailscale up --ssh --advertise-tags=tag:hub --force-reauth
    ```
 
-4. If it's signed in but SSH still refuses you, the tailnet policy is the
-   likely cause: check its SSH rules, as
-   [the tailnet policy](../README.md#the-tailnet-policy) has them.
+4. If it's signed in but SSH still refuses you, check the tailnet policy, in
+   the Tailscale admin console.
 
 **An update failed partway:** fix what it reported and run `update` again.
 Every step is safe to repeat. If apt says dpkg was interrupted, run
@@ -582,8 +586,8 @@ To set up a new VPS:
    ssh-keygen -R kurtis-ubuntu-vps
    ```
 
-4. Follow [Set it up](#set-it-up) on a fresh Ubuntu 26.04 image, from step 1.
-   If the new VPS is a different server, delete the old one at the provider.
+4. Follow [Set it up](#set-it-up), from step 1. If the new VPS is a
+   different server, delete the old one at the provider.
 
 To retire the VPS for good:
 

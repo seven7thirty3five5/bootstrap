@@ -2,11 +2,12 @@
 # reached only over Tailscale. mise reads this file on top of
 # conf.d/shared.toml when miserc.local.toml selects ubuntu-vps.
 #
-# docs/ubuntu-vps.md has the one step before mise, as root: creating dev.
-# Then dev runs `mise bootstrap`, which applies this file in one run, over the
-# provider's SSH: the docker group, Tailscale, Rex, Docker and herdr-core from
-# their install scripts, the packages, Tailscale's sign-in, files, services,
-# the firewall, dotfiles, swap, then tools.
+# docs/ubuntu-vps.md has the steps before mise: creating the server, named
+# kurtis-ubuntu-vps, then dev, as root. Then dev runs `mise bootstrap`, which
+# applies this file in one run, over the provider's SSH: the docker group,
+# Tailscale, Rex, Docker and herdr-core from their install scripts, the
+# packages, Tailscale's sign-in, files, services, the firewall, dotfiles, swap
+# and the inotify limits, then tools.
 
 # Packages --------------------------------------------------------------------
 
@@ -64,32 +65,40 @@ ppa = "fish-shell/release-4"
 # Tailscale's sign-in ---------------------------------------------------------
 
 # This file turns OpenSSH off and closes the firewall to everything but
-# Tailscale, so Tailscale has to be signed in, with Tailscale SSH on, first.
-# So this hook runs right after the packages: after the install scripts,
-# which install Tailscale, and before the files, services and firewall. The
-# first run's sign-in waits for you to open the link it prints, or scan its
-# QR code, and if it fails, the run stops before anything closes. Later runs
-# find Tailscale signed in and only keep Tailscale SSH on. The hook runs only
-# when the run includes the packages and hooks are on, so until OpenSSH is
-# off, run the whole bootstrap: not `--only`, a part's own `apply`,
-# `--no-hooks`, MISE_NO_HOOKS=1 or safe mode (MISE_SAFE=1).
+# Tailscale, so the run first signs in to Tailscale, with Tailscale SSH on,
+# the way in from then on. The hook runs right after the packages: after the
+# install scripts, which install Tailscale and start it, and before the
+# files, services and firewall, which close the rest.
+#
+# On the first run, `tailscale status` fails, since the machine isn't signed
+# in yet, so `tailscale up` signs it in as tag:hub, with Tailscale SSH, and
+# waits for you to open the link it prints. If it fails, the run stops before
+# anything closes. Later runs find the machine signed in and skip
+# `tailscale up`, which on a signed-in machine fails unless it repeats every
+# setting changed since. Every run then turns Tailscale SSH on with
+# `tailscale set --ssh`, in case the machine was signed in without it.
+#
+# The hook runs only when the run includes the packages and hooks are on, so
+# until OpenSSH is off, run the whole bootstrap: not `--only`, a part's own
+# `apply`, `--no-hooks`, MISE_NO_HOOKS=1 or safe mode (MISE_SAFE=1).
 [bootstrap.hooks.post-packages]
-description = "Name the machine, and sign in to Tailscale with Tailscale SSH"
+description = "Sign in to Tailscale, with Tailscale SSH on"
 run = '''
-[ "$(hostname)" = kurtis-ubuntu-vps ] || sudo hostnamectl set-hostname kurtis-ubuntu-vps
-sudo systemctl enable --now tailscaled
 if ! tailscale status >/dev/null 2>&1; then
-  sudo tailscale up --ssh --hostname=kurtis-ubuntu-vps --advertise-tags=tag:hub --qr
+  sudo tailscale up --ssh --advertise-tags=tag:hub
 fi
 sudo tailscale set --ssh
 '''
 
-# Files -----------------------------------------------------------------------
+# Root's SSH key --------------------------------------------------------------
 
-# Keeps cloud-init from setting the provider's name for the machine again at
-# the next boot.
-[bootstrap.files."/etc/cloud/cloud.cfg.d/99-preserve-hostname.cfg"]
-content = "preserve_hostname: true\n"
+# Nobody logs in as root from here on: dev does, over Tailscale SSH or the
+# provider's web console, and uses sudo. So root's SSH key goes. Files come
+# after Tailscale's sign-in, so this waits for it.
+[bootstrap.files."/root/.ssh/authorized_keys"]
+state = "absent"
+
+# System settings -------------------------------------------------------------
 
 [bootstrap.files."/etc/sysctl.d/90-inotify.conf"]
 content = """
@@ -98,22 +107,6 @@ fs.inotify.max_user_watches = 524288
 fs.inotify.max_user_instances = 1024
 """
 
-# Nobody logs in as root from here on: dev does, over Tailscale SSH or the
-# provider's web console, and uses sudo. So root's SSH key goes. Files come
-# after Tailscale's sign-in, so this waits for it.
-[bootstrap.files."/root/.ssh/authorized_keys"]
-state = "absent"
-
-# mise has no section that loads sysctl settings, so a hook does: the final
-# one, at the end of the run. It has to come after the files step, which
-# writes the file above, and nothing in the run needs the limits. Loading the
-# same values again changes nothing.
-[bootstrap.hooks.final]
-description = "Load the inotify limits"
-run = "sudo sysctl --quiet --load=/etc/sysctl.d/90-inotify.conf"
-
-# Swap ------------------------------------------------------------------------
-
 # A 4 GiB swap file, which Ubuntu's cloud images don't have, so a build or an
 # agent that runs out of memory slows down instead of being killed. This
 # fstab line turns it on at every boot.
@@ -121,12 +114,15 @@ run = "sudo sysctl --quiet --load=/etc/sysctl.d/90-inotify.conf"
 id = "swap"
 block = "/swapfile none swap sw 0 0\n"
 
-# mise has no section that makes a swap file, so a hook makes it the first
-# time, then turns on the swap fstab lists. It runs after the files step,
-# which writes the line above, and before the tools, the run's biggest
-# installs. `swapon --all` skips swap that's already on.
+# mise has no section that makes a swap file or loads sysctl settings, so a
+# hook does both. It makes the swap file the first time, turns on the swap
+# that fstab lists, and loads the limits above, which would otherwise wait for
+# the next boot. It runs after the files step, which writes both files, and
+# before the tools, the run's biggest installs, so they have the swap.
+# `swapon --all` skips swap that's already on, and loading the same limits
+# again changes nothing.
 [bootstrap.hooks.pre-tools]
-description = "Make the swap file, and turn it on"
+description = "Turn on swap, and load the inotify limits"
 run = '''
 if [ ! -e /swapfile ]; then
   sudo fallocate -l 4G /swapfile
@@ -134,6 +130,7 @@ if [ ! -e /swapfile ]; then
   sudo mkswap /swapfile
 fi
 sudo swapon --all
+sudo sysctl --quiet --load=/etc/sysctl.d/90-inotify.conf
 '''
 
 # Docker ----------------------------------------------------------------------

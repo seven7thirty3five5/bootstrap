@@ -15,7 +15,8 @@ and change it.
   machine gets the same ones, all declared in `conf.d/shared.toml`, and a
   machine's config never adds or leaves out one. What only one machine needs
   goes in the file behind a check, as the fish config's lines for Homebrew
-  and Omarchy are.
+  and Omarchy are. A fish function only one machine uses, such as the Mac's
+  add-key, needs no check: fish loads a function only when you run it.
 - Packages are mise syntax: `brew:`, `brew-cask:`, `apt:` and `pacman:` entries
   in `[bootstrap.packages]`, and tools in `[tools]`, with `os = [...]` for a
   tool that only some platforms can install. A system package manager holds
@@ -36,10 +37,12 @@ and change it.
   is a `[dotfiles]` link to it in `conf.d/shared.toml`, with
   `depends = ["shared"]` so that mise links the dotfiles first. An agent added
   later gets a link too, never a copy.
-- An app whose vendor has an install script, such as Rex and herdr-core on
-  Linux, and Tailscale and Docker on the VPS, comes from that script, which
-  sets up the app's own repository where it has one. The machine's
-  `pre-packages` hook, the run's first, runs each script only when
+- An app that the system's repositories lack, or hold back at an old
+  version, such as Rex and herdr-core on Linux, and Tailscale and Docker on
+  the VPS, comes from its vendor's install script, which sets up the app's
+  own repository where it has one. Where the system's repositories keep an
+  app current, as Arch's do Tailscale, it's a package line instead. The
+  machine's `pre-packages` hook, the run's first, runs each script only when
   `command -v` doesn't find the app's command, so every later step can count
   on the app. Don't write such a vendor's repository, key or fingerprint
   into a config.
@@ -64,11 +67,10 @@ and change it.
 - A hook runs at the point in the run that its work needs, and its comment
   says why: the install scripts in `pre-packages`, so that every later step
   can count on the apps; the VPS's Tailscale sign-in in `post-packages`,
-  after Tailscale's install and before OpenSSH closes; its swap in
-  `pre-tools`, after the files step writes the fstab line and before the
-  tools, the run's biggest installs; its sysctl limits in `final`, after the
-  files step, since nothing in the run needs them. Work that needs mise's
-  tools on `PATH` is the `bootstrap` task, not a hook.
+  after Tailscale's install and before OpenSSH closes; its swap and sysctl
+  limits in `pre-tools`, after the files step writes their files and before
+  the tools, the run's biggest installs. Work that needs mise's tools on
+  `PATH` is the `bootstrap` task, not a hook.
 - `config.toml` and `*.local.toml` belong to one machine and stay out of Git.
 - Keep the guides in step with the configs. A change someone has to know
   about, such as a new step, package or update step, also goes in the guide
