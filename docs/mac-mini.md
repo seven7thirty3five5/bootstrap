@@ -203,7 +203,8 @@ About once a week:
 3. If a step fails, the update stops there. Fix what it reports, and run
    `mise run update` again: every step is safe to repeat.
    [When Git stops a push or an update](#when-git-stops-a-push-or-an-update)
-   covers failures from this repository's pull.
+   covers failures from this repository's pull, and [Skills](#skills) a stop
+   at `~/.claude/skills`.
 
 4. Install macOS's own updates, from System Settings → General → Software
    Update. `mise run update` leaves macOS alone.
@@ -327,7 +328,9 @@ Everything this Mac gets comes from this repository, a Git checkout at
 
 The coding agents' skills are the same on every machine, so they go in
 `[skills]` in `conf.d/shared.toml`, and one only this Mac needs in
-`config.mac-mini.toml`.
+`config.mac-mini.toml`. mise links each into `~/.agents/skills`, and
+`~/.claude/skills` is a link to that folder, so Claude Code reads the same
+skills as the other agents.
 
 - **Add one from GitHub:** a table that names its repository:
 
@@ -347,6 +350,10 @@ The coding agents' skills are the same on every machine, so they go in
 - **Try one out**, without a change: `mise skills add -g <url>` adds it on
   this Mac only, in `~/.config/mise/config.toml`, which Git ignores.
 - **Look:** `mise skills ls` lists them, with the commit each is at.
+- **If `mise bootstrap` stops at `~/.claude/skills`,** it's a folder from
+  before, not the link. Move any skills of your own from it into
+  `~/.agents/skills`, remove it with `rm -r ~/.claude/skills`, and run
+  `mise bootstrap` again.
 
 ### Homebrew packages and apps
 

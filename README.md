@@ -69,10 +69,10 @@ updaters are off.
 
 The agents' skills are the same on every machine too: `[skills]` in
 [`conf.d/shared.toml`](conf.d/shared.toml) declares them, each from GitHub or
-from this repository's `skills/`. mise links each one into the folder every
-agent reads its skills from: `~/.agents/skills` for Codex and Pi,
-`~/.claude/skills` for Claude Code and `~/.gemini/config/skills` for
-Antigravity. `mise bootstrap` links new ones and unlinks removed ones, and
+from this repository's `skills/`. mise links each one into a single folder,
+`~/.agents/skills`, which Codex, Antigravity and Pi read, and
+`~/.claude/skills` is a link to that folder, so Claude Code reads the same
+skills. `mise bootstrap` links new ones and unlinks removed ones, and
 `mise run update` moves each to its newest commit.
 
 Each machine keeps its system package manager, Homebrew, pacman or apt, for

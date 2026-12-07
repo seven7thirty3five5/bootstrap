@@ -22,7 +22,9 @@ and change it.
   `conf.d/shared.toml` for every machine, or a machine's config for one. One
   from GitHub names its repository. One of your own goes in `skills/<name>/`,
   beside its `SKILL.md`, with `source = "path:~/.config/mise/skills/<name>"`.
-  `[settings]` in `conf.d/shared.toml` links them for every agent.
+  mise links them into one folder, `~/.agents/skills`, and `~/.claude/skills`
+  is a `[dotfiles]` link to it, so every agent reads the same skills. Don't
+  add an agent's own folder to `skills.global_dirs`.
 - An app whose vendor has an install script, such as Tailscale, Rex and
   Docker on the VPS, comes from that script, which sets up the app's own
   repository: a hook runs it only when the app is missing. Don't write such

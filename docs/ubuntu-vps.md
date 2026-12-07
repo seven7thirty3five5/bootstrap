@@ -203,10 +203,10 @@ about once a week:
 3. If a step fails, the update stops there. Fix what it reports, and run
    `mise run update` again: every step is safe to repeat.
    [When Git stops a push or an update](#when-git-stops-a-push-or-an-update)
-   covers failures from this repository's pull. If the update ran in a plain
-   session that ended, apt may have stopped halfway through a package, and
-   says dpkg was interrupted. Log in again, let dpkg finish, then run the
-   update again:
+   covers failures from this repository's pull, and [Skills](#skills) a stop
+   at `~/.claude/skills`. If the update ran in a plain session that ended, apt
+   may have stopped halfway through a package, and says dpkg was interrupted.
+   Log in again, let dpkg finish, then run the update again:
 
    ```sh
    sudo dpkg --configure -a
@@ -365,7 +365,9 @@ closing OpenSSH before Tailscale SSH works.
 
 The coding agents' skills are the same on every machine, so they go in
 `[skills]` in `conf.d/shared.toml`, and one only this VPS needs in
-`config.ubuntu-vps.toml`.
+`config.ubuntu-vps.toml`. mise links each into `~/.agents/skills`, and
+`~/.claude/skills` is a link to that folder, so Claude Code reads the same
+skills as the other agents.
 
 - **Add one from GitHub:** a table that names its repository:
 
@@ -385,6 +387,10 @@ The coding agents' skills are the same on every machine, so they go in
 - **Try one out**, without a change: `mise skills add -g <url>` adds it on
   this VPS only, in `~/.config/mise/config.toml`, which Git ignores.
 - **Look:** `mise skills ls` lists them, with the commit each is at.
+- **If `mise bootstrap` stops at `~/.claude/skills`,** it's a folder from
+  before, not the link. Move any skills of your own from it into
+  `~/.agents/skills`, remove it with `rm -r ~/.claude/skills`, and run
+  `mise bootstrap` again.
 
 ### apt packages
 

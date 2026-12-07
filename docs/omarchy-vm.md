@@ -176,7 +176,8 @@ About once a week, in the VM's terminal or over Tailscale SSH from the Mac:
 3. If a step fails, the update stops there. Fix what it reports, and run
    `mise run update` again: every step is safe to repeat.
    [When Git stops a push or an update](#when-git-stops-a-push-or-an-update)
-   covers failures from this repository's pull.
+   covers failures from this repository's pull, and [Skills](#skills) a stop
+   at `~/.claude/skills`.
 
 4. If the update upgraded `linux`, the kernel, restart the VM with
    `sudo reboot`. Until then, Arch can't load a kernel module that isn't
@@ -306,7 +307,9 @@ Everything this config adds comes from this repository, a Git checkout at
 
 The coding agents' skills are the same on every machine, so they go in
 `[skills]` in `conf.d/shared.toml`, and one only this VM needs in
-`config.omarchy-vm.toml`.
+`config.omarchy-vm.toml`. mise links each into `~/.agents/skills`, and
+`~/.claude/skills` is a link to that folder, so Claude Code reads the same
+skills as the other agents.
 
 - **Add one from GitHub:** a table that names its repository:
 
@@ -326,6 +329,10 @@ The coding agents' skills are the same on every machine, so they go in
 - **Try one out**, without a change: `mise skills add -g <url>` adds it on
   this VM only, in `~/.config/mise/config.toml`, which Git ignores.
 - **Look:** `mise skills ls` lists them, with the commit each is at.
+- **If `mise bootstrap` stops at `~/.claude/skills`,** it's a folder from
+  before, not the link. Move any skills of your own from it into
+  `~/.agents/skills`, remove it with `rm -r ~/.claude/skills`, and run
+  `mise bootstrap` again.
 
 ### pacman packages
 
