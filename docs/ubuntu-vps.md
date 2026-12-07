@@ -191,11 +191,11 @@ requests only.
    gh pr create --fill
    ```
 
-5. When CI passes, merge. This switches the checkout back to `main`.
+5. Merge once CI passes, which switches the checkout back to `main`. If gh
+   says no checks were reported, CI hasn't started yet: run it again.
 
    ```sh
-   gh pr checks --watch
-   gh pr merge --squash --delete-branch
+   gh pr checks --watch && gh pr merge --squash --delete-branch
    ```
 
 The other machines get the change at their next `update`.
