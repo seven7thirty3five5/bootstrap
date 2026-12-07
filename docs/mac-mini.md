@@ -51,8 +51,8 @@ In Terminal, as yourself.
    items.
 
 4. Run the bootstrap. It replaces any file already where a dotfile goes.
-   Answer yes when it asks to change the power settings and login items, and
-   give sudo and chsh your password.
+   Answer yes when it asks to apply the dotfiles and to change the power
+   settings and login items, and give sudo and chsh your password.
 
    ```sh
    ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env --force-dotfiles
@@ -131,12 +131,14 @@ expiry** for it on the Tailscale admin console's **Machines** page.
 
 Use the [dev-setup skill](../skills/dev-setup/SKILL.md): in a coding agent,
 run `/dev-setup` with what you want (`$dev-setup` in Codex, `/skill:dev-setup`
-in Pi). It makes the change on a branch and opens a pull request that says how
-to try it here, merge it, and finish it on the other machines.
+in Pi). It proposes the change, and once you confirm it, makes it on a branch
+and opens a pull request that says how to try it here, merge it, and finish it
+on the other machines.
 
 ## Check on it
 
-- `mise bootstrap --dry-run` shows what a run would still change.
+- `mise bootstrap --force-dotfiles --dry-run` shows what a run would still
+  change.
 - `mise doctor` and `brew doctor` run their own checks.
 
 ## Rebuild or retire it

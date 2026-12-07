@@ -64,8 +64,8 @@ Set up [the Mac](mac-mini.md#set-it-up) first.
    It waits for you to open Tailscale's sign-in link on the Mac. If it refuses
    the tag, add `tag:hub` to the tailnet policy in the Tailscale admin console,
    and run it again. Then it turns OpenSSH off and closes the firewall to all
-   but Tailscale, leaving this session connected. chsh asks for dev's
-   password.
+   but Tailscale, leaving this session connected. Answer yes when it asks to
+   apply the dotfiles, and give chsh dev's password.
 
    If apt's lock is held, the image is still updating itself: wait a few
    minutes, and run it again. If it stops for another reason, fix what it
@@ -147,7 +147,7 @@ To move to a new Ubuntu release, in a Herdr terminal:
 
 1. Once the fish PPA, Tailscale, Rex and Docker have packages for it, run
    `sudo do-release-upgrade`.
-2. Run `mise bootstrap`, which turns the fish PPA back on.
+2. Run `mise bootstrap --force-dotfiles`, which turns the fish PPA back on.
 3. Run the install scripts again, which turn their repositories back on:
 
    ```sh
@@ -164,12 +164,14 @@ If a sign-in stops working, run its step from [Sign in](#sign-in) again.
 
 Use the [dev-setup skill](../skills/dev-setup/SKILL.md): in a coding agent,
 run `/dev-setup` with what you want (`$dev-setup` in Codex, `/skill:dev-setup`
-in Pi). It makes the change on a branch and opens a pull request that says how
-to try it here, merge it, and finish it on the other machines.
+in Pi). It proposes the change, and once you confirm it, makes it on a branch
+and opens a pull request that says how to try it here, merge it, and finish it
+on the other machines.
 
 ## Check on it
 
-- `mise bootstrap --dry-run` shows what a run would still change.
+- `mise bootstrap --force-dotfiles --dry-run` shows what a run would still
+  change.
 - `mise doctor` runs mise's own checks.
 - `tailscale status` shows the tailnet, and `sudo ufw status verbose` the
   firewall.

@@ -40,8 +40,9 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 3. Restart with `sudo reboot`, unless the update just did, so Tailscale's
    kernel module can load.
 
-4. Run the bootstrap. It replaces any file already where a dotfile goes. Give
-   sudo and chsh your password.
+4. Run the bootstrap. It replaces any file already where a dotfile goes.
+   Answer yes when it asks to apply the dotfiles, and give sudo and chsh your
+   password.
 
    ```sh
    mise bootstrap --adopt seven7thirty3five5/bootstrap -E omarchy-vm --save-env --force-dotfiles
@@ -126,12 +127,14 @@ If a sign-in stops working, run its step from [Sign in](#sign-in) again.
 
 Use the [dev-setup skill](../skills/dev-setup/SKILL.md): in a coding agent,
 run `/dev-setup` with what you want (`$dev-setup` in Codex, `/skill:dev-setup`
-in Pi). It makes the change on a branch and opens a pull request that says how
-to try it here, merge it, and finish it on the other machines.
+in Pi). It proposes the change, and once you confirm it, makes it on a branch
+and opens a pull request that says how to try it here, merge it, and finish it
+on the other machines.
 
 ## Check on it
 
-- `mise bootstrap --dry-run` shows what a run would still change.
+- `mise bootstrap --force-dotfiles --dry-run` shows what a run would still
+  change.
 - `mise doctor` runs mise's own checks.
 - `tailscale status` shows the tailnet, and `sudo ufw status verbose` the
   firewall.

@@ -25,8 +25,10 @@ mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env --fo
 It clones this repository to `~/.config/mise`, and applies
 [`conf.d/shared.toml`](conf.d/shared.toml), which every machine shares, and the
 machine's `config.<machine>.toml`. `--save-env` remembers the machine, so from
-then on `mise bootstrap` alone applies the config again. `--force-dotfiles`
-replaces any file already where a dotfile goes.
+then on `mise bootstrap --force-dotfiles` applies the config again. This
+repository is the dotfiles' source of truth, so every run, `update`'s
+included, has `--force-dotfiles`, which replaces any file already where a
+dotfile goes.
 
 The checkout stays live, and the dotfiles in `~` are links into
 [`dotfiles/shared/`](dotfiles/shared), so an edit to one is an edit to this

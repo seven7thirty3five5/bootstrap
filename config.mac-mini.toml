@@ -54,7 +54,7 @@ run = [
   "brew upgrade --no-ask",
 
   # mise, this repository, then everything it declares.
-  "mise bootstrap --self-update --update --upgrade --prune-dotfiles --yes",
+  "mise bootstrap --self-update --update --upgrade --force-dotfiles --prune-dotfiles --yes",
 
   "gh extension upgrade --all",
 

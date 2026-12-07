@@ -1,5 +1,6 @@
 # Every machine. mise reads this file, then config.<machine>.toml for the
-# machine miserc.local.toml names. Apply a change with `mise bootstrap`.
+# machine miserc.local.toml names. Apply a change with
+# `mise bootstrap --force-dotfiles`.
 # Docs: https://mise.jdx.dev/bootstrap.html
 
 # A mise older than `hard` stops; one older than `soft` warns and skips what it

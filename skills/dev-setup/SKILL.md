@@ -1,6 +1,6 @@
 ---
 name: dev-setup
-description: Changes the mise bootstrap config at ~/.config/mise that sets up mac-mini, omarchy-vm and ubuntu-vps, from tools, packages and apps to skills, dotfiles, services, the firewall, updates and the machines' guides. Makes the change on a branch, checks it and opens a pull request. Only when the user invokes /dev-setup.
+description: Changes the mise bootstrap config at ~/.config/mise that sets up mac-mini, omarchy-vm and ubuntu-vps, from tools, packages and apps to skills, dotfiles, services, the firewall, updates and the machines' guides. Proposes the change and waits for the user to confirm it, then makes it on a branch, checks it and opens a pull request. Only when the user invokes /dev-setup.
 argument-hint: "[what to change]"
 disable-model-invocation: true
 ---
@@ -8,11 +8,12 @@ disable-model-invocation: true
 # dev-setup
 
 Make the change the user asks for in their mise config, the repository that
-sets up their three machines. Work on a branch, check the change, and open a
-pull request. The user applies it with `mise bootstrap`, and merges it.
+sets up their three machines. Propose it first, and once they confirm it, make
+it on a branch, check it, and open a pull request. The user applies it, and
+merges it.
 
-If they only ask a question, answer it from the configs, the guides and the
-references below, with nothing to branch or open.
+If they only ask a question, answer it from the configs and the guides, with
+nothing to branch or open.
 
 ## The repository
 
@@ -61,6 +62,9 @@ uniform as you found them.
 - **One source, linked.** Where several apps need the same file, one copy is
   the source and the others link to it, as with `~/.agents/AGENTS.md` and
   `~/.agents/skills`.
+- **The repository is the source of truth.** Every `mise bootstrap` in the
+  configs and guides has `--force-dotfiles`, so a run replaces whatever is
+  where a dotfile goes.
 - **The latest versions.** Tools come from mise, at `"latest"`. The system's
   package manager holds only what doesn't suit mise, such as fish, git and
   desktop apps, and an app the system keeps old comes from its maker's install
@@ -69,10 +73,9 @@ uniform as you found them.
   setting up, and note the quirks the user would trip on in the guide, at the
   step where they bite.
 - **Short comments and guides.** Only what the user needs to know.
-- **Suggest, then ask.** Point out what the user may be missing, such as a
-  setting, a risk or a simpler way, but ask before adding anything they didn't
-  ask for. If a request would undo a past decision, in
-  [references/decisions.md](references/decisions.md), say so and ask first.
+- **Propose, then make it.** The user reviews each change before you make it,
+  so nothing unconventional gets in unseen. Suggest what they may be missing,
+  such as a setting, a risk or a simpler way, but make only what they confirm.
 
 ## Rules
 
@@ -121,34 +124,40 @@ The code is the spec: write each the way the configs already do.
 
 1. **Check the checkout.** Run `git status`. If it isn't on `main`, or has
    changes, another change may be in progress: ask whether to build on it or
-   start afresh.
+   start afresh. Otherwise, run `git pull --ff-only`, to read GitHub's latest.
 
-2. **Start a branch** from GitHub's `main`, named for the change, unless your
-   environment names it:
-
-   ```sh
-   git switch main && git pull --ff-only && git switch -c add-ripgrep
-   ```
-
-3. **Read first:** the files you'll change, the guide of each machine the
-   change affects, and [references/decisions.md](references/decisions.md),
-   for choices the code can't show. For a new machine, follow
+2. **Read first:** the files you'll change, and the guide of each machine the
+   change affects. For a new machine, follow
    [references/new-machine.md](references/new-machine.md).
 
-4. **Check mise's docs** for each key, flag and command you write, as
+3. **Check mise's docs** for each key, flag and command you'll write, as
    [mise moves fast](#mise-moves-fast) says.
 
-5. **Make the change** in the configs, then in README.md, each guide and this
+4. **Propose the change, and wait.** Tell the user what each machine will get
+   or stop getting, what you'll change in each file, quoting the lines that
+   show a choice, such as a config entry or a hook, and what they'll do by
+   hand. Say where it departs from how the configs already do things. Change
+   nothing until they confirm it; if they ask for edits, propose it again.
+
+5. **Start a branch** named for the change, unless your environment names one
+   or you're building on a change in progress:
+
+   ```sh
+   git switch -c add-ripgrep
+   ```
+
+6. **Make the change** in the configs, then in README.md, each guide and this
    skill wherever they describe it: search them for the names you touched.
-   Write it [the way the rest is written](#write-it-like-the-rest).
+   Write it [the way the rest is written](#write-it-like-the-rest). If it needs
+   something the proposal didn't cover, ask before adding it.
 
-6. **[Check it](#check-it)**, and fix what fails.
+7. **[Check it](#check-it)**, and fix what fails.
 
-7. **Commit, push and open [the pull request](#the-pull-request).** Then watch
+8. **Commit, push and open [the pull request](#the-pull-request).** Then watch
    CI with `gh pr checks --watch`, and fix a failure on the branch. If it
    reports no checks, CI hasn't started yet: run it again. Don't merge.
 
-8. **Tell the user** what changed, the pull request's link, and its Applying
+9. **Tell the user** what changed, the pull request's link, and its Applying
    it section: how to try the change, merge it, and finish it on each machine.
 
 ## Check it
@@ -174,8 +183,8 @@ tracks.
   ```
 
   On macOS, the Linux configs skip their Linux-only parts. On the machine the
-  change is for, `mise bootstrap --dry-run` in the checkout also shows just
-  what applying it will change.
+  change is for, `mise bootstrap --force-dotfiles --dry-run` in the checkout
+  also shows just what applying it will change.
 - **By eye:** the comment rule, the 80-column wrap, the guides' step numbers
   and links, and that nothing private got in.
 
@@ -199,8 +208,7 @@ request.
   sections.
 - **README.md, the guides and this skill** stay in step with the configs.
   README.md has what each machine gets, where its updates come from, and the
-  layout. A new choice that the code can't show goes in
-  [references/decisions.md](references/decisions.md), with its reason.
+  layout.
 - **Prose** is short and plain, wrapped at about 80 columns. Tables and the
   README's layout block may run longer.
 - **Commands** are called by name, never by path, and herdr-core as
@@ -234,21 +242,18 @@ once CI passes". The body:
 
 ## Applying it
 
-- **Try it** on <machine>, before merging: `mise bootstrap` in a checkout on
-  this branch, after any step it needs first.
+- **Try it** on <machine>, before merging: `mise bootstrap --force-dotfiles`
+  in a checkout on this branch, after any step it needs first.
 - **Merge it** once CI passes, from that checkout, which switches it back to
   `main`: `gh pr checks --watch && gh pr merge --squash --delete-branch`.
 - **Finish it**: the other machines get it at their next `update`. By hand:
-  <each machine's step, such as `mise prune` after removing a tool,
-  `mise bootstrap --force-dotfiles` where an app already wrote a new dotfile,
-  or "nothing">.
+  <each machine's step, such as `mise prune` after removing a tool, or
+  "nothing">.
 ```
 
 ## References
 
-Read these when the change calls for them:
+Read it when the change calls for it:
 
-- [references/decisions.md](references/decisions.md): the choices the code
-  can't show, and why, so that nothing is undone by accident.
 - [references/new-machine.md](references/new-machine.md): adding or retiring a
   machine.

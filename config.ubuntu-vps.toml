@@ -171,7 +171,7 @@ run = [
   "sudo env DEBIAN_FRONTEND=noninteractive apt-get full-upgrade -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold",
 
   # mise, this repository, then everything it declares.
-  "mise bootstrap --self-update --update --upgrade --prune-dotfiles --yes",
+  "mise bootstrap --self-update --update --upgrade --force-dotfiles --prune-dotfiles --yes",
 
   "gh extension upgrade --all",
 

@@ -59,7 +59,7 @@ run = [
 
   # Every tool at its newest version, then the rest of the config.
   "mise upgrade --yes",
-  "mise bootstrap --prune-dotfiles --yes",
+  "mise bootstrap --force-dotfiles --prune-dotfiles --yes",
 
   "gh extension upgrade --all",
 
