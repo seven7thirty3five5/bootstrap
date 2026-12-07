@@ -80,8 +80,10 @@ every version. On the VPS, gh comes from GitHub's own apt repository, since
 Ubuntu's is from 2024.
 
 Try Omarchy and Rex aren't Homebrew casks yet, so mise can't install them on
-the Mac. Install them by hand, as [its guide](docs/mac-mini.md#set-it-up)
-shows. Once they're casks, they go in `config.mac-mini.toml`.
+the Mac. Install them by hand before mise runs, as
+[its guide](docs/mac-mini.md#set-it-up) shows: mise makes Try Omarchy a login
+item, which macOS allows only for an app that's there. Once they're casks,
+they go in `config.mac-mini.toml`.
 
 ## Where updates come from
 

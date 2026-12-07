@@ -13,7 +13,7 @@ mole = "latest"
 # mise's btop is Linux-only, since btop publishes no macOS builds, so Homebrew
 # builds it here. Sign in to Tailscale from its menu bar icon, and open Docker
 # Desktop once to finish its setup. Rex and Try Omarchy aren't casks yet, so
-# they aren't here: see docs/mac-mini.md.
+# they aren't here: docs/mac-mini.md installs them before mise runs.
 [bootstrap.packages]
 "brew:git" = "latest"
 "brew:fish" = "latest"
@@ -47,6 +47,15 @@ homebrew_metadata = true
 [bootstrap.settings.macos.power]
 sleep = 0
 autorestart = true
+
+# Try Omarchy opens at login, so the VM, omarchy-vm, starts again once you've
+# logged in, such as after a power failure. Its Skip launcher setting, which
+# docs/omarchy-vm.md turns on, has it start the VM instead of its launcher.
+# mise adds this one login item and leaves the others, such as those apps add
+# for themselves. macOS refuses a login item for an app that isn't there,
+# which stops the run, so docs/mac-mini.md installs Try Omarchy first.
+[bootstrap.settings.macos.login_items]
+apps = ["/Applications/Try Omarchy.app"]
 
 # `mise run update`. Each step stops the update if it fails.
 [tasks.update]

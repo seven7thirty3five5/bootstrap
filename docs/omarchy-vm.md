@@ -42,8 +42,11 @@ which installs Try Omarchy, and
 
 ### Run mise
 
-1. In Try Omarchy, create the VM and go through Omarchy's setup. Then open a
-   terminal in Omarchy.
+1. In Try Omarchy, on the Mac, create the VM, and turn on Skip launcher. The
+   Mac opens Try Omarchy at login, and with Skip launcher on, the app starts
+   the VM at once, with the settings you chose, instead of waiting in its
+   launcher. Hold Option as it opens to see the launcher again. Then go
+   through Omarchy's setup, and open a terminal in Omarchy.
 
 2. If `~/.config/mise` or `~/.config/fish` is there, move it aside: mise
    adopts only into a `~/.config/mise` that is missing or empty, and never

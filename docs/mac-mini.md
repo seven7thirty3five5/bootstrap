@@ -22,17 +22,18 @@ set up the machines in: this Mac comes first.
   no macOS builds for mise) and the apps: BetterDisplay, CodexBar, Docker
   Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Stats, T3 Code,
   Tailscale and Vorssaint.
-- **Always on:** it never sleeps on its own, and it starts up again after a
-  power failure. [Notes](#notes) has what still waits for you then.
+- **Always on:** it never sleeps on its own, it starts up again after a power
+  failure, and Try Omarchy opens at login, to start the VM. [Notes](#notes)
+  has what still waits for you after a power failure.
 - **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
   gh-stack extensions.
-- **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, in step 7
+- **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, in step 4
   of [Set it up](#set-it-up). Once they're casks, they go in
   `config.mac-mini.toml`.
 
 ## Set it up
 
-Do the steps in order, in Terminal, as yourself. Steps 1 to 4 run mise, 5 to 8
+Do the steps in order, in Terminal, as yourself. Steps 1 to 5 run mise, 6 to 8
 finish what mise can't, and 9 to 14 sign in.
 
 ### Run mise
@@ -49,7 +50,7 @@ finish what mise can't, and 9 to 14 sign in.
 
 2. Install Homebrew with [its installer](https://brew.sh). It asks for your
    password, and installs Apple's Command Line Tools first if they're
-   missing. Then put Homebrew on this terminal's `PATH`, because step 4 runs
+   missing. Then put Homebrew on this terminal's `PATH`, because step 5 runs
    gh, which Homebrew installs:
 
    ```sh
@@ -68,37 +69,44 @@ finish what mise can't, and 9 to 14 sign in.
    curl -fsSL https://mise.run | sh
    ```
 
-4. Run the bootstrap. It clones this repository to `~/.config/mise`, installs
+4. Install Rex and Try Omarchy from their own sites, into Applications. They
+   aren't Homebrew casks yet, so mise can't install them, and the next step
+   makes Try Omarchy a login item, which macOS refuses for an app that isn't
+   there. Try Omarchy runs [omarchy-vm](omarchy-vm.md), which you set up
+   after this Mac.
+
+5. Run the bootstrap. It clones this repository to `~/.config/mise`, installs
    the Homebrew packages and apps and the mise tools, links the dotfiles,
-   makes fish your login shell, and sets the power settings that keep the Mac
-   on. sudo and chsh ask for your password, maybe more than once, and mise
-   asks before it changes the power settings: answer yes. mise isn't on this
-   terminal's `PATH` yet, so the command gives its full path.
+   makes fish your login shell, sets the power settings that keep the Mac
+   on, and opens Try Omarchy at login. sudo and chsh ask for your password,
+   maybe more than once, and mise asks before it changes the power settings
+   and adds the login item: answer yes. mise isn't on this terminal's `PATH`
+   yet, so the command gives its full path.
 
    ```sh
    ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env
    ```
 
    If it stops partway, fix what it reports and run the same command again:
-   it reuses the clone, and every part of it is safe to repeat.
+   it reuses the clone, and every part of it is safe to repeat. If it stops
+   because it can't add the login item, Try Omarchy isn't at
+   `/Applications/Try Omarchy.app`: install it there, as in step 4.
 
 ### Finish what mise can't
 
-5. Open Tailscale from Applications, let macOS add its system extension and
+6. Open Tailscale from Applications, let macOS add its system extension and
    VPN configuration when it asks, then sign in from its icon in the menu
    bar. If you don't have a tailnet yet, signing in creates one.
 
-6. Open Docker Desktop from Applications, accept its terms, and give it your
+7. Open Docker Desktop from Applications, accept its terms, and give it your
    password if it asks. Docker's engine runs inside the app, so `docker`
    works only while the app is running.
-
-7. Install Rex and Try Omarchy from their own sites. Try Omarchy runs
-   [omarchy-vm](omarchy-vm.md).
 
 8. Log out of macOS and back in, then open a terminal. macOS hands apps the
    shell you had when you logged in, so until you log in again, a terminal
    can still start zsh. Now it starts fish, with starship's `❯` prompt and
-   mise's tools.
+   mise's tools. Try Omarchy opens too, as a login item: quit it until you
+   set up [omarchy-vm](omarchy-vm.md).
 
 ### Sign in
 
@@ -354,7 +362,7 @@ Git ignores three files in `~/.config/mise`, which belong to this Mac alone:
 - `mise bootstrap --dry-run` shows what a run would still change. When it
   plans nothing, the Mac matches the config.
 - `mise bootstrap status` shows the state of each part, such as packages,
-  power settings, dotfiles and tools.
+  power settings, login items, dotfiles and tools.
 - `mise doctor` and `brew doctor` run mise's and Homebrew's own checks.
 - `git -C ~/.config/mise status` shows the branch this checkout is on, and
   changes you haven't committed.
@@ -385,9 +393,13 @@ the step from their guide's Set it up.
 ## Notes
 
 - After a power failure, the Mac starts up again by itself, but waits at the
-  login window: the apps that run as you, such as Docker Desktop and Try
-  Omarchy's VM, start only once you log in. With FileVault on, Tailscale
-  waits too, since the disk unlocks only with your password. A Mac that comes
+  login window, and so do the apps that run as you. Once you log in, Try
+  Omarchy opens, as a login item, and starts the VM, as its Skip launcher
+  setting has it do. Docker Desktop opens too if its own setting to start
+  when you sign in is on. With FileVault on, Tailscale waits as well, since
+  the disk unlocks only with your password. macOS 26 can unlock it over SSH
+  if Remote Login is on, in System Settings → General → Sharing, but only
+  from the same network, since Tailscale isn't running yet. A Mac that comes
   back with nobody there needs FileVault off and automatic login on, which
   leaves its disk readable by whoever has the Mac. This config leaves that
   choice to you.
