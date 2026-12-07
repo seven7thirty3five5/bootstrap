@@ -94,6 +94,9 @@ run = [
   # gh's extensions, now that Homebrew has upgraded gh.
   "gh extension upgrade --all",
 
+  # Pi's packages. `pi update` alone would update Pi itself, which mise does.
+  "pi update --extensions",
+
   # herdr-core, which Herdr installs, updates itself; its terminals keep
   # running.
   "if command -v hc >/dev/null; then hc update; fi",

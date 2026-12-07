@@ -29,8 +29,8 @@ set up the machines in: this Mac comes first.
   has what still waits for you after a power failure.
 - **Open at login** as well: BetterDisplay, CodexBar, Rectangle, Stats and
   Tailscale.
-- **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
-  gh-stack extensions.
+- **The fish config**, linked from `dotfiles/shared/`, gh's gh-dash and
+  gh-stack extensions, and Pi's pi-web-access package.
 - **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, in step 4
   of [Set it up](#set-it-up), SSH from your other devices, through Remote
   Login, in steps 15 and 16, and Rex's skill for the agents, in step 17. Once
@@ -237,7 +237,9 @@ About once a week:
    items if something changed them, links for new dotfiles, and no links for
    deleted ones.
 3. `gh extension upgrade --all`: gh-dash and gh-stack.
-4. `hc update`: herdr-core, which the Herdr app installs. It swaps in the new
+4. `pi update --extensions`: Pi's packages, such as pi-web-access. A bare
+   `pi update` would update Pi itself, which mise does.
+5. `hc update`: herdr-core, which the Herdr app installs. It swaps in the new
    version while its terminals keep running.
 
 ### What updates outside it
@@ -336,6 +338,10 @@ Everything this Mac gets comes from this repository, a Git checkout at
   config.
 - **Look:** `mise ls` lists what's installed and which config asked for it,
   and `mise outdated` what the next update would upgrade.
+- **Pi's packages and gh's extensions:** a line each in the `bootstrap` task
+  in `conf.d/shared.toml`, which installs the ones that are missing, such as
+  pi-web-access. To remove one, delete its line, and after step 3, uninstall
+  it with `pi remove npm:<name>` or `gh extension remove <name>`.
 
 ### Skills
 

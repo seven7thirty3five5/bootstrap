@@ -37,6 +37,12 @@ and change it.
   The VPS takes it from GitHub's repository, declared with its key's
   fingerprint: Ubuntu's own gh is from 2024, and GitHub has no install
   script.
+- gh's extensions and Pi's packages are lines in the `bootstrap` task in
+  `conf.d/shared.toml`, which mise runs at the end of every `mise bootstrap`,
+  and which adds the ones that are missing. Each update task updates them
+  all, with `gh extension upgrade --all` and `pi update --extensions`. A hook
+  can't add Pi's: it gets only the `PATH` mise started with, which on a first
+  run has neither Pi nor the npm it installs them with.
 - Software that replaces itself in place, such as herdr-core, installs once
   from a hook, and the machine's update task runs its own updater.
 - `config.toml` and `*.local.toml` belong to one machine and stay out of Git.
@@ -55,8 +61,9 @@ and change it.
   app's own installer does it. What it can't, such as the sign-ins, git's
   name and email, and creating the VPS's dev account, goes in the machine's
   guide as steps to follow, not in a script.
-- **Everything runs again.** Hooks run on every `mise bootstrap`, and the
-  update tasks on every `mise run update`, so each one is safe to repeat.
+- **Everything runs again.** Hooks and the `bootstrap` task run on every
+  `mise bootstrap`, and the update tasks on every `mise run update`, so each
+  one is safe to repeat.
 - **Only committed files deploy** (`manifest = "git"`): `git add` a new dotfile
   before `mise bootstrap` links it.
 - **`main` takes pull requests only.** Its ruleset refuses direct pushes, so
@@ -95,9 +102,9 @@ and change it.
   ```
 
   Stage new files first: the dry run sees only files in Git's index. It prints
-  the hooks instead of running them. On macOS the Linux configs skip their
-  Linux-only parts, so this checks their syntax and dotfiles, not their
-  packages.
+  the hooks and the `bootstrap` task instead of running them. On macOS the
+  Linux configs skip their Linux-only parts, so this checks their syntax and
+  dotfiles, not their packages.
 - Never run `mise bootstrap` for real to try a change: the VPS's config masks
   OpenSSH and closes the firewall to everything but Tailscale.
 - CI runs one lint job: fish's syntax check, actionlint, gitleaks, and the

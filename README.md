@@ -65,7 +65,9 @@ coding agents Claude Code, Codex, Antigravity (`agy`) and Pi, and two tools
 for working with them: [worktrunk](https://worktrunk.dev) (`wt`), a Git
 worktree per task, and [hunk](https://hunk.dev), a diff viewer for reviewing
 their changes. mise updates the agents with the other tools, so their own
-updaters are off.
+updaters are off. Pi also gets the
+[pi-web-access](https://github.com/nicobailon/pi-web-access) package, which
+lets it search and read the web with no API key.
 
 The agents' skills are the same on every machine too: the tools' own, from
 their makers, for gh and gh-stack, herdr-core, hunk, uv and Docker.
@@ -106,6 +108,8 @@ themselves, and Rex comes from its site until it's a cask.
 | mise, its tools and skills | mise                      | `omarchy-update`, then mise             | mise                             |
 | System packages            | Homebrew                  | `omarchy-update`                        | apt, and security updates daily  |
 | gh                         | Homebrew                  | `omarchy-update`                        | apt, from GitHub's repository    |
+| gh's extensions            | `gh extension upgrade`    | `gh extension upgrade`                  | `gh extension upgrade`           |
+| Pi's packages              | `pi update --extensions`  | `pi update --extensions`                | `pi update --extensions`         |
 | Tailscale                  | the app itself            | `omarchy-update`                        | apt, from Tailscale's repository |
 | Docker                     | the app itself            | `omarchy-update`                        | apt, from Docker's repository    |
 | Rex                        | from its site, for now    | `omarchy-update`, from Rex's repository | apt, from Rex's repository       |
@@ -164,7 +168,7 @@ and the VPS never need to sign in to Tailscale again.
 
 ```text
 .
-├── conf.d/shared.toml       # every machine: tools, environment, skills, dotfiles, login shell, gh's extensions
+├── conf.d/shared.toml       # every machine: tools, environment, skills, dotfiles, login shell, gh's extensions, Pi's packages
 ├── config.mac-mini.toml     # Homebrew packages and apps, power settings, login items, the update task
 ├── config.omarchy-vm.toml   # pacman packages, Rex, herdr-core, Tailscale, a firewall rule, the update task
 ├── config.ubuntu-vps.toml   # apt packages and repositories (fish, gh), install scripts (Tailscale, Rex, Docker), Tailscale's sign-in, OpenSSH off, the firewall, swap, herdr-core, the update task

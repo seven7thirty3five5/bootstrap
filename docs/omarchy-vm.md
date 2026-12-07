@@ -31,8 +31,8 @@ them:
   `~/.local/bin`. The installer doesn't start it.
 - **A firewall rule** that lets tailnet traffic in, such as a dev server here
   that the Mac opens. Omarchy's own rules stay as they are.
-- **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
-  gh-stack extensions.
+- **The fish config**, linked from `dotfiles/shared/`, gh's gh-dash and
+  gh-stack extensions, and Pi's pi-web-access package.
 
 ## Set it up
 
@@ -217,7 +217,9 @@ took, from the boot menu.
 4. `mise bootstrap --prune-dotfiles`: anything the config declares that the
    VM lacks, links for new dotfiles, and no links for deleted ones.
 5. `gh extension upgrade --all`: gh-dash and gh-stack.
-6. `herdr-core update`: swaps in a new herdr-core while its terminals keep
+6. `pi update --extensions`: Pi's packages, such as pi-web-access. A bare
+   `pi update` would update Pi itself, which mise does.
+7. `herdr-core update`: swaps in a new herdr-core while its terminals keep
    running.
 
 ### What updates outside it
@@ -314,6 +316,10 @@ Everything this config adds comes from this repository, a Git checkout at
   config.
 - **Look:** `mise ls` lists what's installed and which config asked for it,
   and `mise outdated` what the next update would upgrade.
+- **Pi's packages and gh's extensions:** a line each in the `bootstrap` task
+  in `conf.d/shared.toml`, which installs the ones that are missing, such as
+  pi-web-access. To remove one, delete its line, and after step 3, uninstall
+  it with `pi remove npm:<name>` or `gh extension remove <name>`.
 
 ### Skills
 

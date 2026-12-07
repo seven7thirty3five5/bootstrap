@@ -41,8 +41,8 @@ set up the machines in.
   and a hostname that cloud-init no longer resets.
 - **A 4 GiB swap file**, `/swapfile`, so a build or an agent that runs out of
   memory slows down instead of being killed.
-- **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
-  gh-stack extensions.
+- **The fish config**, linked from `dotfiles/shared/`, gh's gh-dash and
+  gh-stack extensions, and Pi's pi-web-access package.
 
 ## Set it up
 
@@ -247,9 +247,11 @@ about once a week:
    skill at its newest commit, links for new dotfiles, and no links for
    deleted ones.
 3. `gh extension upgrade --all`: gh-dash and gh-stack.
-4. `herdr-core update`: swaps in a new herdr-core while its terminals keep
+4. `pi update --extensions`: Pi's packages, such as pi-web-access. A bare
+   `pi update` would update Pi itself, which mise does.
+5. `herdr-core update`: swaps in a new herdr-core while its terminals keep
    running.
-5. A note to reboot, when an update needs it.
+6. A note to reboot, when an update needs it.
 
 ### What updates outside it
 
@@ -371,6 +373,10 @@ closing OpenSSH before Tailscale SSH works.
   config.
 - **Look:** `mise ls` lists what's installed and which config asked for it,
   and `mise outdated` what the next update would upgrade.
+- **Pi's packages and gh's extensions:** a line each in the `bootstrap` task
+  in `conf.d/shared.toml`, which installs the ones that are missing, such as
+  pi-web-access. To remove one, delete its line, and after step 3, uninstall
+  it with `pi remove npm:<name>` or `gh extension remove <name>`.
 
 ### Skills
 

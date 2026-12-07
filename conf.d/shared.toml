@@ -173,11 +173,18 @@ login_shell = "fish"
 # runs gh by the path `gh auth login` gives it: a package manager's gh keeps
 # that path when it upgrades, and a mise tool's changes with every version.
 #
-# mise has no section for gh extensions, so a hook adds them when they're
-# missing. They install without a GitHub sign-in.
-[bootstrap.hooks.post-tools]
-description = "Add the gh-dash and gh-stack extensions"
+# mise has no section for gh's extensions or Pi's packages, so the bootstrap
+# task adds the ones that are missing, with no sign-in. mise runs a task named
+# bootstrap at the end of every `mise bootstrap`, with its tools on PATH: pi,
+# and the npm it installs packages with. A hook gets only the PATH mise
+# started with, which on the first run has neither. Each machine's update task
+# updates them.
+[tasks.bootstrap]
+description = "Add gh's extensions and Pi's packages that are missing"
 run = [
   "[ -d ~/.local/share/gh/extensions/gh-dash ] || gh extension install dlvhdr/gh-dash",
   "[ -d ~/.local/share/gh/extensions/gh-stack ] || gh extension install github/gh-stack",
+
+  # pi-web-access lets Pi search and read the web, with no API key.
+  "[ -d ~/.pi/agent/npm/node_modules/pi-web-access ] || pi install npm:pi-web-access",
 ]

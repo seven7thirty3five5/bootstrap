@@ -256,6 +256,9 @@ run = [
   # gh's extensions, now that apt has upgraded gh.
   "gh extension upgrade --all",
 
+  # Pi's packages. `pi update` alone would update Pi itself, which mise does.
+  "pi update --extensions",
+
   # A new herdr-core takes over while its terminals keep running.
   "~/.local/bin/herdr-core update",
 
