@@ -49,11 +49,11 @@ the machine's name to `miserc.local.toml`, so from then on `mise bootstrap`
 alone applies the config again, changing only what differs from it.
 
 The checkout stays live. The dotfiles in `~` are links into
-[`dotfiles/shared/`](dotfiles/shared), so an edit to one is an edit to this
-repository. `main` on GitHub takes changes only through pull requests, as each
-guide's Change it shows. Once a change is merged, it reaches the other
-machines at their next `mise run update`, which pulls this repository and
-applies it, along with the machine's own updates.
+[`dotfiles/shared/`](dotfiles/shared), the same ones on every machine, so an
+edit to one is an edit to this repository. `main` on GitHub takes changes
+only through pull requests, as each guide's Change it shows. Once a change is
+merged, it reaches the other machines at their next `mise run update`, which
+pulls this repository and applies it, along with the machine's own updates.
 
 ## What every machine gets
 
@@ -85,16 +85,18 @@ Claude Code's `~/.claude/CLAUDE.md`, Codex's `~/.codex/AGENTS.md`,
 Antigravity's `~/.gemini/AGENTS.md` and Pi's `~/.pi/agent/AGENTS.md`.
 
 Each machine keeps its system package manager, Homebrew, pacman or apt, for
-what doesn't fit mise, such as fish, git, gh, Tailscale, Rex, Docker (Docker
-Desktop on the Mac) and the Mac's apps. The machine's guide lists them.
+what doesn't fit mise, such as fish, git and the Mac's apps. An app whose
+maker has an install script comes from that script, which adds the app's own
+repository where it has one: Rex and herdr-core on Linux, and Tailscale and
+Docker on the VPS. The machine's guide lists them.
 
-Every machine also gets gh, with the gh-dash and gh-stack extensions, and git
-signs in to GitHub through it, with no SSH key: `gh auth login` sets that up,
-as each guide's Sign in shows. gh comes from the package manager, not mise,
-because git runs it by the path `gh auth login` gives it: a package
-manager's gh keeps its path when it upgrades, and a mise tool's changes with
-every version. On the VPS, gh comes from GitHub's own apt repository, since
-Ubuntu's is from 2024.
+Every machine also gets gh from mise, with the gh-dash and gh-stack
+extensions, and git signs in to GitHub through it, with no SSH key.
+[`conf.d/shared.toml`](conf.d/shared.toml) has git run gh through mise, which
+runs whichever gh it has, so git keeps signing in after every upgrade. The
+sign-in is by hand, with `gh auth login`, as each guide's Sign in shows:
+answer no when it offers to set up git, since gh would point git at its own
+version's path, which mise removes after it upgrades gh.
 
 Try Omarchy and Rex aren't Homebrew casks yet, so mise can't install them on
 the Mac. Install them by hand before mise runs, as
@@ -112,13 +114,12 @@ Desktop apps update themselves, and Rex comes from its site until it's a cask.
 | -------------------------- | ------------------------- | --------------------------------------- | -------------------------------- |
 | mise, its tools and skills | mise                      | `omarchy-update`, then mise             | mise                             |
 | System packages            | Homebrew                  | `omarchy-update`                        | apt, and security updates daily  |
-| gh                         | Homebrew                  | `omarchy-update`                        | apt, from GitHub's repository    |
 | gh's extensions            | `gh extension upgrade`    | `gh extension upgrade`                  | `gh extension upgrade`           |
 | Pi's packages              | `pi update --extensions`  | `pi update --extensions`                | `pi update --extensions`         |
 | Tailscale                  | the app itself            | `omarchy-update`                        | apt, from Tailscale's repository |
 | Docker                     | the app itself            | `omarchy-update`                        | apt, from Docker's repository    |
 | Rex                        | from its site, for now    | `omarchy-update`, from Rex's repository | apt, from Rex's repository       |
-| herdr-core                 | `hc update`               | `herdr-core update`                     | `herdr-core update`              |
+| herdr-core                 | `herdr-core update`       | `herdr-core update`                     | `herdr-core update`              |
 | This repository, dotfiles  | `mise bootstrap`          | `git pull`, then `mise bootstrap`       | `mise bootstrap`                 |
 
 ## The tailnet policy
@@ -173,10 +174,10 @@ and the VPS never need to sign in to Tailscale again.
 
 ```text
 .
-├── conf.d/shared.toml       # every machine: tools, environment, skills, dotfiles, login shell, gh's extensions, Pi's packages
+├── conf.d/shared.toml       # every machine: tools (gh among them), environment, skills, dotfiles, login shell, git's sign-in through gh, gh's extensions, Pi's packages
 ├── config.mac-mini.toml     # Homebrew packages and apps, power settings, login items, the update task
-├── config.omarchy-vm.toml   # pacman packages, Rex, herdr-core, Tailscale, a firewall rule, the update task
-├── config.ubuntu-vps.toml   # apt packages and repositories (fish, gh), install scripts (Tailscale, Rex, Docker), Tailscale's sign-in, OpenSSH off, the firewall, swap, herdr-core, the update task
+├── config.omarchy-vm.toml   # install scripts (Rex, herdr-core), pacman packages, Tailscale, a firewall rule, the update task
+├── config.ubuntu-vps.toml   # install scripts (Tailscale, Rex, Docker, herdr-core), apt packages and fish's PPA, Tailscale's sign-in, OpenSSH off, the firewall, swap, the update task
 ├── dotfiles/shared/         # linked into ~ on every machine, file by file: fish's config, the agents' global AGENTS.md
 ├── docs/                    # a guide for each machine
 ├── AGENTS.md                # for coding agents working here

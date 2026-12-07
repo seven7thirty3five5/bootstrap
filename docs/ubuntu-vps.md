@@ -21,18 +21,18 @@ set up the machines in.
 
 - **From mise:**
   [every machine's tools and skills](../README.md#what-every-machine-gets).
-- **From apt:** fish 4 (the login shell, from the fish project's PPA), gh
-  (from GitHub's repository), git, build-essential, unzip, ufw and
-  unattended-upgrades, which installs Ubuntu's security updates every day.
-- **From their own install scripts:** Tailscale, Rex and Docker. Each script
-  adds its app's apt repository, so apt keeps them up to date. Rex's services
-  come installed but stopped.
+- **From apt:** fish 4 (the login shell, from the fish project's PPA), git,
+  build-essential, unzip, ufw and unattended-upgrades, which installs
+  Ubuntu's security updates every day.
+- **From their own install scripts:** Tailscale, Rex, Docker and herdr-core,
+  the Herdr server. The first three scripts add their app's apt repository,
+  so apt keeps them up to date. Rex's services come installed but stopped.
+  herdr-core's script puts it, and its short name `hc`, in `~/.local/bin`,
+  and doesn't start it.
 - **Docker**, running, with its Buildx and Compose plugins. dev is in the
   docker group, so `docker` needs no sudo. A container's ports are published
   on `127.0.0.1` unless you name another address, and its logs rotate, at
   about 100 MB: see [Notes](#notes).
-- **herdr-core** (`hc`), the Herdr server, which its installer puts in
-  `~/.local/bin`. The installer doesn't start it.
 - **Locked down to Tailscale:** OpenSSH is masked, ufw lets in only the
   tailnet (`tailscale0`) and Tailscale's UDP port 41641, and root's SSH key is
   deleted. You log in as `dev` over Tailscale SSH.
@@ -40,9 +40,10 @@ set up the machines in.
   and a hostname that cloud-init no longer resets.
 - **A 4 GiB swap file**, `/swapfile`, so a build or an agent that runs out of
   memory slows down instead of being killed.
-- **The fish config and the coding agents' global AGENTS.md**, linked from
-  `dotfiles/shared/`, gh's gh-dash and gh-stack extensions, and Pi's
-  pi-web-access package.
+- **Every machine's dotfiles:** the fish config and the coding agents' global
+  AGENTS.md, linked from `dotfiles/shared/`.
+- **gh's gh-dash and gh-stack extensions**, Pi's pi-web-access package, and
+  git set to sign in to GitHub through gh.
 
 ## Set it up
 
@@ -85,13 +86,16 @@ session, and 6 to 8 sign in.
    ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E ubuntu-vps --save-env
    ```
 
-   It installs Tailscale, Rex and Docker with their install scripts and the
-   rest from apt, then names the machine `kurtis-ubuntu-vps` and signs in to
-   Tailscale, with Tailscale SSH, as `tag:hub`. The sign-in waits for you:
-   open the link it prints on the Mac or another device, or scan its QR code
-   with a phone. Once Tailscale is signed in, the run masks OpenSSH, deletes
-   root's SSH key and closes the firewall to everything but Tailscale. If the
-   sign-in fails, it stops before any of that.
+   It installs Tailscale, Rex, Docker and herdr-core with their install
+   scripts and the rest from apt, then names the machine `kurtis-ubuntu-vps`
+   and signs in to Tailscale, with Tailscale SSH, as `tag:hub`. The sign-in
+   waits for you: open the link it prints on the Mac or another device, or
+   scan its QR code with a phone. Once Tailscale is signed in, the run masks
+   OpenSSH, deletes root's SSH key and closes the firewall to everything but
+   Tailscale. If the sign-in fails, it stops before any of that. Then it
+   links the dotfiles, makes fish dev's login shell, turns on swap, installs
+   the mise tools, gh among them, and sets git to sign in to GitHub through
+   gh.
 
    If it stops because apt's lock is held, the image's own updates, which
    run in its first minutes, aren't done yet: wait a few minutes, then run
@@ -131,15 +135,20 @@ open on the Mac or another device.
 6. Sign in to GitHub, for gh and for git:
 
    ```sh
-   gh auth login --hostname github.com --git-protocol https --web --insecure-storage
+   gh auth login --hostname github.com --git-protocol https --web --insecure-storage --scopes workflow
    ```
 
-   It shows a one-time code and a link: open the link on the Mac, and enter
-   the code there. There's no keyring over SSH, so `--insecure-storage` keeps
-   the token in `~/.config/gh/hosts.yml`. When it asks whether to
-   authenticate Git with your GitHub credentials, answer yes. git then pushes
-   and pulls over HTTPS with gh's sign-in, so the VPS needs no SSH key for
-   GitHub. If you answered no, `gh auth setup-git` sets that up afterwards.
+   It first asks whether to authenticate Git with your GitHub credentials:
+   answer no. Step 3 already set git to sign in through gh, by way of mise,
+   which finds gh after every upgrade. A yes, or `gh auth setup-git`, would
+   point git at this gh version's path instead, until the next
+   `mise bootstrap` sets it back. `--scopes workflow` lets git push changes
+   to GitHub Actions workflows, which gh asks for on its own only after a
+   yes. Then it shows a one-time code and a link: open the link on the Mac,
+   and enter the code there. There's no keyring over SSH, so
+   `--insecure-storage` keeps the token in `~/.config/gh/hosts.yml`. git now
+   pushes and pulls over HTTPS with gh's sign-in, so the VPS needs no SSH key
+   for GitHub.
 
 7. Set git's name and email from your GitHub account, with its private
    noreply address. This needs step 6's sign-in.
@@ -230,14 +239,14 @@ about once a week:
 
 `[tasks.update]` in `config.ubuntu-vps.toml`, in this order:
 
-1. `apt-get update` and `apt-get full-upgrade`: every apt package, gh,
-   Tailscale, Rex and Docker included, and new kernels. Config files you
-   changed are kept, without asking.
+1. `apt-get update` and `apt-get full-upgrade`: every apt package, Tailscale,
+   Rex and Docker included, and new kernels. Config files you changed are
+   kept, without asking.
 2. `mise bootstrap --self-update --update --upgrade --prune-dotfiles`: mise
    itself, then this repository (a fast-forward pull), then everything it
-   declares: packages it lacks, every mise tool at its newest version, every
-   skill at its newest commit, links for new dotfiles, and no links for
-   deleted ones.
+   declares: packages it lacks, every mise tool at its newest version, gh
+   among them, every skill at its newest commit, links for new dotfiles, and
+   no links for deleted ones.
 3. `gh extension upgrade --all`: gh-dash and gh-stack.
 4. `pi update --extensions`: Pi's packages, such as pi-web-access. A bare
    `pi update` would update Pi itself, which mise does.
@@ -260,12 +269,13 @@ session that ends can't stop it partway:
 1. Check that the fish PPA, Tailscale, Rex and Docker publish packages for
    it.
 2. Run `sudo do-release-upgrade`, and let it restart the VPS at the end. It
-   turns off the repositories that aren't Ubuntu's: the fish PPA, GitHub's
-   for gh, and Tailscale's, Rex's and Docker's.
-3. Log in again, and run `mise bootstrap`. It turns the fish PPA and GitHub's
-   repository back on, and points the PPA at the new release.
-4. Run the three install scripts again, which do the same for their apps'
-   repositories:
+   turns off the repositories that aren't Ubuntu's: the fish PPA, and
+   Tailscale's, Rex's and Docker's.
+3. Log in again, and run `mise bootstrap`. It turns the fish PPA back on, and
+   points it at the new release.
+4. Run Tailscale's, Rex's and Docker's install scripts again, which do the
+   same for their apps' repositories. `mise bootstrap` runs each one only
+   when its app is missing, so this step is by hand:
 
    ```sh
    curl -fsSL https://tailscale.com/install.sh | sh
@@ -409,11 +419,11 @@ skills as the other agents.
 - **Add:** an `"apt:<package>"` line in `[bootstrap.packages]` in
   `config.ubuntu-vps.toml`. `apt search <name>` finds the name.
 - **From another repository:** if the app has an install script, run it from
-  the `pre-packages` hook in `config.ubuntu-vps.toml`, only when the app is
-  missing, as Tailscale, Rex and Docker are. For a PPA, a
-  `[bootstrap.apt.sources.<name>]` table with its `ppa` is enough, as fish's
-  is. Otherwise, the table names the repository, its key and the key's
-  fingerprint, as gh's does.
+  the `pre-packages` hook in `config.ubuntu-vps.toml`, only when
+  `command -v` doesn't find its command, as Tailscale, Rex, Docker and
+  herdr-core are. For a PPA, a `[bootstrap.apt.sources.<name>]` table with
+  its `ppa` is enough, as fish's is. Otherwise, the table names the
+  repository's `uris` and `suites`, its `key`, and the key's `fingerprint`.
 - **Remove:** delete the line. After step 3, `sudo apt remove <package>` and
   `sudo apt autoremove` uninstall it: mise doesn't uninstall what leaves the
   config.
@@ -439,8 +449,11 @@ console are the ways in.
 
 ### Dotfiles
 
-Every machine gets the same dotfiles, from `dotfiles/shared/`. A file only
-this VPS needs is a `[dotfiles]` entry in `config.ubuntu-vps.toml`.
+Every machine gets the same dotfiles, all declared in `conf.d/shared.toml`:
+each file in `dotfiles/shared/`, and the agents' links into `~/.agents`. No
+machine's config adds or leaves one out. What only one machine needs goes in
+the file behind a check, as the fish config's lines for Homebrew and Omarchy
+are, so it does nothing on the others.
 
 - **Edit:** the files in `~/.config/fish`, and `~/.agents/AGENTS.md`, are
   links into `dotfiles/shared/`, so an edit there is an edit to this
@@ -546,17 +559,6 @@ Git ignores three files in `~/.config/mise`, which belong to this VPS alone:
 **An update failed partway:** fix what it reported and run `update` again.
 Every step is safe to repeat. If apt says dpkg was interrupted, run
 `sudo dpkg --configure -a` first.
-
-**`apt-get update` fails on cli.github.com with NO_PUBKEY:** GitHub has a new
-key for gh's packages.
-
-1. Make the change with [Change it](#change-it). In its step 2, put the new
-   key's fingerprint, from
-   [gh's install guide](https://github.com/cli/cli/blob/trunk/docs/install_linux.md#recommended-official),
-   in `fingerprint` under `[bootstrap.apt.sources.github-cli]` in
-   `config.ubuntu-vps.toml`. Its step 3's `mise bootstrap` fetches the new
-   key.
-2. Run `update` again.
 
 **The config needs applying again,** such as after an edit by hand: as dev,
 `mise bootstrap`.

@@ -11,45 +11,44 @@
 # support. `mise run update` runs omarchy-update instead, which upgrades
 # everything.
 
-# fish is the login shell, and gh signs git in to GitHub (conf.d/shared.toml).
-# Sign in to Tailscale as tag:vm, as docs/omarchy-vm.md shows. Docker comes
-# with Omarchy, which installs and starts it, so it isn't here.
-[bootstrap.packages]
-"pacman:fish" = "latest"
-"pacman:git" = "latest"
-"pacman:github-cli" = "latest"
-"pacman:tailscale" = "latest"
-
-[bootstrap.services.tailscaled]
-state = "running"
-
-# Rex, from its own pacman repository. mise installs only from repositories
-# pacman already reads, and adding Rex's means trusting its signing key and
-# refreshing its package list alone, so that nothing else upgrades. Rex's
-# installer does exactly that on Omarchy, and omarchy-update upgrades Rex from
-# then on. The hook runs the installer only when Rex is missing, or when
-# `omarchy refresh pacman` has dropped its repository from /etc/pacman.conf.
-[bootstrap.hooks.post-packages]
-description = "Install Rex from its repository"
+# Rex and herdr-core, from their own install scripts. mise runs them in its
+# first hook, pre-packages, as on the VPS, so that any later step can count
+# on them, and each one only when its command is missing.
+#
+# Rex isn't a pacman line: mise installs only from repositories pacman already
+# reads, and adding Rex's means trusting its signing key and refreshing its
+# package list alone, so that nothing else upgrades. Rex's script does exactly
+# that, and omarchy-update upgrades Rex from then on. `omarchy refresh pacman`
+# and `omarchy channel set` drop that repository again: docs/omarchy-vm.md
+# shows how to add it back. Rex's services come installed but stopped.
+#
+# herdr-core, the Herdr server, isn't a package: its script puts it in
+# ~/.local/bin, with `hc`, its short name, beside it unless another hc is
+# there, and `herdr-core update`, in `mise run update`, swaps in a new version
+# while its terminals keep running. The script doesn't start it.
+[bootstrap.hooks.pre-packages]
+description = "Install Rex and herdr-core from their install scripts"
 run = '''
-if ! pacman -Q rex >/dev/null 2>&1 || ! grep -qxF 'Include = /etc/pacman.d/rex.conf' /etc/pacman.conf; then
+if ! command -v rex >/dev/null; then
   installer=$(curl -fsSL https://pkgs.superlogical.com/rex/install.sh)
   sh -c "$installer"
 fi
-'''
-
-# herdr-core (`hc`), the Herdr server. It isn't a package: its installer puts
-# it in ~/.local/bin, and `herdr-core update`, in `mise run update`, swaps in
-# a new version while its terminals keep running, so it stays out of [tools].
-# The hook only installs it the first time.
-[bootstrap.hooks.post-tools]
-description = "Install herdr-core"
-run = '''
-if [ ! -x ~/.local/bin/herdr-core ]; then
+if ! command -v herdr-core >/dev/null; then
   installer=$(curl -fsSL https://releases.herdr.dev/core/install.sh)
   sh -c "$installer"
 fi
 '''
+
+# fish is the login shell (conf.d/shared.toml). Sign in to Tailscale as
+# tag:vm, as docs/omarchy-vm.md shows. Docker comes with Omarchy, which
+# installs and starts it, so it isn't here.
+[bootstrap.packages]
+"pacman:fish" = "latest"
+"pacman:git" = "latest"
+"pacman:tailscale" = "latest"
+
+[bootstrap.services.tailscaled]
+state = "running"
 
 # Omarchy's firewall (UFW, denying incoming connections except LocalSend's and
 # Docker's DNS) stays as it is: without `exclusive`, mise only adds its own
@@ -75,8 +74,9 @@ description = "Update Omarchy, then this repository, the tools it declares and h
 run = [
 
   # The whole system at once, as Arch requires: Omarchy, its packages (mise,
-  # gh, Docker and Rex among them) and its migrations. It takes a snapshot
-  # first, so you can roll back from the boot menu. -y skips its confirmation.
+  # Tailscale, Docker and Rex among them) and its migrations. It takes a
+  # snapshot first, so you can roll back from the boot menu. -y skips its
+  # confirmation.
   "omarchy-update -y",
 
   # This repository, a fast-forward only. `mise bootstrap --update` pulls it
@@ -90,12 +90,12 @@ run = [
   "mise upgrade --yes",
   "mise bootstrap --prune-dotfiles --yes",
 
-  # gh's extensions, now that omarchy-update has upgraded gh.
+  # gh's extensions, now that mise has upgraded gh.
   "gh extension upgrade --all",
 
   # Pi's packages. `pi update` alone would update Pi itself, which mise does.
   "pi update --extensions",
 
-  # A new herdr-core takes over while its terminals keep running.
-  "~/.local/bin/herdr-core update",
+  # herdr-core swaps in the new version while its terminals keep running.
+  "herdr-core update",
 ]

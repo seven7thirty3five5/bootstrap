@@ -19,8 +19,8 @@ set up the machines in: this Mac comes first.
 - **From mise:**
   [every machine's tools and skills](../README.md#what-every-machine-gets),
   plus mole (`mo`), which cleans up and optimizes macOS.
-- **From Homebrew:** git, gh, fish (the login shell), btop (which publishes
-  no macOS builds for mise) and the apps: BetterDisplay, CodexBar, Docker
+- **From Homebrew:** git, fish (the login shell), btop (which publishes no
+  macOS builds for mise) and the apps: BetterDisplay, CodexBar, Docker
   Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Stats, T3 Code,
   Tailscale and Vorssaint.
 - **Always on:** it never sleeps on its own, it starts up again after a power
@@ -28,9 +28,10 @@ set up the machines in: this Mac comes first.
   has what still waits for you after a power failure.
 - **Open at login** as well: BetterDisplay, CodexBar, Rectangle, Stats and
   Tailscale.
-- **The fish config and the coding agents' global AGENTS.md**, linked from
-  `dotfiles/shared/`, gh's gh-dash and gh-stack extensions, and Pi's
-  pi-web-access package.
+- **Every machine's dotfiles:** the fish config and the coding agents' global
+  AGENTS.md, linked from `dotfiles/shared/`.
+- **gh's gh-dash and gh-stack extensions**, Pi's pi-web-access package, and
+  git set to sign in to GitHub through gh.
 - **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, in step 4
   of [Set it up](#set-it-up), and SSH from your other devices, through Remote
   Login, in steps 12 and 13. Once Rex and Try Omarchy are casks, they go in
@@ -61,16 +62,16 @@ in over SSH.
 
 2. Install Homebrew with [its installer](https://brew.sh). It asks for your
    password, and installs Apple's Command Line Tools first if they're
-   missing. Then put Homebrew on this terminal's `PATH`, because step 5 runs
-   gh, which Homebrew installs:
+   missing.
 
    ```sh
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-   eval "$(/opt/homebrew/bin/brew shellenv)"
    ```
 
-   Skip the **Next steps** the installer prints. They set up zsh, and from
-   step 8 on your shell is fish, whose config puts Homebrew on `PATH` itself.
+   Skip the **Next steps** the installer prints, which put Homebrew on zsh's
+   `PATH`. mise doesn't need it there, since it looks for Homebrew in
+   `/opt/homebrew`, and from step 8 on your shell is fish, whose config puts
+   Homebrew on `PATH` itself.
 
 3. Install mise with [its installer](https://mise.jdx.dev/installing-mise.html),
    which puts it in `~/.local/bin`. Skip the line it suggests for activating
@@ -86,12 +87,13 @@ in over SSH.
    [omarchy-vm](omarchy-vm.md), which you set up after this Mac.
 
 5. Run the bootstrap. It clones this repository to `~/.config/mise`, installs
-   the Homebrew packages and apps and the mise tools, links the dotfiles,
-   makes fish your login shell, sets the power settings that keep the Mac
-   on, and adds the login items. sudo and chsh ask for your password, maybe
-   more than once, and mise asks before it changes the power settings and
-   adds the login items: answer yes. mise isn't on this terminal's `PATH`
-   yet, so the command gives its full path.
+   the Homebrew packages and apps, links the dotfiles, sets the power
+   settings that keep the Mac on, adds the login items, makes fish your
+   login shell, installs the mise tools, gh among them, and sets git to sign
+   in to GitHub through gh. sudo and chsh ask for your password, maybe more
+   than once, and mise asks before it changes the power settings and adds
+   the login items: answer yes. mise isn't on this terminal's `PATH` yet, so
+   the command gives its full path.
 
    ```sh
    ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env
@@ -128,14 +130,18 @@ so these steps are by hand. Run them in the new terminal.
 9. Sign in to GitHub, for gh and for git:
 
    ```sh
-   gh auth login --hostname github.com --git-protocol https --web
+   gh auth login --hostname github.com --git-protocol https --web --scopes workflow
    ```
 
-   It shows a one-time code: press Enter to open GitHub in your browser, and
-   enter the code there. When it asks whether to authenticate Git with your
-   GitHub credentials, answer yes. git then pushes and pulls over HTTPS with
-   gh's sign-in, so the Mac needs no SSH key for GitHub. If you answered no,
-   `gh auth setup-git` sets that up afterwards.
+   It first asks whether to authenticate Git with your GitHub credentials:
+   answer no. Step 5 already set git to sign in through gh, by way of mise,
+   which finds gh after every upgrade. A yes, or `gh auth setup-git`, would
+   point git at this gh version's path instead, until the next
+   `mise bootstrap` sets it back. `--scopes workflow` lets git push changes
+   to GitHub Actions workflows, which gh asks for on its own only after a
+   yes. Then it shows a one-time code: press Enter to open GitHub in your
+   browser, and enter the code there. git now pushes and pulls over HTTPS
+   with gh's sign-in, so the Mac needs no SSH key for GitHub.
 
 10. Set git's name and email from your GitHub account, with its private
     noreply address. This needs step 9's sign-in.
@@ -221,21 +227,21 @@ About once a week:
 
 `[tasks.update]` in `config.mac-mini.toml`, in this order:
 
-1. `brew update` and `brew upgrade`: Homebrew, its formulae (gh among them)
-   and the apps. It runs without `--greedy`, so apps that update themselves,
-   such as Tailscale and Docker Desktop, are left to do that, and Logi
-   Options+ never runs its installer with sudo in the middle of an update.
+1. `brew update` and `brew upgrade`: Homebrew, its formulae and the apps. It
+   runs without `--greedy`, so apps that update themselves, such as
+   Tailscale and Docker Desktop, are left to do that, and Logi Options+ never
+   runs its installer with sudo in the middle of an update.
 2. `mise bootstrap --self-update --update --upgrade --prune-dotfiles`: mise
    itself, then this repository (a fast-forward pull), then everything it
    declares: Homebrew packages it lacks, every mise tool at its newest
-   version, every skill at its newest commit, the power settings and login
-   items if something changed them, links for new dotfiles, and no links for
-   deleted ones.
+   version, gh among them, every skill at its newest commit, the power
+   settings and login items if something changed them, links for new
+   dotfiles, and no links for deleted ones.
 3. `gh extension upgrade --all`: gh-dash and gh-stack.
 4. `pi update --extensions`: Pi's packages, such as pi-web-access. A bare
    `pi update` would update Pi itself, which mise does.
-5. `hc update`: herdr-core, which the Herdr app installs. It swaps in the new
-   version while its terminals keep running.
+5. `herdr-core update`, once the Herdr app has installed herdr-core: it swaps
+   in the new version while its terminals keep running.
 
 ### What updates outside it
 
@@ -385,8 +391,11 @@ skills as the other agents.
 
 ### Dotfiles
 
-Every machine gets the same dotfiles, from `dotfiles/shared/`. A file only
-this Mac needs is a `[dotfiles]` entry in `config.mac-mini.toml`.
+Every machine gets the same dotfiles, all declared in `conf.d/shared.toml`:
+each file in `dotfiles/shared/`, and the agents' links into `~/.agents`. No
+machine's config adds or leaves one out. What only one machine needs goes in
+the file behind a check, as the fish config's lines for Homebrew and Omarchy
+are, so it does nothing on the others.
 
 - **Edit:** the files in `~/.config/fish`, and `~/.agents/AGENTS.md`, are
   links into `dotfiles/shared/`, so an edit there is an edit to this

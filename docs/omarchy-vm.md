@@ -22,17 +22,18 @@ them:
 
 - **From mise:**
   [every machine's tools and skills](../README.md#what-every-machine-gets).
-- **From pacman:** fish (the login shell), git, gh and Tailscale, with
-  tailscaled running. Docker comes with Omarchy, which installs and starts it.
-- **Rex**, from its own pacman repository, which Rex's installer adds. Its
-  services come installed but stopped.
-- **herdr-core** (`hc`), the Herdr server, which its installer puts in
-  `~/.local/bin`. The installer doesn't start it.
+- **From pacman:** fish (the login shell), git and Tailscale, with tailscaled
+  running. Docker comes with Omarchy, which installs and starts it.
+- **From their own install scripts:** Rex and herdr-core, the Herdr server.
+  Rex's adds Rex's pacman repository, so `omarchy-update` keeps Rex up to
+  date, and its services come installed but stopped. herdr-core's puts it,
+  and its short name `hc`, in `~/.local/bin`, and doesn't start it.
 - **A firewall rule** that lets tailnet traffic in, such as a dev server here
   that the Mac opens. Omarchy's own rules stay as they are.
-- **The fish config and the coding agents' global AGENTS.md**, linked from
-  `dotfiles/shared/`, gh's gh-dash and gh-stack extensions, and Pi's
-  pi-web-access package.
+- **Every machine's dotfiles:** the fish config and the coding agents' global
+  AGENTS.md, linked from `dotfiles/shared/`.
+- **gh's gh-dash and gh-stack extensions**, Pi's pi-web-access package, and
+  git set to sign in to GitHub through gh.
 
 ## Set it up
 
@@ -81,10 +82,11 @@ which installs Try Omarchy, and
    such as the one Tailscale needs in step 5.
 
 5. Run the bootstrap. It clones this repository to `~/.config/mise`, installs
-   the pacman packages, Rex and herdr-core, starts Tailscale, lets the
-   tailnet through the firewall, installs the mise tools, links the
-   dotfiles, and makes fish your login shell. sudo and chsh ask for your
-   password.
+   Rex and herdr-core with their install scripts, then the pacman packages,
+   starts Tailscale, lets the tailnet through the firewall, links the
+   dotfiles, makes fish your login shell, installs the mise tools, gh among
+   them, and sets git to sign in to GitHub through gh. sudo and chsh ask for
+   your password.
 
    ```sh
    mise bootstrap --adopt seven7thirty3five5/bootstrap -E omarchy-vm --save-env
@@ -133,14 +135,18 @@ so these steps are by hand. Run them in a terminal in the VM.
 10. Sign in to GitHub, for gh and for git:
 
     ```sh
-    gh auth login --hostname github.com --git-protocol https --web
+    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
     ```
 
-    It shows a one-time code: press Enter to open GitHub in the VM's
-    browser, and enter the code there. When it asks whether to authenticate
-    Git with your GitHub credentials, answer yes. git then pushes and pulls
-    over HTTPS with gh's sign-in, so the VM needs no SSH key for GitHub. If
-    you answered no, `gh auth setup-git` sets that up afterwards.
+    It first asks whether to authenticate Git with your GitHub credentials:
+    answer no. Step 5 already set git to sign in through gh, by way of mise,
+    which finds gh after every upgrade. A yes, or `gh auth setup-git`, would
+    point git at this gh version's path instead, until the next
+    `mise bootstrap` sets it back. `--scopes workflow` lets git push changes
+    to GitHub Actions workflows, which gh asks for on its own only after a
+    yes. Then it shows a one-time code: press Enter to open GitHub in the
+    VM's browser, and enter the code there. git now pushes and pulls over
+    HTTPS with gh's sign-in, so the VM needs no SSH key for GitHub.
 
 11. Set git's name and email from your GitHub account, with its private
     noreply address. This needs step 10's sign-in.
@@ -203,11 +209,11 @@ took, from the boot menu.
 `[tasks.update]` in `config.omarchy-vm.toml`, in this order:
 
 1. `omarchy-update`: the whole system at once, as Arch requires. That's
-   Omarchy, every pacman package (mise, gh, Tailscale, Docker and Rex among
+   Omarchy, every pacman package (mise, Tailscale, Docker and Rex among
    them) and Omarchy's migrations. It takes a snapshot first.
 2. `git pull --ff-only` in `~/.config/mise`: this repository.
-3. `mise upgrade`: every mise tool at its newest version, and every skill at
-   its newest commit.
+3. `mise upgrade`: every mise tool at its newest version, gh among them, and
+   every skill at its newest commit.
 4. `mise bootstrap --prune-dotfiles`: anything the config declares that the
    VM lacks, links for new dotfiles, and no links for deleted ones.
 5. `gh extension upgrade --all`: gh-dash and gh-stack.
@@ -368,14 +374,22 @@ own packages are Omarchy's, not this repository's. Change them with Omarchy's
 menu and commands, as its manual describes.
 
 `omarchy refresh pacman` and `omarchy channel set` rewrite pacman's config,
-which drops Rex's repository. The next `mise bootstrap` or `mise run update`
-runs Rex's installer again, which adds it back.
+which drops Rex's repository, so `omarchy-update` stops upgrading Rex.
+`mise bootstrap` runs Rex's install script only when Rex is missing, so run
+it yourself afterwards to add the repository back:
+
+```sh
+curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
+```
 
 ### Dotfiles
 
-Every machine gets the same dotfiles, from `dotfiles/shared/`. A file only
-this VM needs is a `[dotfiles]` entry in `config.omarchy-vm.toml`. Leave
-Omarchy's own configs out of it.
+Every machine gets the same dotfiles, all declared in `conf.d/shared.toml`:
+each file in `dotfiles/shared/`, and the agents' links into `~/.agents`. No
+machine's config adds or leaves one out. What only one machine needs goes in
+the file behind a check, as the fish config's lines for Homebrew and Omarchy
+are, so it does nothing on the others. Leave Omarchy's own configs out of
+them.
 
 - **Edit:** the files in `~/.config/fish`, and `~/.agents/AGENTS.md`, are
   links into `dotfiles/shared/`, so an edit there is an edit to this

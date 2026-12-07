@@ -41,8 +41,9 @@ uv = "latest"
 pnpm = "latest"
 
 # Command-line tools. The fish config sets up starship, fzf (0.48 or newer,
-# for `fzf --fish`), atuin and zoxide. gh isn't one of them: it comes from
-# each machine's package manager, as the end of this file explains.
+# for `fzf --fish`), atuin and zoxide, and git signs in to GitHub through gh,
+# as the end of this file sets up.
+gh = "latest"
 starship = "latest"
 fzf = "latest"
 atuin = "latest"
@@ -106,8 +107,8 @@ AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 # release's packslip, so they need no table here. mise links every tool's own
 # skills, and has no setting that leaves one tool's out.
 
-# herdr-core's, from its maker, has the agent run `hc --skill`, which prints
-# the guide for the herdr-core it has.
+# herdr-core's, from its maker, has the agent ask herdr-core itself for the
+# guide to the version it has.
 [skills.herdr-core]
 source = "github:herdrdev/herdr-core"
 
@@ -147,18 +148,26 @@ manifest = "git"
 [bootstrap.user]
 login_shell = "fish"
 
-# gh, and git's sign-in to GitHub through it. Each machine's config installs
-# gh from its package manager, not [tools], and `gh auth login` makes it
-# git's credential helper, as each machine's guide shows under Sign in. git
-# runs gh by the path `gh auth login` gives it: a package manager's gh keeps
-# that path when it upgrades, and a mise tool's changes with every version.
-#
+# git signs in to GitHub through gh, so no machine needs an SSH key for
+# GitHub. git runs the credential helper its config names, and the one
+# `gh auth login` writes names this gh version's path, which mise removes
+# after it upgrades gh. So git runs gh through mise, which runs whichever gh
+# it has. `-C ~` has mise read only its global config, never the mise.toml of
+# the repository git is working in, which mise refuses until you trust it.
+# The empty value first clears any helper that git's system config names, as
+# gh does. Each machine's guide shows the sign-in, under Sign in.
+[bootstrap.settings.git.credential."https://github.com"]
+helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
+
+[bootstrap.settings.git.credential."https://gist.github.com"]
+helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
+
 # mise has no section for gh's extensions or Pi's packages, so the bootstrap
-# task adds the ones that are missing, with no sign-in. mise runs a task named
-# bootstrap at the end of every `mise bootstrap`, with its tools on PATH: pi,
-# and the npm it installs packages with. A hook gets only the PATH mise
-# started with, which on the first run has neither. Each machine's update task
-# updates them.
+# task adds the ones that are missing, with no sign-in. It's a task, not a
+# hook: mise runs a task named bootstrap at the end of every `mise bootstrap`,
+# with its tools on PATH (gh, pi, and the npm Pi installs packages with), and
+# a hook gets only the PATH mise started with, which on the first run has
+# none of them. Each machine's update task updates them.
 [tasks.bootstrap]
 description = "Add gh's extensions and Pi's packages that are missing"
 run = [

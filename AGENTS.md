@@ -11,13 +11,15 @@ and change it.
 ## Where a change goes
 
 - Every machine: `conf.d/shared.toml` and `dotfiles/shared/`.
-- One machine: `config.<machine>.toml`. Dotfiles are the same on every
-  machine; a file that only one machine needs is a `[dotfiles]` entry in its
-  config.
+- One machine: `config.<machine>.toml`. Dotfiles are the exception: every
+  machine gets the same ones, all declared in `conf.d/shared.toml`, and a
+  machine's config never adds or leaves out one. What only one machine needs
+  goes in the file behind a check, as the fish config's lines for Homebrew
+  and Omarchy are.
 - Packages are mise syntax: `brew:`, `brew-cask:`, `apt:` and `pacman:` entries
   in `[bootstrap.packages]`, and tools in `[tools]`, with `os = [...]` for a
   tool that only some platforms can install. A system package manager holds
-  only what doesn't suit mise, such as fish, git, gh and the Mac's apps.
+  only what doesn't suit mise, such as fish, git and the Mac's apps.
 - The coding agents' skills are `[skills]` entries, like tools: in
   `conf.d/shared.toml` for every machine, or a machine's config for one. One
   from GitHub names its repository. One of your own goes in `skills/<name>/`,
@@ -34,24 +36,39 @@ and change it.
   is a `[dotfiles]` link to it in `conf.d/shared.toml`, with
   `depends = ["shared"]` so that mise links the dotfiles first. An agent added
   later gets a link too, never a copy.
-- An app whose vendor has an install script, such as Tailscale, Rex and
-  Docker on the VPS, comes from that script, which sets up the app's own
-  repository: a hook runs it only when the app is missing. Don't write such
-  a vendor's repository, key or fingerprint into a config.
-- gh comes from each machine's package manager, not `[tools]`, because git
-  runs it by the path `gh auth login` gives it: a package manager's gh keeps
-  its path when it upgrades, and a mise tool's changes with every version.
-  The VPS takes it from GitHub's repository, declared with its key's
-  fingerprint: Ubuntu's own gh is from 2024, and GitHub has no install
-  script.
+- An app whose vendor has an install script, such as Rex and herdr-core on
+  Linux, and Tailscale and Docker on the VPS, comes from that script, which
+  sets up the app's own repository where it has one. The machine's
+  `pre-packages` hook, the run's first, runs each script only when
+  `command -v` doesn't find the app's command, so every later step can count
+  on the app. Don't write such a vendor's repository, key or fingerprint
+  into a config.
+- gh is a `[tools]` entry, and git signs in to GitHub through it: the
+  credential helper that `conf.d/shared.toml` sets runs gh through mise
+  (`mise -C ~ exec -- gh auth git-credential`), so every upgrade keeps it
+  working. `-C ~` keeps mise from reading the mise.toml of the repository
+  git is in, which it refuses until you trust it. Don't let `gh auth login`
+  or `gh auth setup-git` write the helper: they name the path of gh's
+  current version.
 - gh's extensions and Pi's packages are lines in the `bootstrap` task in
   `conf.d/shared.toml`, which mise runs at the end of every `mise bootstrap`,
   and which adds the ones that are missing. Each update task updates them
   all, with `gh extension upgrade --all` and `pi update --extensions`. A hook
-  can't add Pi's: it gets only the `PATH` mise started with, which on a first
-  run has neither Pi nor the npm it installs them with.
+  can't add them: it gets only the `PATH` mise started with, which on a first
+  run has none of gh, Pi and the npm Pi installs them with.
 - Software that replaces itself in place, such as herdr-core, installs once
-  from a hook, and the machine's update task runs its own updater.
+  from its install script, and the machine's update task runs its own
+  updater, `herdr-core update`. Call a command by its name, never its path,
+  and herdr-core by `herdr-core`: its installer adds `hc` only where no
+  other hc is.
+- A hook runs at the point in the run that its work needs, and its comment
+  says why: the install scripts in `pre-packages`, so that every later step
+  can count on the apps; the VPS's Tailscale sign-in in `post-packages`,
+  after Tailscale's install and before OpenSSH closes; its swap in
+  `pre-tools`, after the files step writes the fstab line and before the
+  tools, the run's biggest installs; its sysctl limits in `final`, after the
+  files step, since nothing in the run needs them. Work that needs mise's
+  tools on `PATH` is the `bootstrap` task, not a hook.
 - `config.toml` and `*.local.toml` belong to one machine and stay out of Git.
 - Keep the guides in step with the configs. A change someone has to know
   about, such as a new step, package or update step, also goes in the guide

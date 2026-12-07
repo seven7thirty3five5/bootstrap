@@ -2,22 +2,21 @@
 # of conf.d/shared.toml when miserc.local.toml selects mac-mini.
 #
 # Homebrew is this machine's system package manager, as apt and pacman are on
-# the others: it holds git, fish, gh and the apps (casks). mise installs
+# the others: it holds git, fish, btop and the apps (casks). mise installs
 # everything else, here and in conf.d/shared.toml.
 
 # mole (`mo`) cleans up and optimizes macOS.
 [tools]
 mole = "latest"
 
-# fish is the login shell, and gh signs git in to GitHub (conf.d/shared.toml).
-# mise's btop is Linux-only, since btop publishes no macOS builds, so Homebrew
-# builds it here. Sign in to Tailscale from its menu bar icon, and open Docker
-# Desktop once to finish its setup. Rex and Try Omarchy aren't casks yet, so
-# they aren't here: docs/mac-mini.md installs them before mise runs.
+# fish is the login shell (conf.d/shared.toml). mise's btop is Linux-only,
+# since btop publishes no macOS builds, so Homebrew builds it here. Sign in to
+# Tailscale from its menu bar icon, and open Docker Desktop once to finish its
+# setup. Rex and Try Omarchy aren't casks yet, so they aren't here:
+# docs/mac-mini.md installs them before mise runs.
 [bootstrap.packages]
 "brew:git" = "latest"
 "brew:fish" = "latest"
-"brew:gh" = "latest"
 "brew:btop" = "latest"
 "brew-cask:betterdisplay" = "latest"
 "brew-cask:codexbar" = "latest"
@@ -83,13 +82,13 @@ run = [
   # repository no longer has.
   "mise bootstrap --self-update --update --upgrade --prune-dotfiles --yes",
 
-  # gh's extensions, now that Homebrew has upgraded gh.
+  # gh's extensions, now that mise has upgraded gh.
   "gh extension upgrade --all",
 
   # Pi's packages. `pi update` alone would update Pi itself, which mise does.
   "pi update --extensions",
 
-  # herdr-core, which Herdr installs, updates itself; its terminals keep
-  # running.
-  "if command -v hc >/dev/null; then hc update; fi",
+  # herdr-core, once the Herdr app has installed it, swaps in the new version
+  # while its terminals keep running.
+  "if command -v herdr-core >/dev/null; then herdr-core update; fi",
 ]
