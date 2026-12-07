@@ -64,19 +64,21 @@ pi = "latest"
 worktrunk = "latest"
 hunk = "latest"
 
-# mise updates the agents, so their own updaters are off.
+# Antigravity's CLI would update itself inside mise's install folder, so its
+# updater is off and mise updates it. Claude Code already leaves a mise
+# install to mise.
 [env]
-DISABLE_AUTOUPDATER = "1"
 AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 
 # The agents' skills, linked into ~/.agents/skills. worktrunk's come with it.
 [skills.herdr-core]
 source = "github:herdrdev/herdr-core"
 
-# /dev-setup has an agent change this repository. mise links the folder
-# where it is.
+# /dev-setup has an agent change this repository. mise fetches it from
+# skills/dev-setup on GitHub's main, so a merged change reaches the agents at
+# the next update.
 [skills.dev-setup]
-source = "path:~/.config/mise/skills/dev-setup"
+source = "github:seven7thirty3five5/bootstrap"
 
 # One skills folder for every agent: Claude Code's links to the one the others
 # read.

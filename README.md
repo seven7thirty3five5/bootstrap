@@ -45,7 +45,7 @@ machine at its next `update`.
 - **Coding agents:** Claude Code, Codex, Antigravity (`agy`) and Pi, with
   [worktrunk](https://worktrunk.dev) (`wt`), a Git worktree per task, and
   [hunk](https://hunk.dev), to review their changes. mise updates the agents,
-  so their own updaters are off.
+  and Antigravity's own updater is off.
 - **One AGENTS.md and one skills folder for every agent:**
   [`~/.agents/AGENTS.md`](dotfiles/shared/.agents/AGENTS.md), which each
   agent's own global file links to, and `~/.agents/skills`, with herdr-core's

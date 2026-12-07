@@ -127,8 +127,7 @@ The code is the spec: write each the way the configs already do.
    start afresh. Otherwise, run `git pull --ff-only`, to read GitHub's latest.
 
 2. **Read first:** the files you'll change, and the guide of each machine the
-   change affects. For a new machine, follow
-   [references/new-machine.md](references/new-machine.md).
+   change affects.
 
 3. **Check mise's docs** for each key, flag and command you'll write, as
    [mise moves fast](#mise-moves-fast) says.
@@ -250,10 +249,3 @@ once CI passes". The body:
   <each machine's step, such as `mise prune` after removing a tool, or
   "nothing">.
 ```
-
-## References
-
-Read it when the change calls for it:
-
-- [references/new-machine.md](references/new-machine.md): adding or retiring a
-  machine.
