@@ -199,20 +199,21 @@ about once a week:
    `main`, and on any other branch the update doesn't bring in GitHub's
    changes.
 
-2. Run the update from your home directory, in a Herdr terminal rather than
-   a plain `ssh` session. When apt upgrades Tailscale, it restarts tailscaled,
-   which ends every Tailscale SSH session, and an update running in one stops
-   partway. A Herdr terminal runs in herdr-core, on the VPS, so the update
-   carries on, and Herdr reconnects to it. In a project that has its own
-   `update` task, `mise run update` runs that one instead.
+2. Run the update in a Herdr terminal rather than a plain `ssh` session.
+   When apt upgrades Tailscale, it restarts tailscaled, which ends every
+   Tailscale SSH session, and an update running in one stops partway. A
+   Herdr terminal runs in herdr-core, on the VPS, so the update carries on,
+   and Herdr reconnects to it. `update` is fish's abbreviation for
+   `mise -C ~ run update`, which runs it from your home directory: in a
+   project that has its own `update` task, `mise run update` would run that
+   one instead.
 
    ```sh
-   cd ~
-   mise run update
+   update
    ```
 
 3. If a step fails, the update stops there. Fix what it reports, and run
-   `mise run update` again: every step is safe to repeat.
+   `update` again: every step is safe to repeat.
    [When Git stops a push or an update](#when-git-stops-a-push-or-an-update)
    covers failures from this repository's pull, and [Skills](#skills) a stop
    at `~/.claude/skills`. If the update ran in a plain session that ended, apt
@@ -221,7 +222,7 @@ about once a week:
 
    ```sh
    sudo dpkg --configure -a
-   mise run update
+   update
    ```
 
 4. Reboot if the update ends by saying a reboot finishes it, or whenever
@@ -281,7 +282,7 @@ session that ends can't stop it partway:
    curl -fsSL https://get.docker.com | sh
    ```
 
-5. Run `mise run update`, from `~`.
+5. Run `update`.
 
 ### When a sign-in stops working
 
@@ -352,7 +353,7 @@ Everything the VPS gets comes from this repository, a Git checkout at
    and `git push` again, then go back to `gh pr checks --watch`.
 
 6. The other machines apply the change at their next `mise run update`. To
-   apply it sooner, run `mise run update` on each, from `~`.
+   apply it sooner, run `update` on each.
 
 Keep the hook that signs in to Tailscale ahead of the files, services and
 firewall, as `config.ubuntu-vps.toml` has it: it's what keeps a run from
@@ -492,7 +493,7 @@ this VPS needs is a `[dotfiles]` entry in `config.ubuntu-vps.toml`.
 
   ```sh
   git -C ~/.config/mise stash
-  mise run update
+  update
   git -C ~/.config/mise stash pop
   ```
 
@@ -539,8 +540,8 @@ Git ignores three files in `~/.config/mise`, which belong to this VPS alone:
    likely cause: check its SSH rules, as
    [the tailnet policy](../README.md#the-tailnet-policy) has them.
 
-**An update failed partway:** fix what it reported and run `mise run update`
-again. Every step is safe to repeat. If apt says dpkg was interrupted, run
+**An update failed partway:** fix what it reported and run `update` again.
+Every step is safe to repeat. If apt says dpkg was interrupted, run
 `sudo dpkg --configure -a` first.
 
 **`apt-get update` fails on cli.github.com with NO_PUBKEY:** GitHub has a new
@@ -552,7 +553,7 @@ key for gh's packages.
    in `fingerprint` under `[bootstrap.apt.sources.github-cli]` in
    `config.ubuntu-vps.toml`. Its step 3's `mise bootstrap` fetches the new
    key.
-2. Run `mise run update` again, from `~`.
+2. Run `update` again.
 
 **The config needs applying again,** such as after an edit by hand: as dev,
 `mise bootstrap`.

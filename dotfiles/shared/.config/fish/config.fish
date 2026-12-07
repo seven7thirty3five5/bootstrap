@@ -16,4 +16,9 @@ if status is-interactive
 
     # Lets `wt switch` change this shell's directory.
     command -q wt; and wt config shell init fish | source
+
+    # `update` runs the machine's update task. fish expands it as you type,
+    # into a command that runs from ~, since in a project that has its own
+    # `update` task, `mise run update` runs that one instead.
+    abbr --add update 'mise -C ~ run update'
 end

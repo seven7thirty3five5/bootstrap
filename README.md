@@ -99,9 +99,9 @@ item, which needs it there. Once they're casks, they go in
 
 ## Where updates come from
 
-Each piece updates from where it came from. `mise run update` runs each update
-below but three on the Mac: the Tailscale and Docker Desktop apps update
-themselves, and Rex comes from its site until it's a cask.
+Each piece updates from where it came from. `mise run update`, or `update` in
+fish, runs each update below but three on the Mac: the Tailscale and Docker
+Desktop apps update themselves, and Rex comes from its site until it's a cask.
 
 |                            | `mac-mini`                | `omarchy-vm`                            | `ubuntu-vps`                     |
 | -------------------------- | ------------------------- | --------------------------------------- | -------------------------------- |

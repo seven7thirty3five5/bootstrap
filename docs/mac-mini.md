@@ -204,16 +204,17 @@ About once a week:
    `main`, and on any other branch the update doesn't bring in GitHub's
    changes.
 
-2. Run the update from your home directory. In a project that has its own
-   `update` task, `mise run update` runs that one instead.
+2. Run the update. `update` is fish's abbreviation for
+   `mise -C ~ run update`, which runs it from your home directory: in a
+   project that has its own `update` task, `mise run update` would run that
+   one instead.
 
    ```sh
-   cd ~
-   mise run update
+   update
    ```
 
 3. If a step fails, the update stops there. Fix what it reports, and run
-   `mise run update` again: every step is safe to repeat.
+   `update` again: every step is safe to repeat.
    [When Git stops a push or an update](#when-git-stops-a-push-or-an-update)
    covers failures from this repository's pull, and [Skills](#skills) a stop
    at `~/.claude/skills`.
@@ -320,7 +321,7 @@ Everything this Mac gets comes from this repository, a Git checkout at
    and `git push` again, then go back to `gh pr checks --watch`.
 
 6. The other machines apply the change at their next `mise run update`. To
-   apply it sooner, run `mise run update` on each, from `~`.
+   apply it sooner, run `update` on each.
 
 ### Tools
 
@@ -434,7 +435,7 @@ this Mac needs is a `[dotfiles]` entry in `config.mac-mini.toml`.
 
   ```sh
   git -C ~/.config/mise stash
-  mise run update
+  update
   git -C ~/.config/mise stash pop
   ```
 
