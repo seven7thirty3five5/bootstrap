@@ -90,8 +90,8 @@ Ubuntu's is from 2024.
 Try Omarchy and Rex aren't Homebrew casks yet, so mise can't install them on
 the Mac. Install them by hand before mise runs, as
 [its guide](docs/mac-mini.md#set-it-up) shows: mise makes Try Omarchy a login
-item, which macOS allows only for an app that's there. Once they're casks,
-they go in `config.mac-mini.toml`.
+item, which needs it there. Once they're casks, they go in
+`config.mac-mini.toml`.
 
 ## Where updates come from
 
@@ -161,7 +161,7 @@ and the VPS never need to sign in to Tailscale again.
 ```text
 .
 ├── conf.d/shared.toml       # every machine: tools, environment, skills, dotfiles, login shell, gh's extensions
-├── config.mac-mini.toml     # Homebrew packages and apps, power settings, Try Omarchy at login, the update task
+├── config.mac-mini.toml     # Homebrew packages and apps, power settings, login items, the update task
 ├── config.omarchy-vm.toml   # pacman packages, Rex, herdr-core, Tailscale, a firewall rule, the update task
 ├── config.ubuntu-vps.toml   # apt packages and repositories (fish, gh), install scripts (Tailscale, Rex, Docker), Tailscale's sign-in, OpenSSH off, the firewall, swap, herdr-core, the update task
 ├── dotfiles/shared/         # linked into ~ on every machine, file by file

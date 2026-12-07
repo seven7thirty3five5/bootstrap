@@ -26,6 +26,8 @@ set up the machines in: this Mac comes first.
 - **Always on:** it never sleeps on its own, it starts up again after a power
   failure, and Try Omarchy opens at login, to start the VM. [Notes](#notes)
   has what still waits for you after a power failure.
+- **Open at login** as well: BetterDisplay, CodexBar, Rectangle, Stats and
+  Tailscale.
 - **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
   gh-stack extensions.
 - **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, in step 4
@@ -72,16 +74,15 @@ finish what mise can't, and 9 to 14 sign in.
 
 4. Install Rex and Try Omarchy from their own sites, into Applications. They
    aren't Homebrew casks yet, so mise can't install them, and the next step
-   makes Try Omarchy a login item, which macOS refuses for an app that isn't
-   there. Try Omarchy runs [omarchy-vm](omarchy-vm.md), which you set up
-   after this Mac.
+   makes Try Omarchy a login item, which needs it there. Try Omarchy runs
+   [omarchy-vm](omarchy-vm.md), which you set up after this Mac.
 
 5. Run the bootstrap. It clones this repository to `~/.config/mise`, installs
    the Homebrew packages and apps and the mise tools, links the dotfiles,
    makes fish your login shell, sets the power settings that keep the Mac
-   on, and opens Try Omarchy at login. sudo and chsh ask for your password,
-   maybe more than once, and mise asks before it changes the power settings
-   and adds the login item: answer yes. mise isn't on this terminal's `PATH`
+   on, and adds the login items. sudo and chsh ask for your password, maybe
+   more than once, and mise asks before it changes the power settings and
+   adds the login items: answer yes. mise isn't on this terminal's `PATH`
    yet, so the command gives its full path.
 
    ```sh
@@ -90,8 +91,8 @@ finish what mise can't, and 9 to 14 sign in.
 
    If it stops partway, fix what it reports and run the same command again:
    it reuses the clone, and every part of it is safe to repeat. If it stops
-   because it can't add the login item, Try Omarchy isn't at
-   `/Applications/Try Omarchy.app`: install it there, as in step 4.
+   because it can't add a login item, check that the app is in Applications:
+   Try Omarchy, from step 4, has to be at `/Applications/Try Omarchy.app`.
 
 ### Finish what mise can't
 
@@ -106,8 +107,10 @@ finish what mise can't, and 9 to 14 sign in.
 8. Log out of macOS and back in, then open a terminal. macOS hands apps the
    shell you had when you logged in, so until you log in again, a terminal
    can still start zsh. Now it starts fish, with starship's `❯` prompt and
-   mise's tools. Try Omarchy opens too, as a login item: quit it until you
-   set up [omarchy-vm](omarchy-vm.md).
+   mise's tools. The login items open too: quit Try Omarchy until you set up
+   [omarchy-vm](omarchy-vm.md). If an app shows up twice under Open at Login,
+   in System Settings → General → Login Items & Extensions, turn off the
+   app's own setting to open at login, and keep mise's.
 
 ### Sign in
 
@@ -185,7 +188,7 @@ About once a week:
    itself, then this repository (a fast-forward pull), then everything it
    declares: Homebrew packages it lacks, every mise tool at its newest
    version, every skill at its newest commit, the power settings and login
-   item if something changed them, links for new dotfiles, and no links for
+   items if something changed them, links for new dotfiles, and no links for
    deleted ones.
 3. `gh extension upgrade --all`: gh-dash and gh-stack.
 4. `hc update`: herdr-core, which the Herdr app installs. It swaps in the new

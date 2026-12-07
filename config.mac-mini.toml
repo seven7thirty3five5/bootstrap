@@ -48,14 +48,23 @@ homebrew_metadata = true
 sleep = 0
 autorestart = true
 
-# Try Omarchy opens at login, so the VM, omarchy-vm, starts again once you've
-# logged in, such as after a power failure. Its Skip launcher setting, which
-# docs/omarchy-vm.md turns on, has it start the VM instead of its launcher.
-# mise adds this one login item and leaves the others, such as those apps add
-# for themselves. macOS refuses a login item for an app that isn't there,
-# which stops the run, so docs/mac-mini.md installs Try Omarchy first.
+# The apps that open at login: the menu bar apps, and Try Omarchy, so the VM,
+# omarchy-vm, starts again once you've logged in, such as after a power
+# failure. Try Omarchy's Skip launcher setting, which docs/omarchy-vm.md turns
+# on, has it start the VM instead of its launcher. mise adds the ones that are
+# missing and leaves any others. It doesn't check that an app is there, and a
+# login item macOS refuses stops the run, so each app comes first: Homebrew
+# installs the casks earlier in the same run, and docs/mac-mini.md installs
+# Try Omarchy before mise runs.
 [bootstrap.settings.macos.login_items]
-apps = ["/Applications/Try Omarchy.app"]
+apps = [
+  "/Applications/BetterDisplay.app",
+  "/Applications/CodexBar.app",
+  "/Applications/Rectangle.app",
+  "/Applications/Stats.app",
+  "/Applications/Tailscale.app",
+  "/Applications/Try Omarchy.app",
+]
 
 # `mise run update`. Each step stops the update if it fails.
 [tasks.update]
