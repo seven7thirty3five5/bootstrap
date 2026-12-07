@@ -1,11 +1,11 @@
 ---
-name: dev-setup
-description: Changes the mise bootstrap config at ~/.config/mise that sets up mac-mini, omarchy-vm and ubuntu-vps, from tools, packages and apps to skills, dotfiles, services, the firewall, updates and the machines' guides. Proposes the change and waits for the user to confirm it, then makes it on a branch, checks it and opens a pull request. Only when the user invokes /dev-setup.
+name: bootstrap
+description: Changes the mise bootstrap config at ~/.config/mise that sets up mac-mini, omarchy-vm and ubuntu-vps, from tools, packages and apps to skills, dotfiles, services, the firewall, updates and the machines' guides. Proposes the change and waits for the user to confirm it, then makes it on a branch, checks it and opens a pull request. Only when the user invokes /bootstrap.
 argument-hint: "[what to change]"
 disable-model-invocation: true
 ---
 
-# dev-setup
+# bootstrap
 
 Make the change the user asks for in their mise config, the repository that
 sets up their three machines. Propose it first, and once they confirm it, make

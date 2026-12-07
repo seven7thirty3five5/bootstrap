@@ -129,8 +129,8 @@ expiry** for it on the Tailscale admin console's **Machines** page.
 
 ## Change it
 
-Use the [dev-setup skill](../skills/dev-setup/SKILL.md): in a coding agent,
-run `/dev-setup` with what you want (`$dev-setup` in Codex, `/skill:dev-setup`
+Use the [bootstrap skill](../skills/bootstrap/SKILL.md): in a coding agent,
+run `/bootstrap` with what you want (`$bootstrap` in Codex, `/skill:bootstrap`
 in Pi). It proposes the change, and once you confirm it, makes it on a branch
 and opens a pull request that says how to try it here, merge it, and finish it
 on the other machines.

@@ -74,10 +74,10 @@ AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 [skills.herdr-core]
 source = "github:herdrdev/herdr-core"
 
-# /dev-setup has an agent change this repository. mise fetches it from
-# skills/dev-setup on GitHub's main, so a merged change reaches the agents at
+# /bootstrap has an agent change this repository. mise fetches it from
+# skills/bootstrap on GitHub's main, so a merged change reaches the agents at
 # the next update.
-[skills.dev-setup]
+[skills.bootstrap]
 source = "github:seven7thirty3five5/bootstrap"
 
 # One skills folder for every agent: Claude Code's links to the one the others
