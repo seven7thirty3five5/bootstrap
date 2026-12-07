@@ -1,5 +1,4 @@
-# add-key '<public key>': lets your phone log in to this Mac over SSH, with the
-# key its SSH app made. Prints the key's fingerprint, to compare with the app's.
+# add-key '<public key>': lets your phone SSH in to this Mac with its key.
 function add-key --description 'Let your phone log in over SSH with its key'
     set -l key (string join ' ' -- $argv | string trim | string match -v '')
     if not printf '%s\n' $key | ssh-keygen -l -f - >/dev/null 2>&1

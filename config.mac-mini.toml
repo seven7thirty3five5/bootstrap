@@ -1,19 +1,11 @@
-# mac-mini: the Mac mini, macOS on Apple Silicon. mise reads this file on top
-# of conf.d/shared.toml when miserc.local.toml selects mac-mini.
-#
-# Homebrew is this machine's system package manager, as apt and pacman are on
-# the others: it holds git, fish, btop and the apps (casks). mise installs
-# everything else, here and in conf.d/shared.toml.
+# mac-mini: the Mac mini. mise reads this file on top of conf.d/shared.toml.
 
-# mole (`mo`) cleans up and optimizes macOS.
+# mole (`mo`) cleans up macOS.
 [tools]
 mole = "latest"
 
-# fish is the login shell (conf.d/shared.toml). mise's btop is Linux-only,
-# since btop publishes no macOS builds, so Homebrew builds it here. Sign in to
-# Tailscale from its menu bar icon, and open Docker Desktop once to finish its
-# setup. Rex and Try Omarchy aren't casks yet, so they aren't here:
-# docs/mac-mini.md installs them before mise runs.
+# Homebrew holds what doesn't suit mise. Rex and Try Omarchy aren't casks yet,
+# so docs/mac-mini.md installs them by hand.
 [bootstrap.packages]
 "brew:git" = "latest"
 "brew:fish" = "latest"
@@ -30,32 +22,18 @@ mole = "latest"
 "brew-cask:tailscale-app" = "latest"
 "brew-cask:vorssaint" = "latest"
 
-# Hand the casks mise installs to Homebrew, so `brew upgrade` (in `mise run
-# update`) keeps them current with the rest. Casks Homebrew installed stay
-# Homebrew's.
+# Lets `brew upgrade` update the casks mise installs.
 [bootstrap.brew]
 homebrew_metadata = true
 
-# Always on, since the VM runs on this Mac: sleep = 0 keeps it from sleeping
-# on its own (System Settings' "Prevent automatic sleeping when the display is
-# off"), and autorestart starts it up again after a power failure. mise sets
-# only a value that differs, with `sudo pmset -a`. pmset's newer
-# autorestartatconnect isn't documented, so it isn't here, and the settings
-# for a Mac that sleeps, such as powernap, standby and womp, keep their
-# defaults.
+# Always on, since the VM runs here: never sleep, and start up again after a
+# power failure.
 [bootstrap.settings.macos.power]
 sleep = 0
 autorestart = true
 
-# The apps that open at login: the menu bar apps, and Try Omarchy, so the VM,
-# omarchy-vm, starts again once you've logged in, such as after a power
-# failure. Try Omarchy's Skip launcher setting, which docs/omarchy-vm.md turns
-# on, has it start the VM instead of its launcher. Logi Options+ isn't here:
-# it installs a background agent, which starts at login on its own. mise adds
-# the ones that are missing and leaves any others. It doesn't check that an
-# app is there, and a login item macOS refuses stops the run, so each app
-# comes first: Homebrew installs the casks earlier in the same run, and
-# docs/mac-mini.md installs Try Omarchy before mise runs.
+# Opened at login. Try Omarchy starts the VM. Each app has to be installed
+# first, or the run stops.
 [bootstrap.settings.macos.login_items]
 apps = [
   "/Applications/BetterDisplay.app",
@@ -66,29 +44,23 @@ apps = [
   "/Applications/Try Omarchy.app",
 ]
 
-# `mise run update`. Each step stops the update if it fails.
+# `update` in fish. A step that fails stops the update.
 [tasks.update]
 description = "Update Homebrew, mise, this repository and everything they install"
 run = [
 
-  # Homebrew first, so the rest builds on a current system. brew upgrade skips
-  # casks that update themselves, and they do. Not --greedy: Logi Options+
-  # would run its installer with sudo, asking for a password.
+  # Not --greedy: apps that update themselves are left to it.
   "brew update",
   "brew upgrade --no-ask",
 
-  # mise itself, then this repository (a fast-forward only), then the packages
-  # and tools it declares. --prune-dotfiles removes the links to files this
-  # repository no longer has.
+  # mise, this repository, then everything it declares.
   "mise bootstrap --self-update --update --upgrade --prune-dotfiles --yes",
 
-  # gh's extensions, now that mise has upgraded gh.
   "gh extension upgrade --all",
 
-  # Pi's packages. `pi update` alone would update Pi itself, which mise does.
+  # Pi's packages. mise updates Pi itself.
   "pi update --extensions",
 
-  # herdr-core, once the Herdr app has installed it, swaps in the new version
-  # while its terminals keep running.
+  # The Herdr app installs herdr-core.
   "if command -v herdr-core >/dev/null; then herdr-core update; fi",
 ]

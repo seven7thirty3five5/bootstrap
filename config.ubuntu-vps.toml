@@ -1,30 +1,10 @@
-# ubuntu-vps: kurtis-ubuntu-vps, a headless Ubuntu 26.04 dev machine that is
-# reached only over Tailscale. mise reads this file on top of
-# conf.d/shared.toml when miserc.local.toml selects ubuntu-vps.
-#
-# docs/ubuntu-vps.md has the steps before mise: creating the server, named
-# kurtis-ubuntu-vps, then dev, as root. Then dev runs `mise bootstrap`, which
-# applies this file in one run, over the provider's SSH: the docker group,
-# Tailscale, Rex, Docker and herdr-core from their install scripts, the
-# packages, Tailscale's sign-in, files, services, the firewall, dotfiles, swap
-# and the inotify limits, then tools.
+# ubuntu-vps: kurtis-ubuntu-vps, a headless Ubuntu 26.04 dev machine reached
+# only over Tailscale. mise reads this file on top of conf.d/shared.toml.
 
 # Packages --------------------------------------------------------------------
 
-# Tailscale, Rex, Docker and herdr-core, from their own install scripts. mise
-# runs them in its first hook, pre-packages, so that the steps after can count
-# on them: the sign-in below needs Tailscale, and the files and services set
-# up Docker. Each script runs only when its command is missing.
-#
-# Tailscale's, Rex's and Docker's add each one's apt repository and signing
-# key, then install it, and apt upgrades them from then on, in
-# `mise run update`. Rex's also pins apt to its repository, since Ubuntu has
-# an unrelated rex. Rex's services come installed but stopped.
-#
-# herdr-core, the Herdr server, isn't a package: its script puts it in
-# ~/.local/bin, with `hc`, its short name, beside it unless another hc is
-# there, and `herdr-core update`, in `mise run update`, swaps in a new version
-# while its terminals keep running. The script doesn't start it.
+# Apps Ubuntu lacks or keeps old, from their install scripts, which add their
+# apt repositories. They run first, each only if its command is missing.
 [bootstrap.hooks.pre-packages]
 description = "Install Tailscale, Rex, Docker and herdr-core from their install scripts"
 run = '''
@@ -46,14 +26,11 @@ if ! command -v herdr-core >/dev/null; then
 fi
 '''
 
-# Ubuntu 26.04's own fish is 4.2. The fish config uses the Catppuccin themes
-# that first shipped in fish 4.4, so fish comes from the fish project's PPA,
-# whose signing key mise looks up on Launchpad, as add-apt-repository does.
+# Ubuntu's fish is too old for the fish config's theme.
 [bootstrap.apt.sources.fish]
 ppa = "fish-shell/release-4"
 
-# fish is the login shell (conf.d/shared.toml). ufw is the firewall's backend
-# below, and unattended-upgrades installs Ubuntu's security updates every day.
+# unattended-upgrades installs Ubuntu's security updates daily.
 [bootstrap.packages]
 "apt:build-essential" = "latest"
 "apt:git" = "latest"
@@ -64,23 +41,11 @@ ppa = "fish-shell/release-4"
 
 # Tailscale's sign-in ---------------------------------------------------------
 
-# This file turns OpenSSH off and closes the firewall to everything but
-# Tailscale, so the run first signs in to Tailscale, with Tailscale SSH on,
-# the way in from then on. The hook runs right after the packages: after the
-# install scripts, which install Tailscale and start it, and before the
-# files, services and firewall, which close the rest.
-#
-# On the first run, `tailscale status` fails, since the machine isn't signed
-# in yet, so `tailscale up` signs it in as tag:hub, with Tailscale SSH, and
-# waits for you to open the link it prints. If it fails, the run stops before
-# anything closes. Later runs find the machine signed in and skip
-# `tailscale up`, which on a signed-in machine fails unless it repeats every
-# setting changed since. Every run then turns Tailscale SSH on with
-# `tailscale set --ssh`, in case the machine was signed in without it.
-#
-# The hook runs only when the run includes the packages and hooks are on, so
-# until OpenSSH is off, run the whole bootstrap: not `--only`, a part's own
-# `apply`, `--no-hooks`, MISE_NO_HOOKS=1 or safe mode (MISE_SAFE=1).
+# This file turns OpenSSH off, so the run signs in to Tailscale first, with
+# Tailscale SSH on, before the files, services and firewall apply. The first
+# run waits for you to open the link it prints; if the sign-in fails, the run
+# stops before anything closes. Until OpenSSH is off, run the whole bootstrap:
+# `--only` and `--no-hooks` skip this hook.
 [bootstrap.hooks.post-packages]
 description = "Sign in to Tailscale, with Tailscale SSH on"
 run = '''
@@ -92,9 +57,7 @@ sudo tailscale set --ssh
 
 # Root's SSH key --------------------------------------------------------------
 
-# Nobody logs in as root from here on: dev does, over Tailscale SSH or the
-# provider's web console, and uses sudo. So root's SSH key goes. Files come
-# after Tailscale's sign-in, so this waits for it.
+# dev logs in instead, and uses sudo.
 [bootstrap.files."/root/.ssh/authorized_keys"]
 state = "absent"
 
@@ -107,20 +70,14 @@ fs.inotify.max_user_watches = 524288
 fs.inotify.max_user_instances = 1024
 """
 
-# A 4 GiB swap file, which Ubuntu's cloud images don't have, so a build or an
-# agent that runs out of memory slows down instead of being killed. This
-# fstab line turns it on at every boot.
+# 4 GiB of swap, so running out of memory slows things down instead of killing
+# them.
 [bootstrap.files."/etc/fstab"]
 id = "swap"
 block = "/swapfile none swap sw 0 0\n"
 
-# mise has no section that makes a swap file or loads sysctl settings, so a
-# hook does both. It makes the swap file the first time, turns on the swap
-# that fstab lists, and loads the limits above, which would otherwise wait for
-# the next boot. It runs after the files step, which writes both files, and
-# before the tools, the run's biggest installs, so they have the swap.
-# `swapon --all` skips swap that's already on, and loading the same limits
-# again changes nothing.
+# Makes the swap file once, turns it on, and loads the limits above without a
+# reboot. Runs after the files step writes them, before the tools install.
 [bootstrap.hooks.pre-tools]
 description = "Turn on swap, and load the inotify limits"
 run = '''
@@ -135,10 +92,7 @@ sudo sysctl --quiet --load=/etc/sysctl.d/90-inotify.conf
 
 # Docker ----------------------------------------------------------------------
 
-# dev in the docker group, so `docker` runs without sudo, as Docker's
-# post-install steps suggest. The group is as good as root, which dev already
-# is through sudo. mise applies groups and users before the install scripts
-# run, so it makes the group Docker's package would.
+# dev runs docker without sudo.
 [bootstrap.groups.docker]
 system = true
 
@@ -146,14 +100,9 @@ system = true
 group = "dev"
 groups = ["docker"]
 
-# The two Docker defaults this file changes, because each would do harm.
-# Docker publishes a container's ports past ufw, to the whole internet, which
-# undoes the lockdown below, so "ip" publishes them on 127.0.0.1 unless you
-# name another address; docs/ubuntu-vps.md shows how to publish one to the
-# tailnet. And Docker's json-file logs never rotate, so a busy container can
-# fill the disk: the local driver, which Docker's docs recommend, rotates
-# them, keeping about 100 MB per container, compressed. A container keeps the
-# driver it was created with.
+# Docker's published ports get past ufw, so they go on 127.0.0.1 unless you
+# name an address. The local log driver rotates logs, which json-file never
+# does.
 [bootstrap.files."/etc/docker/daemon.json"]
 content = """
 {
@@ -163,9 +112,8 @@ content = """
 """
 notify = ["docker"]
 
-# A reload applies neither setting above, so a change to the file restarts
-# Docker. That stops its containers; those set to restart always or
-# unless-stopped start again.
+# A change to daemon.json restarts Docker, which stops its containers. Those
+# set to restart always or unless-stopped start again.
 [bootstrap.services.docker]
 state = "running"
 on_change = "restart"
@@ -175,10 +123,7 @@ on_change = "restart"
 [bootstrap.services.tailscaled]
 state = "running"
 
-# Tailscale SSH replaces OpenSSH, once the hook above has signed in to
-# Tailscale. The OpenSSH session the first run started in stays connected,
-# since ssh.service uses KillMode=process: keep it until
-# `ssh dev@kurtis-ubuntu-vps` gets in from another machine.
+# Tailscale SSH replaces OpenSSH. The first run's session stays connected.
 [bootstrap.services."ssh.socket"]
 state = "stopped"
 enabled = false
@@ -191,21 +136,17 @@ masked = true
 
 # Firewall --------------------------------------------------------------------
 
-# Incoming traffic only over the tailnet, plus Tailscale's own UDP port for
-# direct connections. Established connections keep working.
+# Only the tailnet, and Tailscale's port for direct connections, get in.
 [bootstrap.linux.firewall]
 backend = "ufw"
 default_incoming = "deny"
 default_outgoing = "allow"
 
-# These rules are the whole policy: drop any rules the provider's image had.
+# These rules replace any the provider's image had.
 exclusive = true
 
-# Over SSH, mise refuses a deny policy unless a rule without an interface
-# covers the session. The first run's OpenSSH session is an established
-# connection, which ufw keeps. Tailscale SSH sessions never pass through this
-# firewall, since tailscaled handles them itself, and the provider's web
-# console is the way in if Tailscale ever fails.
+# Tailscale SSH doesn't pass through this firewall, and ufw keeps the first
+# run's session, so applying it over SSH is safe.
 allow_lockout = true
 
 [[bootstrap.linux.firewall.rules]]
@@ -219,33 +160,24 @@ protocol = "udp"
 
 # Updates ---------------------------------------------------------------------
 
-# `mise run update`. Each step stops the update if it fails. Security updates
-# also install themselves every day (unattended-upgrades).
+# `update` in fish. A step that fails stops the update.
 [tasks.update]
 description = "Update apt's packages, mise, this repository and everything they install"
 run = [
 
-  # full-upgrade also takes updates that need new packages, such as a new
-  # kernel, and upgrades Tailscale, Rex and Docker from their repositories.
-  # confdef and confold keep config files you changed, without asking.
+  # Keeps config files you changed, without asking.
   "sudo apt-get update",
   "sudo env DEBIAN_FRONTEND=noninteractive apt-get full-upgrade -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold",
 
-  # mise itself, then this repository (a fast-forward only), then the packages
-  # and tools it declares. --prune-dotfiles removes the links to files this
-  # repository no longer has.
+  # mise, this repository, then everything it declares.
   "mise bootstrap --self-update --update --upgrade --prune-dotfiles --yes",
 
-  # gh's extensions, now that mise has upgraded gh.
   "gh extension upgrade --all",
 
-  # Pi's packages. `pi update` alone would update Pi itself, which mise does.
+  # Pi's packages. mise updates Pi itself.
   "pi update --extensions",
 
-  # herdr-core swaps in the new version while its terminals keep running.
   "herdr-core update",
 
-  # Last, since any step above can bring something that needs a reboot, such
-  # as a new kernel.
   "if [ -e /var/run/reboot-required ]; then echo 'A reboot finishes this update: sudo reboot'; fi",
 ]

@@ -1,48 +1,34 @@
-# Every machine. This repository is the global mise config (~/.config/mise),
-# so mise reads this file everywhere, then config.<machine>.toml for the
-# machine that miserc.local.toml names (`--save-env` writes it on the first
-# run). A machine's file overrides this one.
-#
-# After changing it, apply it with `mise bootstrap`, or run `mise run update`.
+# Every machine. mise reads this file, then config.<machine>.toml for the
+# machine miserc.local.toml names. Apply a change with `mise bootstrap`.
 # Docs: https://mise.jdx.dev/bootstrap.html
 
-# The mise this repository needs. One older than `hard` stops with an error.
-# One older than `soft` warns, and leaves out what it doesn't know yet, such
-# as the skills [skills] declares below. Omarchy's mise is a pacman package,
-# which comes out some time after mise's own release, so `hard` moves only
-# when a config can't work without a newer mise.
+# A mise older than `hard` stops; one older than `soft` warns and skips what it
+# doesn't know, such as [skills]. Omarchy's mise lags behind, so `hard` stays
+# low.
 min_version = { hard = "2026.11.16", soft = "2026.12.4" }
 
 [settings]
 
-# Dotfile sources live in this repository's dotfiles/ directory.
+# Dotfiles live in this repository's dotfiles/ directory.
 dotfiles.root = "{{ mise_config_dir }}/dotfiles"
 
-# [skills] is experimental, so mise reads it only with this on. mise's other
-# experimental features act only when a config uses them, and no tool here
-# comes from an experimental backend, so nothing else changes.
+# [skills] needs it.
 experimental = true
 
-# mise links the coding agents' skills into ~/.agents/skills, the one folder
-# they all read (below): those [skills] declares, and those a tool ships.
-# auto_sync links them whenever mise installs or upgrades, so `mise bootstrap`
-# and `mise run update` keep them current, and prune removes the link to one
-# that's gone. mise changes only the links it made, never your own skills
-# there.
+# Keep the skills' links current on every install and upgrade, and drop links
+# to skills that are gone.
 skills.auto_sync = true
 skills.prune = true
 
 [tools]
 
-# Runtimes, and the package managers that go with them.
+# Runtimes and their package managers.
 node = "lts"
 python = "latest"
 uv = "latest"
 pnpm = "latest"
 
-# Command-line tools. The fish config sets up starship, fzf (0.48 or newer,
-# for `fzf --fish`), atuin and zoxide, and git signs in to GitHub through gh,
-# as the end of this file sets up.
+# Command-line tools. The fish config sets up starship, fzf, atuin and zoxide.
 gh = "latest"
 starship = "latest"
 fzf = "latest"
@@ -50,8 +36,7 @@ atuin = "latest"
 zoxide = "latest"
 bat = "latest"
 
-# btop publishes Linux builds only, so mise installs it there. Homebrew builds
-# it for the Mac (config.mac-mini.toml).
+# btop has no macOS builds, so the Mac gets it from Homebrew.
 btop = { version = "latest", os = ["linux"] }
 duf = "latest"
 dust = "latest"
@@ -64,118 +49,69 @@ ripgrep = "latest"
 yazi = "latest"
 yq = "latest"
 
-# The editor, EDITOR in the fish config. Not in mise's registry, so it comes
-# straight from the project's GitHub releases.
+# The editor (EDITOR), from its GitHub releases.
 "github:sinelaw/fresh" = "latest"
 
-# Coding agents, which you sign in to by hand as each machine's guide in
-# docs/ lists (antigravity-cli is `agy`).
+# Coding agents (antigravity-cli is `agy`).
 claude = "latest"
 codex = "latest"
 antigravity-cli = "latest"
 pi = "latest"
 
-# Tools for working with the coding agents: worktrunk (`wt`) gives each task
-# its own Git worktree, and hunk is a terminal diff viewer for reviewing their
-# changes. The fish config loads worktrunk's shell integration, so `wt switch`
-# can change directory.
+# For working with the agents: worktrunk (`wt`) gives each task its own Git
+# worktree, and hunk shows their changes.
 worktrunk = "latest"
 hunk = "latest"
 
-# mise updates the coding agents with the rest of the tools (`mise run
-# update`), so their own updaters stay off: DISABLE_AUTOUPDATER for Claude
-# Code, AGY_CLI_DISABLE_AUTO_UPDATE for Antigravity.
+# mise updates the agents, so their own updaters are off.
 [env]
 DISABLE_AUTOUPDATER = "1"
 AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 
-# The coding agents' skills, the same on every machine, each under the name
-# it's linked as. One from GitHub names its repository, and mise fetches the
-# skill's folder, skills/<name> unless `path` names another, from the default
-# branch, or from a `ref` or a release `version`, and `mise run update` moves
-# it to the newest commit those allow. One of your own goes in this
-# repository's skills/<name>/, beside its SKILL.md, and is linked from there,
-# so an edit to it is live, as a dotfile's is:
-#
-#   [skills.<name>]
-#   source = "github:<owner>/<repo>"
-#
-#   [skills.<name>]
-#   source = "path:~/.config/mise/skills/<name>"
-#
-# A skill only one machine needs goes in its config.<machine>.toml instead.
-#
-# worktrunk's two skills come with worktrunk, which mise installs from its
-# release's packslip, so they need no table here. mise links every tool's own
-# skills, and has no setting that leaves one tool's out.
-
-# herdr-core's, from its maker, has the agent ask herdr-core itself for the
-# guide to the version it has.
+# The agents' skills, linked into ~/.agents/skills. worktrunk's come with it.
 [skills.herdr-core]
 source = "github:herdrdev/herdr-core"
 
-# One folder of skills for every agent: ~/.agents/skills, which Codex, Pi and
-# Antigravity read, and mise's own choice once it's there. ~/.claude/skills,
-# which Claude Code reads, is a link to it. mise makes the folder in its files
-# step, ahead of the dotfiles, since it links one only to a source that's
-# there, and ahead of the tools, whose installs link the skills. A real
-# ~/.claude/skills folder stops the run instead: each guide's Skills section
-# shows how to move its skills.
+# One skills folder for every agent: Claude Code's links to the one the others
+# read.
 [bootstrap.directories."~/.agents/skills"]
 
 [dotfiles]
 "~/.claude/skills" = "~/.agents/skills"
 
-# One AGENTS.md for every agent: ~/.agents/AGENTS.md, a dotfile (below), holds
-# the instructions they all follow, in every project. None of them reads it
-# there, so the global file each one does read is a link to it: Claude
-# Code's, Codex's, Antigravity's (in ~/.gemini) and Pi's. `depends` has mise
-# link the dotfiles first, so that ~/.agents/AGENTS.md is there. A real file
-# at one of these paths stops the run instead: each guide's Dotfiles section
-# shows how to move it.
+# One AGENTS.md for every agent: each one's global file links to
+# ~/.agents/AGENTS.md, which `depends` has mise link first.
 "~/.claude/CLAUDE.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 "~/.codex/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 "~/.gemini/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 "~/.pi/agent/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 
-# Dotfiles: every file in dotfiles/shared/ is linked into ~ at the same path,
-# one link per file, and only files committed to Git, never strays such as
-# .DS_Store.
+# Each file in dotfiles/shared/ that Git tracks, linked into ~ at the same
+# path.
 [dotfile_groups.shared]
 manifest = "git"
 
-# fish, from each machine's package manager. mise finds it by name once the
-# packages are installed, adds it to /etc/shells if it's missing, and runs
-# chsh, which asks for your password.
+# fish comes from each machine's package manager.
 [bootstrap.user]
 login_shell = "fish"
 
-# git signs in to GitHub through gh, so no machine needs an SSH key for
-# GitHub. git runs the credential helper its config names, and the one
-# `gh auth login` writes names this gh version's path, which mise removes
-# after it upgrades gh. So git runs gh through mise, which runs whichever gh
-# it has. `-C ~` has mise read only its global config, never the mise.toml of
-# the repository git is working in, which mise refuses until you trust it.
-# The empty value first clears any helper that git's system config names, as
-# gh does. Each machine's guide shows the sign-in, under Sign in.
+# git signs in to GitHub through gh. Running gh through mise keeps the helper
+# working after gh upgrades, and `-C ~` keeps mise out of the repository's own
+# mise.toml.
 [bootstrap.settings.git.credential."https://github.com"]
 helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
 
 [bootstrap.settings.git.credential."https://gist.github.com"]
 helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
 
-# mise has no section for gh's extensions or Pi's packages, so the bootstrap
-# task adds the ones that are missing, with no sign-in. It's a task, not a
-# hook: mise runs a task named bootstrap at the end of every `mise bootstrap`,
-# with its tools on PATH (gh, pi, and the npm Pi installs packages with), and
-# a hook gets only the PATH mise started with, which on the first run has
-# none of them. Each machine's update task updates them.
+# Adds gh's extensions and Pi's packages that are missing. It's a task, not a
+# hook, because it needs mise's tools on PATH.
 [tasks.bootstrap]
 description = "Add gh's extensions and Pi's packages that are missing"
 run = [
   "[ -d ~/.local/share/gh/extensions/gh-dash ] || gh extension install dlvhdr/gh-dash",
   "[ -d ~/.local/share/gh/extensions/gh-stack ] || gh extension install github/gh-stack",
 
-  # pi-web-access lets Pi search and read the web, with no API key.
+  # Lets Pi search and read the web, with no API key.
   "[ -d ~/.pi/agent/npm/node_modules/pi-web-access ] || pi install npm:pi-web-access",
 ]

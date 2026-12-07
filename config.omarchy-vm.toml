@@ -1,31 +1,13 @@
-# omarchy-vm: Omarchy, Arch Linux with the Hyprland desktop, in a Try Omarchy
-# virtual machine on the Mac mini. mise reads this file on top of
-# conf.d/shared.toml when miserc.local.toml selects omarchy-vm.
+# omarchy-vm: Omarchy (Arch Linux) in a Try Omarchy VM on the Mac mini. mise
+# reads this file on top of conf.d/shared.toml. Omarchy owns the system, and
+# this file only adds to it.
 #
-# Omarchy owns the system and its desktop configs, and this file only adds to
-# them. pacman installs what doesn't fit mise.
-#
-# Never run `mise bootstrap --update`, `mise bootstrap --upgrade` or
-# `mise bootstrap packages upgrade` here: they refresh pacman's database, then
-# install or upgrade only the packages below, a partial upgrade Arch doesn't
-# support. `mise run update` runs omarchy-update instead, which upgrades
-# everything.
+# Never run `mise bootstrap --update`, `--upgrade` or `packages upgrade` here:
+# they upgrade only some packages, which Arch doesn't support.
 
-# Rex and herdr-core, from their own install scripts. mise runs them in its
-# first hook, pre-packages, as on the VPS, so that any later step can count
-# on them, and each one only when its command is missing.
-#
-# Rex isn't a pacman line: mise installs only from repositories pacman already
-# reads, and adding Rex's means trusting its signing key and refreshing its
-# package list alone, so that nothing else upgrades. Rex's script does exactly
-# that, and omarchy-update upgrades Rex from then on. `omarchy refresh pacman`
-# and `omarchy channel set` drop that repository again: docs/omarchy-vm.md
-# shows how to add it back. Rex's services come installed but stopped.
-#
-# herdr-core, the Herdr server, isn't a package: its script puts it in
-# ~/.local/bin, with `hc`, its short name, beside it unless another hc is
-# there, and `herdr-core update`, in `mise run update`, swaps in a new version
-# while its terminals keep running. The script doesn't start it.
+# Rex and herdr-core aren't in Arch's repositories, so their install scripts
+# run first, each only if its command is missing. Rex's adds its own pacman
+# repository.
 [bootstrap.hooks.pre-packages]
 description = "Install Rex and herdr-core from their install scripts"
 run = '''
@@ -39,12 +21,8 @@ if ! command -v herdr-core >/dev/null; then
 fi
 '''
 
-# fish is the login shell (conf.d/shared.toml). Tailscale is a package in
-# Arch's own repositories, which Tailscale's instructions for Arch install, so
-# unlike on the VPS it needs no install script, and omarchy-update upgrades it
-# with the rest of the system. Sign in to it as tag:vm, as docs/omarchy-vm.md
-# shows. Docker comes with Omarchy, which installs and starts it, so it isn't
-# here.
+# Arch keeps Tailscale current, so it's a package here. Docker comes with
+# Omarchy.
 [bootstrap.packages]
 "pacman:fish" = "latest"
 "pacman:git" = "latest"
@@ -53,52 +31,38 @@ fi
 [bootstrap.services.tailscaled]
 state = "running"
 
-# Omarchy's firewall (UFW, denying incoming connections except LocalSend's and
-# Docker's DNS) stays as it is: without `exclusive`, mise only adds its own
-# rules.
+# Adds a rule to Omarchy's firewall, and keeps its own.
 [bootstrap.linux.firewall]
 backend = "ufw"
 
-# Over SSH, mise refuses a deny policy unless a rule without an interface
-# covers the session. Tailscale SSH sessions never pass through this firewall,
-# since tailscaled handles them itself, so `mise run update` over Tailscale SSH
-# is safe.
+# Tailscale SSH doesn't pass through this firewall, so applying it over SSH is
+# safe.
 allow_lockout = true
 
-# Tailnet traffic, such as a dev server here that the Mac opens. Tailscale SSH
-# doesn't need it. The tailnet policy decides who gets through.
+# Lets the tailnet in, such as the Mac opening a dev server here.
 [[bootstrap.linux.firewall.rules]]
 name = "tailnet"
 interface = "tailscale0"
 
-# `mise run update`. Each step stops the update if it fails.
+# `update` in fish. A step that fails stops the update.
 [tasks.update]
 description = "Update Omarchy, then this repository, the tools it declares and herdr-core"
 run = [
 
-  # The whole system at once, as Arch requires: Omarchy, its packages (mise,
-  # Tailscale, Docker and Rex among them) and its migrations. It takes a
-  # snapshot first, so you can roll back from the boot menu. -y skips its
-  # confirmation.
+  # The whole system at once, as Arch requires, after a snapshot.
   "omarchy-update -y",
 
-  # This repository, a fast-forward only. `mise bootstrap --update` pulls it
-  # elsewhere, but it would also refresh pacman's package lists.
+  # This repository, without the pacman refresh `mise bootstrap --update` does.
   "git -C '{{ mise_config_dir }}' pull --ff-only",
 
-  # What `mise bootstrap --upgrade` does elsewhere, without touching pacman:
-  # every tool at its newest version, then what the config declares that this
-  # VM lacks. --prune-dotfiles removes the links to files this repository no
-  # longer has.
+  # Every tool at its newest version, then the rest of the config.
   "mise upgrade --yes",
   "mise bootstrap --prune-dotfiles --yes",
 
-  # gh's extensions, now that mise has upgraded gh.
   "gh extension upgrade --all",
 
-  # Pi's packages. `pi update` alone would update Pi itself, which mise does.
+  # Pi's packages. mise updates Pi itself.
   "pi update --extensions",
 
-  # herdr-core swaps in the new version while its terminals keep running.
   "herdr-core update",
 ]
