@@ -17,9 +17,11 @@ addresses.
 - **An environment variable every shell needs** goes in that machine's
   `~/.config/mise/config.local.toml`, under `[env]`: mise reads it, and Git
   ignores `*.local.toml`. A guide step says to create it.
-- mise's own secrets support, https://mise.jdx.dev/environments/secrets/,
-  isn't used. Suggest it if a secret has to reach every machine, and ask
-  first.
+- mise has two ways to handle secrets, neither used here yet: secret inputs,
+  https://mise.jdx.dev/bootstrap/secrets.html, which write a key into a file
+  from a prompt (`--prompt-secrets`) or the environment and never store it,
+  and encrypted `[env]` secrets, https://mise.jdx.dev/environments/secrets/.
+  Suggest one if a key has to reach every machine, and ask first.
 
 ## Handling one
 

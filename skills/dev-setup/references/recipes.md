@@ -68,7 +68,8 @@ btop = { version = "latest", os = ["linux"] }
 - After removing one, the user uninstalls it: `brew uninstall`,
   `sudo pacman -Rns` or `sudo apt remove`.
 - Update the machine's What it gets.
-- Docs: https://mise.jdx.dev/bootstrap/packages/
+- Docs: https://mise.jdx.dev/bootstrap/packages/, which links each package
+  manager's page, such as https://mise.jdx.dev/bootstrap/packages/apt.html
 
 ## Apps from their install scripts
 
@@ -122,7 +123,8 @@ autorestart = true
   Leave out apps that start themselves at login, as Logi Options+ does.
 - The run asks before changing power settings and login items, and the
   guide's bootstrap step says to answer yes.
-- Docs: https://mise.jdx.dev/bootstrap/settings-plugins.html
+- Docs: https://mise.jdx.dev/bootstrap/macos-defaults.html, for login items,
+  and https://mise.jdx.dev/bootstrap/macos-host.html, for power
 
 ## Skills
 
@@ -260,8 +262,9 @@ state = "absent"
 - Users and groups are `[bootstrap.users.<name>]` and
   `[bootstrap.groups.<name>]`, as the VPS's docker group is.
 - Keep the VPS's OpenSSH units masked.
-- Docs: https://mise.jdx.dev/bootstrap.html and
-  https://mise.jdx.dev/bootstrap/services.html
+- Docs: https://mise.jdx.dev/bootstrap/files.html,
+  https://mise.jdx.dev/bootstrap/services.html and
+  https://mise.jdx.dev/bootstrap/accounts.html
 
 ## The firewall
 
@@ -278,7 +281,7 @@ protocol = "tcp"
   `ufw allow` by hand doesn't last. Open a port to the internet only when the
   user asks, and say in the pull request that it's public.
 - On the VM, the config adds to Omarchy's own rules.
-- Docs: https://mise.jdx.dev/bootstrap.html
+- Docs: https://mise.jdx.dev/bootstrap/firewall.html
 
 ## git's settings
 
@@ -294,7 +297,7 @@ helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
   name one gh version's path.
 - git's name and email are a guide step, from the user's GitHub account,
   since they're personal.
-- Docs: https://mise.jdx.dev/bootstrap/settings-plugins.html
+- Docs: https://mise.jdx.dev/bootstrap/git-config.html
 
 ## Hooks
 

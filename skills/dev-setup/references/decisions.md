@@ -1,7 +1,7 @@
 # Decisions
 
 What's been decided, and why. Don't reverse one unasked: if a request would,
-say which and ask first.
+say which and ask first. A change that makes a new decision adds it here.
 
 ## The repository
 

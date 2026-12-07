@@ -141,9 +141,9 @@ its mise docs and what else to update.
 4. **Check mise's docs** for each key, flag and command you write, as
    [mise moves fast](#mise-moves-fast) says.
 
-5. **Make the change** in the configs, then in README.md and each guide
-   wherever they describe it: search them for the names you touched. Write it
-   [the way the rest is written](#write-it-like-the-rest).
+5. **Make the change** in the configs, then in README.md, each guide and this
+   skill wherever they describe it: search them for the names you touched.
+   Write it [the way the rest is written](#write-it-like-the-rest).
 
 6. **[Check it](#check-it)**, and fix what fails.
 
@@ -200,8 +200,10 @@ request.
 - **Guides** number their steps in the order the user runs them, numbering on
   across subsections, with each quirk at its step. Every guide has the same
   sections.
-- **README.md and the guides** stay in step with the configs: what each
-  machine gets, where its updates come from, and the layout.
+- **README.md, the guides and this skill** stay in step with the configs.
+  README.md has what each machine gets, where its updates come from, and the
+  layout. A new choice that a later change could undo by accident goes in
+  [references/decisions.md](references/decisions.md), with its reason.
 - **Prose** is short and plain, wrapped at about 80 columns. Tables and the
   README's layout block may run longer.
 - **Commands** are called by name, never by path, and herdr-core as
@@ -218,9 +220,9 @@ the installed mise is what runs. The config has to work on the oldest mise its
 
 - Bootstrap, and the order a run takes: https://mise.jdx.dev/bootstrap.html
   (#how-it-runs). Its flags: https://mise.jdx.dev/cli/bootstrap.html
-- Packages: https://mise.jdx.dev/bootstrap/packages/. Services:
-  https://mise.jdx.dev/bootstrap/services.html. macOS and git settings:
-  https://mise.jdx.dev/bootstrap/settings-plugins.html
+- Each part a run applies, such as packages, files or the firewall, has a
+  page of its own, which its recipe in
+  [references/recipes.md](references/recipes.md) links.
 - Tools: https://mise.jdx.dev/dev-tools/, their backends:
   https://mise.jdx.dev/dev-tools/backends/, and the registry:
   https://mise.jdx.dev/registry.html
