@@ -32,8 +32,8 @@ homebrew_metadata = true
 sleep = 0
 autorestart = true
 
-# Opened at login. Try Omarchy starts the VM. Each app has to be installed
-# first, or the run stops.
+# Opened at login. Try Omarchy starts the VM. Logi Options+ isn't here: it
+# starts itself. Each app has to be installed first, or the run stops.
 [bootstrap.settings.macos.login_items]
 apps = [
   "/Applications/BetterDisplay.app",

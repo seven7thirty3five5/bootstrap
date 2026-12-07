@@ -4,7 +4,8 @@
 # Packages --------------------------------------------------------------------
 
 # Apps Ubuntu lacks or keeps old, from their install scripts, which add their
-# apt repositories. They run first, each only if its command is missing.
+# apt repositories. They run first, each only if its command is missing. Each
+# script is downloaded before it runs, since a hook doesn't set pipefail.
 [bootstrap.hooks.pre-packages]
 description = "Install Tailscale, Rex, Docker and herdr-core from their install scripts"
 run = '''

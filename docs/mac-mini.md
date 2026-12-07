@@ -32,76 +32,62 @@ In Terminal, as yourself.
 
 ### Run mise
 
-1. If this Mac has had mise, fish or the coding agents before, move their
-   configs aside, since mise won't replace them. On a new Mac this does
-   nothing.
-
-   ```sh
-   for f in ~/.config/mise ~/.config/fish ~/.agents/AGENTS.md \
-     ~/.claude/CLAUDE.md ~/.claude/skills ~/.codex/AGENTS.md \
-     ~/.gemini/AGENTS.md ~/.pi/agent/AGENTS.md; do
-     test -e "$f" && mv "$f" "$f.old"
-   done
-   ```
-
-   To keep anything from them, add it to this repository afterwards, with
-   [Change it](#change-it).
-
-2. Install Homebrew. Skip the **Next steps** it prints: fish's config puts
+1. Install Homebrew. Skip the **Next steps** it prints: fish's config puts
    Homebrew on `PATH`.
 
    ```sh
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
-3. Install mise. Skip the activation line it suggests: fish's config
+2. Install mise. Skip the activation line it suggests: fish's config
    activates it.
 
    ```sh
    curl -fsSL https://mise.run | sh
    ```
 
-4. Install Rex and Try Omarchy from their own sites, into Applications. Try
+3. Install Rex and Try Omarchy from their own sites, into Applications. Try
    Omarchy has to be there before the next step, which adds it to the login
    items.
 
-5. Run the bootstrap. Answer yes when it asks to change the power settings
-   and login items, and give sudo and chsh your password.
+4. Run the bootstrap. It replaces any file already where a dotfile goes.
+   Answer yes when it asks to change the power settings and login items, and
+   give sudo and chsh your password.
 
    ```sh
-   ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env
+   ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env --force-dotfiles
    ```
 
    If it stops, fix what it reports and run it again.
 
 ### Finish what mise can't
 
-6. Open Tailscale, allow its system extension and VPN configuration, and sign
+5. Open Tailscale, allow its system extension and VPN configuration, and sign
    in from its menu bar icon.
 
-7. Open Docker Desktop and accept its terms. `docker` works only while it's
+6. Open Docker Desktop and accept its terms. `docker` works only while it's
    running.
 
-8. Log out and back in, so terminals start fish. Quit Try Omarchy until
+7. Log out and back in, so terminals start fish. Quit Try Omarchy until
    [omarchy-vm](omarchy-vm.md) is set up.
 
 ### Sign in
 
-9. Sign in to GitHub. When it asks whether to authenticate Git with your
+8. Sign in to GitHub. When it asks whether to authenticate Git with your
    GitHub credentials, answer **no**: git already signs in through gh.
 
    ```sh
    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
    ```
 
-10. Set git's name and email from your GitHub account:
+9. Set git's name and email from your GitHub account:
 
-    ```sh
-    git config --global user.name "$(gh api user --jq '.name // .login')"
-    git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
-    ```
+   ```sh
+   git config --global user.name "$(gh api user --jq '.name // .login')"
+   git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+   ```
 
-11. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
+10. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
     (`/login`, then Ctrl-D).
 
@@ -110,13 +96,13 @@ In Terminal, as yourself.
 The Tailscale app can't serve Tailscale SSH, so your phone uses plain SSH over
 the tailnet.
 
-12. Turn on **Remote Login**, in System Settings → General → Sharing.
+11. Turn on **Remote Login**, in System Settings → General → Sharing.
 
-13. Make a key in your phone's SSH app, copy its public key to the Mac, and
+12. Make a key in your phone's SSH app, copy its public key to the Mac, and
     add it:
 
     ```sh
-    add-key '<public key>'
+    mkdir -p ~/.ssh && echo '<public key>' >> ~/.ssh/authorized_keys
     ```
 
     Then connect from the app to your user, at the Mac's tailnet name.
@@ -143,65 +129,10 @@ expiry** for it on the Tailscale admin console's **Machines** page.
 
 ## Change it
 
-The repository is a Git checkout at `~/.config/mise`, and `main` takes pull
-requests only. A coding agent can make a change for you: run `/dev-setup` in
-it with what you want (`$dev-setup` in Codex, `/skill:dev-setup` in Pi). It
-makes the branch, the change and the pull request, and tells you how to apply
-it and merge it. To make one yourself:
-
-1. Start a branch from GitHub's `main`:
-
-   ```sh
-   cd ~/.config/mise
-   git switch main
-   git pull --ff-only
-   git switch -c add-ripgrep
-   ```
-
-2. Make the change. [What to edit](#what-to-edit) is below.
-
-3. Stage it, since mise links only staged dotfiles, and apply it here:
-
-   ```sh
-   git add -A
-   mise bootstrap
-   ```
-
-4. Commit, push and open a pull request:
-
-   ```sh
-   git commit -m "Add ripgrep"
-   git push -u origin HEAD
-   gh pr create --fill
-   ```
-
-5. Merge once CI passes, which switches the checkout back to `main`. If gh
-   says no checks were reported, CI hasn't started yet: run it again.
-
-   ```sh
-   gh pr checks --watch && gh pr merge --squash --delete-branch
-   ```
-
-The other machines get the change at their next `update`.
-
-### What to edit
-
-- **Every machine:** `conf.d/shared.toml` and `dotfiles/shared/`. **This Mac
-  only:** `config.mac-mini.toml`.
-- **Tools:** a line in `[tools]`, such as `ripgrep = "latest"`. After removing
-  one, `mise prune` deletes it.
-- **Homebrew packages and apps:** a `"brew:<formula>"` or `"brew-cask:<app>"`
-  line in `[bootstrap.packages]`. After removing one, `brew uninstall` it.
-- **Skills:** a `[skills.<name>]` table, with
-  `source = "github:<owner>/<repo>"`.
-- **gh's extensions and Pi's packages:** a line in the `bootstrap` task in
-  `conf.d/shared.toml`.
-- **Dotfiles:** files in `dotfiles/shared/`, at their path under `~`. After
-  removing one, apply with `mise bootstrap --prune-dotfiles`.
-- **Just this Mac, outside Git:** `mise use -g <tool>`.
-
-[The dev-setup skill](../skills/dev-setup/SKILL.md) has the rules a change
-follows.
+Use the [dev-setup skill](../skills/dev-setup/SKILL.md): in a coding agent,
+run `/dev-setup` with what you want (`$dev-setup` in Codex, `/skill:dev-setup`
+in Pi). It makes the change on a branch and opens a pull request that says how
+to try it here, merge it, and finish it on the other machines.
 
 ## Check on it
 

@@ -22,8 +22,11 @@ others are, lowercase and hyphenated, for what it is: `mac-mini`,
    Notes. Its bootstrap step runs:
 
    ```sh
-   mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env
+   mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env --force-dotfiles
    ```
+
+   To try the machine before merging, the pull request says to adopt the
+   branch instead: `--adopt 'seven7thirty3five5/bootstrap?ref=<branch>'`.
 
 3. **A Tailscale tag**, such as `tag:<role>`. Its sign-in step says to add the
    tag to the tailnet policy in the Tailscale admin console if the sign-in

@@ -58,7 +58,7 @@ Set up [the Mac](mac-mini.md#set-it-up) first.
    Tailscale sign-in, but can still close OpenSSH.
 
    ```sh
-   ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E ubuntu-vps --save-env
+   ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E ubuntu-vps --save-env --force-dotfiles
    ```
 
    It waits for you to open Tailscale's sign-in link on the Mac. If it refuses
@@ -162,78 +162,10 @@ If a sign-in stops working, run its step from [Sign in](#sign-in) again.
 
 ## Change it
 
-The repository is a Git checkout at `~/.config/mise`, and `main` takes pull
-requests only. A coding agent can make a change for you: run `/dev-setup` in
-it with what you want (`$dev-setup` in Codex, `/skill:dev-setup` in Pi). It
-makes the branch, the change and the pull request, and tells you how to apply
-it and merge it. To make one yourself:
-
-1. Start a branch from GitHub's `main`:
-
-   ```sh
-   cd ~/.config/mise
-   git switch main
-   git pull --ff-only
-   git switch -c add-ripgrep
-   ```
-
-2. Make the change. [What to edit](#what-to-edit) is below.
-
-3. Stage it, since mise links only staged dotfiles, and apply it here:
-
-   ```sh
-   git add -A
-   mise bootstrap
-   ```
-
-4. Commit, push and open a pull request:
-
-   ```sh
-   git commit -m "Add ripgrep"
-   git push -u origin HEAD
-   gh pr create --fill
-   ```
-
-5. Merge once CI passes, which switches the checkout back to `main`. If gh
-   says no checks were reported, CI hasn't started yet: run it again.
-
-   ```sh
-   gh pr checks --watch && gh pr merge --squash --delete-branch
-   ```
-
-The other machines get the change at their next `update`.
-
-### What to edit
-
-- **Every machine:** `conf.d/shared.toml` and `dotfiles/shared/`. **This VPS
-  only:** `config.ubuntu-vps.toml`.
-- **Tools:** a line in `[tools]`, such as `ripgrep = "latest"`. After removing
-  one, `mise prune` deletes it.
-- **apt packages:** an `"apt:<package>"` line in `[bootstrap.packages]`. After
-  removing one, `sudo apt remove` it.
-- **An app from its install script:** a block in the `pre-packages` hook, like
-  Tailscale's, which runs it only when `command -v` doesn't find the app.
-- **Skills:** a `[skills.<name>]` table, with
-  `source = "github:<owner>/<repo>"`.
-- **gh's extensions and Pi's packages:** a line in the `bootstrap` task in
-  `conf.d/shared.toml`.
-- **Dotfiles:** files in `dotfiles/shared/`, at their path under `~`. After
-  removing one, apply with `mise bootstrap --prune-dotfiles`.
-- **Just this VPS, outside Git:** `mise use -g <tool>`.
-- **The firewall:** the config's rules replace all others, so a `ufw allow`
-  doesn't last. The tailnet already gets in. To open a port to the internet,
-  add a rule:
-
-  ```toml
-  [[bootstrap.linux.firewall.rules]]
-  name = "https"
-  port = 443
-  protocol = "tcp"
-  ```
-
-Don't unmask OpenSSH, and keep the hook that signs in to Tailscale ahead of
-the files, services and firewall. [The dev-setup
-skill](../skills/dev-setup/SKILL.md) has the rules a change follows.
+Use the [dev-setup skill](../skills/dev-setup/SKILL.md): in a coding agent,
+run `/dev-setup` with what you want (`$dev-setup` in Codex, `/skill:dev-setup`
+in Pi). It makes the change on a branch and opens a pull request that says how
+to try it here, merge it, and finish it on the other machines.
 
 ## Check on it
 

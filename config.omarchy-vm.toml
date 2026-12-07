@@ -7,7 +7,8 @@
 
 # Rex and herdr-core aren't in Arch's repositories, so their install scripts
 # run first, each only if its command is missing. Rex's adds its own pacman
-# repository.
+# repository. Each script is downloaded before it runs, since a hook doesn't
+# set pipefail.
 [bootstrap.hooks.pre-packages]
 description = "Install Rex and herdr-core from their install scripts"
 run = '''
@@ -22,7 +23,8 @@ fi
 '''
 
 # Arch keeps Tailscale current, so it's a package here. Docker comes with
-# Omarchy.
+# Omarchy. mise doesn't refresh pacman's package lists, so run
+# `omarchy-update` before applying a new package.
 [bootstrap.packages]
 "pacman:fish" = "latest"
 "pacman:git" = "latest"

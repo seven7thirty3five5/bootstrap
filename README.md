@@ -19,13 +19,14 @@ changing it and rebuilding it.
 On each machine, mise's part of the setup is one command:
 
 ```sh
-mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env
+mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env --force-dotfiles
 ```
 
 It clones this repository to `~/.config/mise`, and applies
 [`conf.d/shared.toml`](conf.d/shared.toml), which every machine shares, and the
 machine's `config.<machine>.toml`. `--save-env` remembers the machine, so from
-then on `mise bootstrap` alone applies the config again.
+then on `mise bootstrap` alone applies the config again. `--force-dotfiles`
+replaces any file already where a dotfile goes.
 
 The checkout stays live, and the dotfiles in `~` are links into
 [`dotfiles/shared/`](dotfiles/shared), so an edit to one is an edit to this
@@ -88,7 +89,7 @@ repository.
 ├── config.mac-mini.toml     # Homebrew packages and apps, power settings, login items, updates
 ├── config.omarchy-vm.toml   # install scripts, pacman packages, Tailscale, a firewall rule, updates
 ├── config.ubuntu-vps.toml   # install scripts, apt packages, Tailscale's sign-in, the lockdown, swap, updates
-├── dotfiles/shared/         # linked into ~ on every machine: fish's config and functions, the agents' AGENTS.md
+├── dotfiles/shared/         # linked into ~ on every machine: fish's config, the agents' AGENTS.md
 ├── docs/                    # a guide for each machine
 ├── skills/dev-setup/        # /dev-setup: how a coding agent changes this repository
 └── .github/workflows/ci.yml # one lint job

@@ -31,47 +31,33 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 1. In Try Omarchy, on the Mac, create the VM with **Skip launcher** on, so it
    starts at login. Go through Omarchy's setup, and open a terminal.
 
-2. If the VM has had mise, fish or the coding agents before, move their
-   configs aside, since mise won't replace them. On a new VM this does
-   nothing.
-
-   ```sh
-   for f in ~/.config/mise ~/.config/fish ~/.agents/AGENTS.md \
-     ~/.claude/CLAUDE.md ~/.claude/skills ~/.codex/AGENTS.md \
-     ~/.gemini/AGENTS.md ~/.pi/agent/AGENTS.md; do
-     test -e "$f" && mv "$f" "$f.old"
-   done
-   ```
-
-   To keep anything from them, add it to this repository afterwards, with
-   [Change it](#change-it).
-
-3. Update Omarchy, since the config needs a recent mise:
+2. Update Omarchy, since the config needs a recent mise:
 
    ```sh
    omarchy-update
    ```
 
-4. Restart with `sudo reboot`, unless the update just did, so Tailscale's
+3. Restart with `sudo reboot`, unless the update just did, so Tailscale's
    kernel module can load.
 
-5. Run the bootstrap, and give sudo and chsh your password:
+4. Run the bootstrap. It replaces any file already where a dotfile goes. Give
+   sudo and chsh your password.
 
    ```sh
-   mise bootstrap --adopt seven7thirty3five5/bootstrap -E omarchy-vm --save-env
+   mise bootstrap --adopt seven7thirty3five5/bootstrap -E omarchy-vm --save-env --force-dotfiles
    ```
 
    If it stops, fix what it reports and run it again.
 
 ### Finish what mise can't
 
-6. Switch Omarchy to its Catppuccin theme, to match fish's:
+5. Switch Omarchy to its Catppuccin theme, to match fish's:
 
    ```sh
    omarchy-theme-set catppuccin
    ```
 
-7. Sign in to Tailscale, with Tailscale SSH, and open the link it prints. If it
+6. Sign in to Tailscale, with Tailscale SSH, and open the link it prints. If it
    refuses the tag, add `tag:vm` to the tailnet policy in the Tailscale admin
    console, and run it again.
 
@@ -79,9 +65,9 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
    sudo tailscale up --ssh --advertise-tags=tag:vm
    ```
 
-8. Restart again with `sudo reboot`, so terminals start fish.
+7. Restart again with `sudo reboot`, so terminals start fish.
 
-9. From the Mac, check that you can get in, at the VM's name in
+8. From the Mac, check that you can get in, at the VM's name in
    `tailscale status`:
 
    ```sh
@@ -90,21 +76,21 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 
 ### Sign in
 
-10. Sign in to GitHub. When it asks whether to authenticate Git with your
-    GitHub credentials, answer **no**: git already signs in through gh.
+9. Sign in to GitHub. When it asks whether to authenticate Git with your
+   GitHub credentials, answer **no**: git already signs in through gh.
 
-    ```sh
-    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
-    ```
+   ```sh
+   gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+   ```
 
-11. Set git's name and email from your GitHub account:
+10. Set git's name and email from your GitHub account:
 
     ```sh
     git config --global user.name "$(gh api user --jq '.name // .login')"
     git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
     ```
 
-12. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
+11. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
     (`/login`, then Ctrl-D).
 
@@ -138,68 +124,10 @@ If a sign-in stops working, run its step from [Sign in](#sign-in) again.
 
 ## Change it
 
-The repository is a Git checkout at `~/.config/mise`, and `main` takes pull
-requests only. A coding agent can make a change for you: run `/dev-setup` in
-it with what you want (`$dev-setup` in Codex, `/skill:dev-setup` in Pi). It
-makes the branch, the change and the pull request, and tells you how to apply
-it and merge it. To make one yourself:
-
-1. Start a branch from GitHub's `main`:
-
-   ```sh
-   cd ~/.config/mise
-   git switch main
-   git pull --ff-only
-   git switch -c add-ripgrep
-   ```
-
-2. Make the change. [What to edit](#what-to-edit) is below.
-
-3. Stage it, since mise links only staged dotfiles, and apply it here:
-
-   ```sh
-   git add -A
-   mise bootstrap
-   ```
-
-4. Commit, push and open a pull request:
-
-   ```sh
-   git commit -m "Add ripgrep"
-   git push -u origin HEAD
-   gh pr create --fill
-   ```
-
-5. Merge once CI passes, which switches the checkout back to `main`. If gh
-   says no checks were reported, CI hasn't started yet: run it again.
-
-   ```sh
-   gh pr checks --watch && gh pr merge --squash --delete-branch
-   ```
-
-The other machines get the change at their next `update`.
-
-### What to edit
-
-- **Every machine:** `conf.d/shared.toml` and `dotfiles/shared/`. **This VM
-  only:** `config.omarchy-vm.toml`.
-- **Tools:** a line in `[tools]`, such as `ripgrep = "latest"`. After removing
-  one, `mise prune` deletes it.
-- **pacman packages:** a `"pacman:<package>"` line in `[bootstrap.packages]`.
-  Run `omarchy-update` before applying it, since mise doesn't refresh pacman's
-  package lists. After removing one, `sudo pacman -Rns` it.
-- **Skills:** a `[skills.<name>]` table, with
-  `source = "github:<owner>/<repo>"`.
-- **gh's extensions and Pi's packages:** a line in the `bootstrap` task in
-  `conf.d/shared.toml`.
-- **Dotfiles:** files in `dotfiles/shared/`, at their path under `~`. After
-  removing one, apply with `mise bootstrap --prune-dotfiles`.
-- **Just this VM, outside Git:** `mise use -g <tool>`.
-- **Omarchy's own configs**, such as Hyprland's, stay Omarchy's: change them
-  with its menu.
-
-[The dev-setup skill](../skills/dev-setup/SKILL.md) has the rules a change
-follows.
+Use the [dev-setup skill](../skills/dev-setup/SKILL.md): in a coding agent,
+run `/dev-setup` with what you want (`$dev-setup` in Codex, `/skill:dev-setup`
+in Pi). It makes the change on a branch and opens a pull request that says how
+to try it here, merge it, and finish it on the other machines.
 
 ## Check on it
 

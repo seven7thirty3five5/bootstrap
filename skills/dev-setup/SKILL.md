@@ -51,8 +51,7 @@ uniform as you found them.
   their makers' scripts, and on the VPS, signing in to Tailscale and turning
   on swap. Each is a few guarded lines, with a comment saying why it runs at
   that point. Don't put long bash in a config: move the imperative part to a
-  step in the guide, or, if the user runs it again and again, to a fish
-  function in `dotfiles/shared/.config/fish/functions/`, as `add-key` is.
+  numbered step in the guide.
 - **Configure less.** Use each app's own installer and defaults. Change a
   default only when it does harm, as Docker publishing ports past the VPS's
   firewall would.
@@ -94,8 +93,9 @@ uniform as you found them.
   what should happen once.
 - **Nothing private.** No secrets, tokens, email addresses, IP addresses or
   tailnet names, and nothing personal beyond the machine names and the GitHub
-  URL. Paths use `~` or `$HOME`. [references/secrets.md](references/secrets.md)
-  says where a secret goes instead.
+  URL. Paths use `~` or `$HOME`. This repository handles no secrets: if a
+  request comes with one, keep it out, and tell the user where it goes on the
+  machine instead, such as the app's own config.
 - **Edit the configs by hand.** `mise use -g` writes `config.toml`, which,
   like `*.local.toml`, belongs to one machine and stays out of Git: use it
   only for what the user wants on one machine alone.
@@ -112,11 +112,10 @@ uniform as you found them.
 | A skill | `[skills.<name>]`, and the user's own in `skills/<name>/` |
 | A dotfile | its file in `dotfiles/shared/`, the same on every machine |
 | gh's extensions, Pi's packages | a line in the `bootstrap` task |
-| An update | the machine's `update` task |
+| An update, or a chore to repeat, such as a cleanup | one line in the machine's `update` task, not a timer or a service |
 | What the user does by hand | a numbered step in the machine's guide |
 
-[references/recipes.md](references/recipes.md) shows how each is written, with
-its mise docs and what else to update.
+The code is the spec: write each the way the configs already do.
 
 ## Make the change
 
@@ -132,11 +131,9 @@ its mise docs and what else to update.
    ```
 
 3. **Read first:** the files you'll change, the guide of each machine the
-   change affects, and the [recipe](references/recipes.md) for this kind of
-   change. For a new machine, follow
-   [references/new-machine.md](references/new-machine.md). Before changing how
-   something is installed or set up, check
-   [references/decisions.md](references/decisions.md).
+   change affects, and [references/decisions.md](references/decisions.md),
+   for choices the code can't show. For a new machine, follow
+   [references/new-machine.md](references/new-machine.md).
 
 4. **Check mise's docs** for each key, flag and command you write, as
    [mise moves fast](#mise-moves-fast) says.
@@ -202,7 +199,7 @@ request.
   sections.
 - **README.md, the guides and this skill** stay in step with the configs.
   README.md has what each machine gets, where its updates come from, and the
-  layout. A new choice that a later change could undo by accident goes in
+  layout. A new choice that the code can't show goes in
   [references/decisions.md](references/decisions.md), with its reason.
 - **Prose** is short and plain, wrapped at about 80 columns. Tables and the
   README's layout block may run longer.
@@ -212,31 +209,12 @@ request.
 ## mise moves fast
 
 mise releases often, and its bootstrap, dotfiles and skills features are new
-and still changing, so don't write a key, flag or command from memory. Check
-its page in the docs, and what the installed mise says: `mise --version`, and
-`mise help <command>`, such as `mise help bootstrap`. Where they disagree,
-the installed mise is what runs. The config has to work on the oldest mise its
-`min_version` allows, and Omarchy's lags behind.
-
-- Bootstrap, and the order a run takes: https://mise.jdx.dev/bootstrap.html
-  (#how-it-runs). Its flags: https://mise.jdx.dev/cli/bootstrap.html
-- Each part a run applies, such as packages, files or the firewall, has a
-  page of its own, which its recipe in
-  [references/recipes.md](references/recipes.md) links.
-- Tools: https://mise.jdx.dev/dev-tools/, their backends:
-  https://mise.jdx.dev/dev-tools/backends/, and the registry:
-  https://mise.jdx.dev/registry.html
-- Skills: https://mise.jdx.dev/dev-tools/packslip-resources.html#declared-skills
-- Dotfiles: https://mise.jdx.dev/dotfiles.html and
-  https://mise.jdx.dev/dotfiles/reference.html
-- Tasks: https://mise.jdx.dev/tasks/ and
-  https://mise.jdx.dev/tasks/task-configuration.html
-- Config files, `conf.d` and settings: https://mise.jdx.dev/configuration.html
-  and https://mise.jdx.dev/configuration/settings.html. `-E` environments:
-  https://mise.jdx.dev/configuration/environments.html
-- Every command: https://mise.jdx.dev/cli/
-- The schema CI checks against: https://mise.jdx.dev/schema/mise.json
-- What each release changed: https://github.com/jdx/mise/releases
+and still changing, so don't write a key, flag or command from memory. Find
+its page through https://mise.jdx.dev/llms.txt, which lists every page of
+mise's docs with what it covers, and check what the installed mise says:
+`mise --version`, and `mise help <command>`, such as `mise help bootstrap`.
+Where they disagree, the installed mise is what runs. The config has to work
+on the oldest mise its `min_version` allows, and Omarchy's lags behind.
 
 ## The pull request
 
@@ -261,19 +239,16 @@ once CI passes". The body:
 - **Merge it** once CI passes, from that checkout, which switches it back to
   `main`: `gh pr checks --watch && gh pr merge --squash --delete-branch`.
 - **Finish it**: the other machines get it at their next `update`. By hand:
-  <each machine's step, such as `mise prune` after removing a tool, or
-  "nothing">.
+  <each machine's step, such as `mise prune` after removing a tool,
+  `mise bootstrap --force-dotfiles` where an app already wrote a new dotfile,
+  or "nothing">.
 ```
 
 ## References
 
 Read these when the change calls for them:
 
-- [references/recipes.md](references/recipes.md): how each kind of change is
-  written, from a tool to a firewall rule, and what to update with it.
-- [references/decisions.md](references/decisions.md): what's been decided, and
-  why, so that nothing is undone by accident.
+- [references/decisions.md](references/decisions.md): the choices the code
+  can't show, and why, so that nothing is undone by accident.
 - [references/new-machine.md](references/new-machine.md): adding or retiring a
   machine.
-- [references/secrets.md](references/secrets.md): where secrets and sign-ins
-  go, since never in this repository.
