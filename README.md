@@ -135,7 +135,9 @@ set up the VM or the VPS:
    you log in to the tagged machines over Tailscale SSH as any user but root:
    that's `dev` on the VPS, and your own account on the VM. The rule that's
    there covers only your own devices (`autogroup:self`), and a tagged
-   machine belongs to its tag, not to you.
+   machine belongs to its tag, not to you. The Mac isn't tagged and doesn't
+   run Tailscale SSH: you log in to it with plain SSH and keys, as
+   [its guide](docs/mac-mini.md#let-your-other-devices-in) shows.
 
    ```json
    {

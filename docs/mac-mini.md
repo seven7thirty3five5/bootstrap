@@ -31,13 +31,15 @@ set up the machines in: this Mac comes first.
 - **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
   gh-stack extensions.
 - **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, in step 4
-  of [Set it up](#set-it-up). Once they're casks, they go in
+  of [Set it up](#set-it-up), and SSH from your other devices, through Remote
+  Login, in steps 15 and 16. Once Rex and Try Omarchy are casks, they go in
   `config.mac-mini.toml`.
 
 ## Set it up
 
 Do the steps in order, in Terminal, as yourself. Steps 1 to 5 run mise, 6 to 8
-finish what mise can't, and 9 to 14 sign in.
+finish what mise can't, 9 to 14 sign in, and 15 and 16 let your other devices
+in over SSH.
 
 ### Run mise
 
@@ -146,6 +148,36 @@ so these steps are by hand. Run them in the new terminal.
 
 14. Sign in to Pi: run `pi`, type `/login`, pick a provider and sign in,
     then press Ctrl-D.
+
+### Let your other devices in
+
+Unlike the VM and the VPS, the Mac doesn't run Tailscale SSH. Your other
+devices reach it over the tailnet with plain SSH, through macOS's Remote
+Login, and log in with their SSH keys.
+
+15. Turn on **Remote Login**, in System Settings → General → Sharing. mise
+    has no setting for it.
+
+16. Add the public key of each device you SSH in from to
+    `~/.ssh/authorized_keys`. On a device with a terminal, `ssh-copy-id`
+    adds its key for you: it asks for your Mac password once, and the first
+    time, ssh asks whether to trust the Mac's key: answer yes. Use the name
+    `tailscale status` shows for the Mac.
+
+    ```sh
+    ssh-copy-id <you>@<mac>
+    ```
+
+    For a device without it, such as a phone's SSH app, copy the device's
+    public key, a line that starts with its type, such as `ssh-ed25519`, and
+    add it here, on the Mac:
+
+    ```sh
+    mkdir -p ~/.ssh
+    chmod 700 ~/.ssh
+    echo '<public key>' >> ~/.ssh/authorized_keys
+    chmod 600 ~/.ssh/authorized_keys
+    ```
 
 The Mac is ready. Next comes
 [the tailnet policy](../README.md#the-tailnet-policy), which the VM and the
@@ -408,7 +440,12 @@ To set up a new or wiped Mac:
    Otherwise, finish the change with [Change it](#change-it).
 2. Remove the old Mac from the **Machines** page of the Tailscale admin
    console.
-3. Follow [Set it up](#set-it-up) on the new Mac, from step 1.
+3. On each device that SSHes in to the Mac, forget the old Mac's SSH key,
+   which the new one doesn't have: `ssh-keygen -R <mac>`, with the name you
+   log in to. Otherwise ssh refuses the new Mac, warning that its
+   identification has changed.
+4. Follow [Set it up](#set-it-up) on the new Mac, from step 1. Its steps 15
+   and 16 let your devices in again.
 
 To retire the Mac for good:
 
@@ -423,15 +460,14 @@ the step from their guide's Set it up.
 ## Notes
 
 - After a power failure, the Mac starts up again by itself, but waits at the
-  login window, and so do the apps that run as you. Once you log in, Try
-  Omarchy opens, as a login item, and starts the VM, as its Skip launcher
-  setting has it do. Docker Desktop opens too if its own setting to start
-  when you sign in is on. With FileVault on, Tailscale waits as well, since
-  the disk unlocks only with your password. macOS 26 can unlock it over SSH
-  if Remote Login is on, in System Settings → General → Sharing, but only
-  from the same network, since Tailscale isn't running yet. A Mac that comes
-  back with nobody there needs FileVault off and automatic login on, which
-  leaves its disk readable by whoever has the Mac. This config leaves that
-  choice to you.
+  login window, and so do the apps that run as you. Once you log in, the login
+  items open, and Try Omarchy starts the VM, as its Skip launcher setting has
+  it do. Docker Desktop opens too if its own setting to start when you sign in
+  is on. With FileVault on, Tailscale waits as well, since the disk unlocks
+  only with your password. macOS 26 can unlock it over SSH, with Remote Login
+  on (step 15), but only from the same network, since Tailscale isn't running
+  yet. A Mac that comes back with nobody there needs FileVault off and
+  automatic login on, which leaves its disk readable by whoever has the Mac.
+  This config leaves that choice to you.
 - fish's Catppuccin Mocha theme colors the text only. For the background,
   give Ghostty its Catppuccin Mocha theme too.
