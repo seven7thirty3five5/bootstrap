@@ -26,7 +26,7 @@ set up the machines in.
   unattended-upgrades, which installs Ubuntu's security updates every day.
 - **From their own install scripts:** Tailscale, Rex and Docker. Each script
   adds its app's apt repository, so apt keeps them up to date. Rex's services
-  come installed but stopped, and step 12 of [Set it up](#set-it-up) gives the
+  come installed but stopped, and step 9 of [Set it up](#set-it-up) gives the
   agents its skill.
 - **Docker**, running, with its Buildx and Compose plugins. dev is in the
   docker group, so `docker` needs no sudo. A container's ports are published
@@ -52,7 +52,7 @@ since you log in to the VPS from it in step 4, and
 `tag:hub` by step 3. Start from a fresh Ubuntu 26.04 image, then do the steps
 in order. Steps 1 to 3 run mise, in the provider's SSH session or web
 console, step 4 checks the way in from the Mac, step 5 closes the provider's
-session, 6 to 11 sign in, and 12 gives the agents Rex's skill.
+session, 6 to 8 sign in, and 9 gives the agents Rex's skill.
 
 ### Run mise
 
@@ -149,30 +149,30 @@ open on the Mac or another device.
    git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
    ```
 
-8. Sign in to Claude Code: `claude auth login`, then open the link it prints
-   on the Mac.
+8. Sign in to the coding agents:
 
-9. Sign in to Codex, with a device code. First turn on device code sign-in in
-   ChatGPT's security settings, in a browser on the Mac, since Codex refuses
-   it until then. Then run `codex login --device-auth`, open the link it
-   prints, and enter its code.
-
-10. Sign in to Antigravity: run `agy`, choose Google OAuth, open the URL on
-    the Mac, paste the code back, then type `/exit`. If it doesn't stay
-    signed in, see [Notes](#notes).
-
-11. Sign in to Pi: run `pi`, type `/login`, pick a provider and sign in,
-    then press Ctrl-D.
+   - **Claude Code:** `claude auth login`, then open the link it prints on
+     the Mac.
+   - **Codex:** with a device code. First turn on device code sign-in in
+     ChatGPT's security settings, in a browser on the Mac, since Codex
+     refuses it until then. Then run `codex login --device-auth`, open the
+     link it prints, and enter its code.
+   - **Antigravity:** run `agy`, choose Google OAuth, open the URL on the
+     Mac, paste the code back, then type `/exit`. If it doesn't stay signed
+     in, see [Notes](#notes).
+   - **Pi:** run `pi`, type `/login`, pick a provider, and open its link on
+     the Mac. If Pi asks, paste back the code the page shows, or the address
+     the browser ends on. Then press Ctrl-D.
 
 ### Give the agents Rex's skill
 
 Rex doesn't publish its skill for the coding agents, so mise can't install
 it. Rex writes it itself.
 
-12. Run `rex skill setup`. It finds the coding agents, writes Rex's skill into
-    their skills folder, `~/.agents/skills`, and adds hooks for Rex to Claude
-    Code's and Codex's settings. Run it again after you add an agent: it
-    leaves what's already set up as it is.
+9. Run `rex skill setup`. It finds the coding agents, writes Rex's skill into
+   their skills folder, `~/.agents/skills`, and adds hooks for Rex to Claude
+   Code's and Codex's settings. Run it again after you add an agent: it
+   leaves what's already set up as it is.
 
 The VPS is ready.
 
@@ -405,7 +405,7 @@ skills as the other agents.
   this VPS only, in `~/.config/mise/config.toml`, which Git ignores.
 - **Look:** `mise skills ls` lists them, with the commit each is at.
 - **Not in `[skills]`:** worktrunk's two skills, which come with worktrunk,
-  and Rex's, from step 12's `rex skill setup`. `rex skill remove` removes
+  and Rex's, from step 9's `rex skill setup`. `rex skill remove` removes
   Rex's.
 - **If `mise bootstrap` stops at `~/.claude/skills`,** it's a folder from
   before, not the link. Move any skills of your own from it into

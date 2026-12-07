@@ -33,14 +33,14 @@ set up the machines in: this Mac comes first.
   gh-stack extensions, and Pi's pi-web-access package.
 - **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, in step 4
   of [Set it up](#set-it-up), SSH from your other devices, through Remote
-  Login, in steps 15 and 16, and Rex's skill for the agents, in step 17. Once
+  Login, in steps 12 and 13, and Rex's skill for the agents, in step 14. Once
   Rex and Try Omarchy are casks, they go in `config.mac-mini.toml`.
 
 ## Set it up
 
 Do the steps in order, in Terminal, as yourself. Steps 1 to 5 run mise, 6 to 8
-finish what mise can't, 9 to 14 sign in, 15 and 16 let your other devices in
-over SSH, and 17 gives the agents Rex's skill.
+finish what mise can't, 9 to 11 sign in, 12 and 13 let your other devices in
+over SSH, and 14 gives the agents Rex's skill.
 
 ### Run mise
 
@@ -140,15 +140,14 @@ so these steps are by hand. Run them in the new terminal.
     git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
     ```
 
-11. Sign in to Claude Code: `claude auth login`.
+11. Sign in to the coding agents:
 
-12. Sign in to Codex: `codex login`.
-
-13. Sign in to Antigravity: run `agy`, choose Google OAuth, open the URL,
-    paste the code back, then type `/exit`.
-
-14. Sign in to Pi: run `pi`, type `/login`, pick a provider and sign in,
-    then press Ctrl-D.
+    - **Claude Code:** `claude auth login`.
+    - **Codex:** `codex login`.
+    - **Antigravity:** run `agy`, choose Google OAuth, open the URL, paste the
+      code back, then type `/exit`.
+    - **Pi:** run `pi`, type `/login`, pick a provider and sign in, then
+      press Ctrl-D.
 
 ### Let your other devices in
 
@@ -157,10 +156,10 @@ only Tailscale's open-source `tailscaled` can serve it, not the Tailscale app.
 So your other devices reach the Mac over the tailnet with plain SSH, through
 macOS's Remote Login, and log in with their SSH keys.
 
-15. Turn on **Remote Login**, in System Settings → General → Sharing. mise
+12. Turn on **Remote Login**, in System Settings → General → Sharing. mise
     has no setting for it.
 
-16. Add the public key of each device you SSH in from to
+13. Add the public key of each device you SSH in from to
     `~/.ssh/authorized_keys`. On a device with a terminal, `ssh-copy-id`
     adds its key for you: it asks for your Mac password once, and the first
     time, ssh asks whether to trust the Mac's key: answer yes. Use the name
@@ -186,7 +185,7 @@ macOS's Remote Login, and log in with their SSH keys.
 Rex doesn't publish its skill for the coding agents, so mise can't install
 it. Rex writes it itself.
 
-17. Run **Install Rex for Agents** from Rex's command palette, or
+14. Run **Install Rex for Agents** from Rex's command palette, or
     `rex skill setup` in a terminal. It finds the coding agents, writes Rex's
     skill into their skills folder, `~/.agents/skills`, and adds hooks for Rex
     to Claude Code's and Codex's settings. Run it again after you add an
@@ -370,7 +369,7 @@ skills as the other agents.
   this Mac only, in `~/.config/mise/config.toml`, which Git ignores.
 - **Look:** `mise skills ls` lists them, with the commit each is at.
 - **Not in `[skills]`:** worktrunk's two skills, which come with worktrunk,
-  and Rex's, from step 17's `rex skill setup`. `rex skill remove` removes
+  and Rex's, from step 14's `rex skill setup`. `rex skill remove` removes
   Rex's.
 - **If `mise bootstrap` stops at `~/.claude/skills`,** it's a folder from
   before, not the link. Move any skills of your own from it into
@@ -473,8 +472,8 @@ To set up a new or wiped Mac:
    which the new one doesn't have: `ssh-keygen -R <mac>`, with the name you
    log in to. Otherwise ssh refuses the new Mac, warning that its
    identification has changed.
-4. Follow [Set it up](#set-it-up) on the new Mac, from step 1. Its steps 15
-   and 16 let your devices in again.
+4. Follow [Set it up](#set-it-up) on the new Mac, from step 1. Its steps 12
+   and 13 let your devices in again.
 
 To retire the Mac for good:
 
@@ -494,7 +493,7 @@ the step from their guide's Set it up.
   it do. Docker Desktop opens too if its own setting to start when you sign in
   is on. With FileVault on, Tailscale waits as well, since the disk unlocks
   only with your password. macOS 26 can unlock it over SSH, with Remote Login
-  on (step 15), but only from the same network, since Tailscale isn't running
+  on (step 12), but only from the same network, since Tailscale isn't running
   yet. A Mac that comes back with nobody there needs FileVault off and
   automatic login on, which leaves its disk readable by whoever has the Mac.
   This config leaves that choice to you.

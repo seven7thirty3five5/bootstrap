@@ -25,7 +25,7 @@ them:
 - **From pacman:** fish (the login shell), git, gh and Tailscale, with
   tailscaled running. Docker comes with Omarchy, which installs and starts it.
 - **Rex**, from its own pacman repository, which Rex's installer adds. Its
-  services come installed but stopped, and step 16 of
+  services come installed but stopped, and step 13 of
   [Set it up](#set-it-up) gives the agents its skill.
 - **herdr-core** (`hc`), the Herdr server, which its installer puts in
   `~/.local/bin`. The installer doesn't start it.
@@ -40,7 +40,7 @@ Two things come first: the Mac, set up with [its guide](mac-mini.md#set-it-up),
 which installs Try Omarchy, and
 [the tailnet policy](../README.md#the-tailnet-policy), which has to allow
 `tag:vm` by step 7. Then do the steps in order, in the VM, as yourself. Steps
-1 to 5 run mise, 6 to 9 finish what mise can't, 10 to 15 sign in, and 16 gives
+1 to 5 run mise, 6 to 9 finish what mise can't, 10 to 12 sign in, and 13 gives
 the agents Rex's skill.
 
 ### Run mise
@@ -147,22 +147,21 @@ so these steps are by hand. Run them in a terminal in the VM.
     git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
     ```
 
-12. Sign in to Claude Code: `claude auth login`.
+12. Sign in to the coding agents:
 
-13. Sign in to Codex: `codex login`.
-
-14. Sign in to Antigravity: run `agy`, choose Google OAuth, open the URL,
-    paste the code back, then type `/exit`.
-
-15. Sign in to Pi: run `pi`, type `/login`, pick a provider and sign in,
-    then press Ctrl-D.
+    - **Claude Code:** `claude auth login`.
+    - **Codex:** `codex login`.
+    - **Antigravity:** run `agy`, choose Google OAuth, open the URL, paste the
+      code back, then type `/exit`.
+    - **Pi:** run `pi`, type `/login`, pick a provider and sign in, then
+      press Ctrl-D.
 
 ### Give the agents Rex's skill
 
 Rex doesn't publish its skill for the coding agents, so mise can't install
 it. Rex writes it itself.
 
-16. Run `rex skill setup`. It finds the coding agents, writes Rex's skill into
+13. Run `rex skill setup`. It finds the coding agents, writes Rex's skill into
     their skills folder, `~/.agents/skills`, and adds hooks for Rex to Claude
     Code's and Codex's settings. Run it again after you add an agent: it
     leaves what's already set up as it is.
@@ -348,7 +347,7 @@ skills as the other agents.
   this VM only, in `~/.config/mise/config.toml`, which Git ignores.
 - **Look:** `mise skills ls` lists them, with the commit each is at.
 - **Not in `[skills]`:** worktrunk's two skills, which come with worktrunk,
-  and Rex's, from step 16's `rex skill setup`. `rex skill remove` removes
+  and Rex's, from step 13's `rex skill setup`. `rex skill remove` removes
   Rex's.
 - **If `mise bootstrap` stops at `~/.claude/skills`,** it's a folder from
   before, not the link. Move any skills of your own from it into
