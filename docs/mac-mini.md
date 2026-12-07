@@ -144,7 +144,10 @@ expiry** for it on the Tailscale admin console's **Machines** page.
 ## Change it
 
 The repository is a Git checkout at `~/.config/mise`, and `main` takes pull
-requests only.
+requests only. A coding agent can make a change for you: run `/dev-setup` in
+it with what you want (`$dev-setup` in Codex, `/skill:dev-setup` in Pi). It
+makes the branch, the change and the pull request, and tells you how to apply
+it and merge it. To make one yourself:
 
 1. Start a branch from GitHub's `main`:
 
@@ -197,7 +200,8 @@ The other machines get the change at their next `update`.
   removing one, apply with `mise bootstrap --prune-dotfiles`.
 - **Just this Mac, outside Git:** `mise use -g <tool>`.
 
-[AGENTS.md](../AGENTS.md) has the rules a change follows.
+[The dev-setup skill](../skills/dev-setup/SKILL.md) has the rules a change
+follows.
 
 ## Check on it
 

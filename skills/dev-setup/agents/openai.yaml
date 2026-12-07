@@ -1,0 +1,3 @@
+# Codex runs this skill only when the user invokes it, as $dev-setup.
+policy:
+  allow_implicit_invocation: false

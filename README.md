@@ -46,7 +46,9 @@ machine at its next `update`.
 - **One AGENTS.md and one skills folder for every agent:**
   [`~/.agents/AGENTS.md`](dotfiles/shared/.agents/AGENTS.md), which each
   agent's own global file links to, and `~/.agents/skills`, with herdr-core's
-  and worktrunk's skills.
+  and worktrunk's skills and this repository's
+  [`dev-setup`](skills/dev-setup/SKILL.md), which has an agent change it for
+  you.
 - **gh's gh-dash and gh-stack extensions**, and Pi's
   [pi-web-access](https://github.com/nicobailon/pi-web-access), which lets it
   search the web.
@@ -88,7 +90,7 @@ repository.
 ├── config.ubuntu-vps.toml   # install scripts, apt packages, Tailscale's sign-in, the lockdown, swap, updates
 ├── dotfiles/shared/         # linked into ~ on every machine: fish's config and functions, the agents' AGENTS.md
 ├── docs/                    # a guide for each machine
-├── AGENTS.md                # for coding agents working here
+├── skills/dev-setup/        # /dev-setup: how a coding agent changes this repository
 └── .github/workflows/ci.yml # one lint job
 ```
 

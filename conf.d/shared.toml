@@ -72,6 +72,11 @@ AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 [skills.herdr-core]
 source = "github:herdrdev/herdr-core"
 
+# /dev-setup has an agent change this repository. mise links the folder
+# where it is.
+[skills.dev-setup]
+source = "path:~/.config/mise/skills/dev-setup"
+
 # One skills folder for every agent: Claude Code's links to the one the others
 # read.
 [bootstrap.directories."~/.agents/skills"]
