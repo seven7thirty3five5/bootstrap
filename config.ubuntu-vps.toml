@@ -139,19 +139,24 @@ system = true
 group = "dev"
 groups = ["docker"]
 
-# The one Docker default this file changes, because it would undo the
-# lockdown below: Docker publishes a container's ports past ufw, to the whole
-# internet. This makes it publish them on 127.0.0.1 unless you name another
-# address. docs/ubuntu-vps.md shows how to publish one to the tailnet.
+# The two Docker defaults this file changes, because each would do harm.
+# Docker publishes a container's ports past ufw, to the whole internet, which
+# undoes the lockdown below, so "ip" publishes them on 127.0.0.1 unless you
+# name another address; docs/ubuntu-vps.md shows how to publish one to the
+# tailnet. And Docker's json-file logs never rotate, so a busy container can
+# fill the disk: the local driver, which Docker's docs recommend, rotates
+# them, keeping about 100 MB per container, compressed. A container keeps the
+# driver it was created with.
 [bootstrap.files."/etc/docker/daemon.json"]
 content = """
 {
-  "ip": "127.0.0.1"
+  "ip": "127.0.0.1",
+  "log-driver": "local"
 }
 """
 notify = ["docker"]
 
-# A reload doesn't apply the address above, so a change to the file restarts
+# A reload applies neither setting above, so a change to the file restarts
 # Docker. That stops its containers; those set to restart always or
 # unless-stopped start again.
 [bootstrap.services.docker]

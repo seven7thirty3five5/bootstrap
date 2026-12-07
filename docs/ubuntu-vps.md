@@ -27,9 +27,9 @@ set up the machines in.
   adds its app's apt repository, so apt keeps them up to date. Rex's services
   come installed but stopped.
 - **Docker**, running, with its Buildx and Compose plugins. dev is in the
-  docker group, so `docker` needs no sudo, and a container's ports are
-  published on `127.0.0.1` unless you name another address: see
-  [Notes](#notes).
+  docker group, so `docker` needs no sudo. A container's ports are published
+  on `127.0.0.1` unless you name another address, and its logs rotate, at
+  about 100 MB: see [Notes](#notes).
 - **herdr-core** (`hc`), the Herdr server, which its installer puts in
   `~/.local/bin`. The installer doesn't start it.
 - **Locked down to Tailscale:** OpenSSH is masked, ufw lets in only the
@@ -531,6 +531,12 @@ the step from their guide's Set it up.
   tailnet, publish it on the VPS's tailnet address, such as
   `-p "$(tailscale ip -4)":8080:80`. An address of `0.0.0.0` publishes it to
   the whole internet.
+- Docker's default log driver, json-file, never rotates a container's logs,
+  so `/etc/docker/daemon.json` sets the local driver, which keeps about
+  100 MB per container, compressed. `docker logs` reads them as before. A
+  container keeps the driver it was created with, so one created before the
+  change keeps json-file until you create it again, such as with
+  `docker compose up -d --force-recreate`.
 - The Antigravity CLI keeps its Google sign-in in a desktop keyring. If it
   doesn't stay signed in over SSH, its docs offer a Gemini API key or a Google
   Cloud project instead.
