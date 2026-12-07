@@ -9,6 +9,14 @@
 [tools]
 mole = "latest"
 
+# The skills of mole and of T3 Code, for its workflows, from their makers, on
+# top of every machine's (conf.d/shared.toml).
+[skills.mole]
+source = "github:tw93/Mole"
+
+[skills.t3-workflows]
+source = "github:pingdotgg/t3code"
+
 # fish is the login shell, and gh signs git in to GitHub (conf.d/shared.toml).
 # mise's btop is Linux-only, since btop publishes no macOS builds, so Homebrew
 # builds it here. Sign in to Tailscale from its menu bar icon, and open Docker

@@ -67,13 +67,15 @@ worktree per task, and [hunk](https://hunk.dev), a diff viewer for reviewing
 their changes. mise updates the agents with the other tools, so their own
 updaters are off.
 
-The agents' skills are the same on every machine too: `[skills]` in
-[`conf.d/shared.toml`](conf.d/shared.toml) declares them, each from GitHub or
-from this repository's `skills/`. mise links each one into a single folder,
+The agents' skills are the same on every machine too: the tools' own, from
+their makers, for gh and gh-stack, herdr-core, hunk, uv and Docker.
+`[skills]` in [`conf.d/shared.toml`](conf.d/shared.toml) declares them, and
+worktrunk's come with worktrunk. mise links each one into a single folder,
 `~/.agents/skills`, which Codex, Antigravity and Pi read, and
 `~/.claude/skills` is a link to that folder, so Claude Code reads the same
 skills. `mise bootstrap` links new ones and unlinks removed ones, and
-`mise run update` moves each to its newest commit.
+`mise run update` moves each to its newest commit. Rex doesn't publish its
+skill, so `rex skill setup`, a step in each guide, writes it there.
 
 Each machine keeps its system package manager, Homebrew, pacman or apt, for
 what doesn't fit mise, such as fish, git, gh, Tailscale, Rex, Docker (Docker
@@ -182,5 +184,3 @@ writes, `miserc.local.toml`, which names the machine, and any
   [Tailscale GitOps](https://tailscale.com/docs/gitops). For now it lives only
   in the admin console.
 - Run OpenClaw or Hermes on the VPS.
-- Choose the coding agents' skills, and add them to `[skills]` in
-  `conf.d/shared.toml`.

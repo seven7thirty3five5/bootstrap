@@ -8,9 +8,9 @@
 
 # The mise this repository needs. One older than `hard` stops with an error.
 # One older than `soft` warns, and leaves out what it doesn't know yet, such
-# as the skills settings below. Omarchy's mise is a pacman package, which
-# comes out some time after mise's own release, so `hard` moves only when a
-# config can't work without a newer mise.
+# as the skills [skills] declares below. Omarchy's mise is a pacman package,
+# which comes out some time after mise's own release, so `hard` moves only
+# when a config can't work without a newer mise.
 min_version = { hard = "2026.11.16", soft = "2026.12.4" }
 
 [settings]
@@ -101,6 +101,47 @@ AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 #   source = "path:~/.config/mise/skills/<name>"
 #
 # A skill only one machine needs goes in its config.<machine>.toml instead.
+#
+# These are the tools' own skills, from their makers. worktrunk's two come
+# with worktrunk, which mise installs from its release's packslip, so they
+# need no table here, and Rex's comes from `rex skill setup`, a step in each
+# machine's guide.
+
+# gh's, and gh-stack's, for GitHub.
+[skills.gh]
+source = "github:cli/cli"
+
+[skills.gh-stack]
+source = "github:github/gh-stack"
+
+# herdr-core's has the agent run `hc --skill`, which prints the guide for the
+# herdr-core it has.
+[skills.herdr-core]
+source = "github:herdrdev/herdr-core"
+
+# hunk's, for reviewing a change in hunk.
+[skills.hunk-review]
+source = "github:modem-dev/hunk"
+path = "packages/hunk/skills/hunk-review"
+
+# uv's, from Astral's plugins for coding agents.
+[skills.uv]
+source = "github:astral-sh/agent-plugins"
+path = "plugins/astral/skills/uv"
+
+# Docker's: Compose patterns, build strategies, project foundations, and
+# guardrails against destructive commands.
+[skills.docker-compose-patterns]
+source = "github:docker/skills"
+
+[skills.docker-build-strategies]
+source = "github:docker/skills"
+
+[skills.docker-project-foundations]
+source = "github:docker/skills"
+
+[skills.docker-destructive-guardrails]
+source = "github:docker/skills"
 
 # One folder of skills for every agent: ~/.agents/skills, which Codex, Pi and
 # Antigravity read, and mise's own choice once it's there. ~/.claude/skills,

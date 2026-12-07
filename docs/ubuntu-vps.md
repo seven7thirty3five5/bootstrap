@@ -26,7 +26,8 @@ set up the machines in.
   unattended-upgrades, which installs Ubuntu's security updates every day.
 - **From their own install scripts:** Tailscale, Rex and Docker. Each script
   adds its app's apt repository, so apt keeps them up to date. Rex's services
-  come installed but stopped.
+  come installed but stopped, and step 12 of [Set it up](#set-it-up) gives the
+  agents its skill.
 - **Docker**, running, with its Buildx and Compose plugins. dev is in the
   docker group, so `docker` needs no sudo. A container's ports are published
   on `127.0.0.1` unless you name another address, and its logs rotate, at
@@ -51,7 +52,7 @@ since you log in to the VPS from it in step 4, and
 `tag:hub` by step 3. Start from a fresh Ubuntu 26.04 image, then do the steps
 in order. Steps 1 to 3 run mise, in the provider's SSH session or web
 console, step 4 checks the way in from the Mac, step 5 closes the provider's
-session, and 6 to 11 sign in.
+session, 6 to 11 sign in, and 12 gives the agents Rex's skill.
 
 ### Run mise
 
@@ -162,6 +163,16 @@ open on the Mac or another device.
 
 11. Sign in to Pi: run `pi`, type `/login`, pick a provider and sign in,
     then press Ctrl-D.
+
+### Give the agents Rex's skill
+
+Rex doesn't publish its skill for the coding agents, so mise can't install
+it. Rex writes it itself.
+
+12. Run `rex skill setup`. It finds the coding agents, writes Rex's skill into
+    their skills folder, `~/.agents/skills`, and adds hooks for Rex to Claude
+    Code's and Codex's settings. Run it again after you add an agent: it
+    leaves what's already set up as it is.
 
 The VPS is ready.
 
@@ -387,6 +398,9 @@ skills as the other agents.
 - **Try one out**, without a change: `mise skills add -g <url>` adds it on
   this VPS only, in `~/.config/mise/config.toml`, which Git ignores.
 - **Look:** `mise skills ls` lists them, with the commit each is at.
+- **Not in `[skills]`:** worktrunk's two skills, which come with worktrunk,
+  and Rex's, from step 12's `rex skill setup`. `rex skill remove` removes
+  Rex's.
 - **If `mise bootstrap` stops at `~/.claude/skills`,** it's a folder from
   before, not the link. Move any skills of your own from it into
   `~/.agents/skills`, remove it with `rm -r ~/.claude/skills`, and run
