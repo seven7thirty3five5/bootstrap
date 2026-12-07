@@ -37,6 +37,8 @@ set up the machines in.
   deleted. You log in as `dev` over Tailscale SSH.
 - **Higher file-watcher limits**, for editors, dev servers and test runners,
   and a hostname that cloud-init no longer resets.
+- **A 4 GiB swap file**, `/swapfile`, so a build or an agent that runs out of
+  memory slows down instead of being killed.
 - **The fish config**, linked from `dotfiles/shared/`, and gh's gh-dash and
   gh-stack extensions.
 
@@ -461,6 +463,7 @@ Git ignores three files in `~/.config/mise`, which belong to this VPS alone:
   `sudo ufw status verbose` the firewall's rules.
 - `duf` and `dust` show disk use. `sudo apt autoremove`, `mise prune`,
   `docker system prune` and `sudo journalctl --vacuum-time=4weeks` free space.
+- `free -h` shows memory and swap in use, and `swapon --show` the swap file.
 - `git -C ~/.config/mise status` shows the branch this checkout is on, and
   changes you haven't committed.
 

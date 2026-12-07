@@ -6,7 +6,7 @@
 # Then dev runs `mise bootstrap`, which applies this file in one run, over the
 # provider's SSH: the docker group, Tailscale, Rex and Docker from their
 # install scripts, the other packages, Tailscale's sign-in, files, services,
-# the firewall, dotfiles, then tools.
+# the firewall, dotfiles, swap, then tools.
 
 # Packages --------------------------------------------------------------------
 
@@ -110,6 +110,29 @@ state = "absent"
 [bootstrap.hooks.final]
 description = "Load the inotify limits"
 run = "sudo sysctl --quiet --load=/etc/sysctl.d/90-inotify.conf"
+
+# Swap ------------------------------------------------------------------------
+
+# A 4 GiB swap file, which Ubuntu's cloud images don't have, so a build or an
+# agent that runs out of memory slows down instead of being killed. This
+# fstab line turns it on at every boot.
+[bootstrap.files."/etc/fstab"]
+id = "swap"
+block = "/swapfile none swap sw 0 0\n"
+
+# mise has no section that makes a swap file, so a hook makes it the first
+# time, then turns on the swap fstab lists. It runs after the files step, so
+# the line above is there, and `swapon --all` skips swap that's already on.
+[bootstrap.hooks.pre-tools]
+description = "Make the swap file, and turn it on"
+run = '''
+if [ ! -e /swapfile ]; then
+  sudo fallocate -l 4G /swapfile
+  sudo chmod 600 /swapfile
+  sudo mkswap /swapfile
+fi
+sudo swapon --all
+'''
 
 # herdr-core ------------------------------------------------------------------
 
