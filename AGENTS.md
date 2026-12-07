@@ -24,9 +24,10 @@ and change it.
   beside its `SKILL.md`, with `source = "path:~/.config/mise/skills/<name>"`.
   mise links them into one folder, `~/.agents/skills`, its default, and
   `~/.claude/skills` is a `[dotfiles]` link to it, so every agent reads the
-  same skills: leave `skills.global_dirs` unset. A tool's skill that comes
-  with it, as worktrunk's do, needs no entry, and one its maker installs only
-  with its own command, as Rex does, is a step in each guide.
+  same skills: leave `skills.global_dirs` unset. A skill a tool ships, as
+  worktrunk's two, comes with the tool: it needs no entry, and mise has no
+  setting that leaves it out. One its maker installs only with its own
+  command is a step in each guide.
 - An app whose vendor has an install script, such as Tailscale, Rex and
   Docker on the VPS, comes from that script, which sets up the app's own
   repository: a hook runs it only when the app is missing. Don't write such

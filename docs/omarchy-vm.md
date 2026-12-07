@@ -25,8 +25,7 @@ them:
 - **From pacman:** fish (the login shell), git, gh and Tailscale, with
   tailscaled running. Docker comes with Omarchy, which installs and starts it.
 - **Rex**, from its own pacman repository, which Rex's installer adds. Its
-  services come installed but stopped, and step 13 of
-  [Set it up](#set-it-up) gives the agents its skill.
+  services come installed but stopped.
 - **herdr-core** (`hc`), the Herdr server, which its installer puts in
   `~/.local/bin`. The installer doesn't start it.
 - **A firewall rule** that lets tailnet traffic in, such as a dev server here
@@ -40,8 +39,7 @@ Two things come first: the Mac, set up with [its guide](mac-mini.md#set-it-up),
 which installs Try Omarchy, and
 [the tailnet policy](../README.md#the-tailnet-policy), which has to allow
 `tag:vm` by step 7. Then do the steps in order, in the VM, as yourself. Steps
-1 to 5 run mise, 6 to 9 finish what mise can't, 10 to 12 sign in, and 13 gives
-the agents Rex's skill.
+1 to 5 run mise, 6 to 9 finish what mise can't, and 10 to 12 sign in.
 
 ### Run mise
 
@@ -155,16 +153,6 @@ so these steps are by hand. Run them in a terminal in the VM.
       code back, then type `/exit`.
     - **Pi:** run `pi`, type `/login`, pick a provider and sign in, then
       press Ctrl-D.
-
-### Give the agents Rex's skill
-
-Rex doesn't publish its skill for the coding agents, so mise can't install
-it. Rex writes it itself.
-
-13. Run `rex skill setup`. It finds the coding agents, writes Rex's skill into
-    their skills folder, `~/.agents/skills`, and adds hooks for Rex to Claude
-    Code's and Codex's settings. Run it again after you add an agent: it
-    leaves what's already set up as it is.
 
 The VM is ready.
 
@@ -347,9 +335,9 @@ skills as the other agents.
 - **Try one out**, without a change: `mise skills add -g <url>` adds it on
   this VM only, in `~/.config/mise/config.toml`, which Git ignores.
 - **Look:** `mise skills ls` lists them, with the commit each is at.
-- **Not in `[skills]`:** worktrunk's two skills, which come with worktrunk,
-  and Rex's, from step 13's `rex skill setup`. `rex skill remove` removes
-  Rex's.
+- **Not in `[skills]`:** worktrunk's two skills, which come with worktrunk.
+  mise links every tool's own skills, and has no setting that leaves one
+  tool's out.
 - **If `mise bootstrap` stops at `~/.claude/skills`,** it's a folder from
   before, not the link. Move any skills of your own from it into
   `~/.agents/skills`, remove it with `rm -r ~/.claude/skills`, and run

@@ -69,15 +69,13 @@ updaters are off. Pi also gets the
 [pi-web-access](https://github.com/nicobailon/pi-web-access) package, which
 lets it search and read the web with no API key.
 
-The agents' skills are the same on every machine too: the tools' own, from
-their makers, for gh and gh-stack, herdr-core, hunk, uv and Docker.
-`[skills]` in [`conf.d/shared.toml`](conf.d/shared.toml) declares them, and
-worktrunk's come with worktrunk. mise links each one into a single folder,
-`~/.agents/skills`, which Codex, Antigravity and Pi read, and
-`~/.claude/skills` is a link to that folder, so Claude Code reads the same
-skills. `mise bootstrap` links new ones and unlinks removed ones, and
-`mise run update` moves each to its newest commit. Rex doesn't publish its
-skill, so `rex skill setup`, a step in each guide, writes it there.
+The agents' skills are the same on every machine too: herdr-core's, from its
+maker, which `[skills]` in [`conf.d/shared.toml`](conf.d/shared.toml)
+declares, and worktrunk's two, which come with worktrunk. mise links each one
+into a single folder, `~/.agents/skills`, which Codex, Antigravity and Pi
+read, and `~/.claude/skills` is a link to that folder, so Claude Code reads
+the same skills. `mise bootstrap` links new ones and unlinks removed ones,
+and `mise run update` moves each to its newest commit.
 
 Each machine keeps its system package manager, Homebrew, pacman or apt, for
 what doesn't fit mise, such as fish, git, gh, Tailscale, Rex, Docker (Docker

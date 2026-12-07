@@ -18,8 +18,7 @@ set up the machines in: this Mac comes first.
 
 - **From mise:**
   [every machine's tools and skills](../README.md#what-every-machine-gets),
-  plus mole (`mo`), which cleans up and optimizes macOS, and the skills of
-  mole and of T3 Code, for its workflows.
+  plus mole (`mo`), which cleans up and optimizes macOS.
 - **From Homebrew:** git, gh, fish (the login shell), btop (which publishes
   no macOS builds for mise) and the apps: BetterDisplay, CodexBar, Docker
   Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Stats, T3 Code,
@@ -32,15 +31,15 @@ set up the machines in: this Mac comes first.
 - **The fish config**, linked from `dotfiles/shared/`, gh's gh-dash and
   gh-stack extensions, and Pi's pi-web-access package.
 - **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, in step 4
-  of [Set it up](#set-it-up), SSH from your other devices, through Remote
-  Login, in steps 12 and 13, and Rex's skill for the agents, in step 14. Once
-  Rex and Try Omarchy are casks, they go in `config.mac-mini.toml`.
+  of [Set it up](#set-it-up), and SSH from your other devices, through Remote
+  Login, in steps 12 and 13. Once Rex and Try Omarchy are casks, they go in
+  `config.mac-mini.toml`.
 
 ## Set it up
 
 Do the steps in order, in Terminal, as yourself. Steps 1 to 5 run mise, 6 to 8
-finish what mise can't, 9 to 11 sign in, 12 and 13 let your other devices in
-over SSH, and 14 gives the agents Rex's skill.
+finish what mise can't, 9 to 11 sign in, and 12 and 13 let your other devices
+in over SSH.
 
 ### Run mise
 
@@ -179,17 +178,6 @@ macOS's Remote Login, and log in with their SSH keys.
     echo '<public key>' >> ~/.ssh/authorized_keys
     chmod 600 ~/.ssh/authorized_keys
     ```
-
-### Give the agents Rex's skill
-
-Rex doesn't publish its skill for the coding agents, so mise can't install
-it. Rex writes it itself.
-
-14. Run **Install Rex for Agents** from Rex's command palette, or
-    `rex skill setup` in a terminal. It finds the coding agents, writes Rex's
-    skill into their skills folder, `~/.agents/skills`, and adds hooks for Rex
-    to Claude Code's and Codex's settings. Run it again after you add an
-    agent: it leaves what's already set up as it is.
 
 The Mac is ready. Next comes
 [the tailnet policy](../README.md#the-tailnet-policy), which the VM and the
@@ -369,9 +357,9 @@ skills as the other agents.
 - **Try one out**, without a change: `mise skills add -g <url>` adds it on
   this Mac only, in `~/.config/mise/config.toml`, which Git ignores.
 - **Look:** `mise skills ls` lists them, with the commit each is at.
-- **Not in `[skills]`:** worktrunk's two skills, which come with worktrunk,
-  and Rex's, from step 14's `rex skill setup`. `rex skill remove` removes
-  Rex's.
+- **Not in `[skills]`:** worktrunk's two skills, which come with worktrunk.
+  mise links every tool's own skills, and has no setting that leaves one
+  tool's out.
 - **If `mise bootstrap` stops at `~/.claude/skills`,** it's a folder from
   before, not the link. Move any skills of your own from it into
   `~/.agents/skills`, remove it with `rm -r ~/.claude/skills`, and run
