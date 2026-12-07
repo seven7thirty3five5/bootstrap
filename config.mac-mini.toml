@@ -51,11 +51,12 @@ autorestart = true
 # The apps that open at login: the menu bar apps, and Try Omarchy, so the VM,
 # omarchy-vm, starts again once you've logged in, such as after a power
 # failure. Try Omarchy's Skip launcher setting, which docs/omarchy-vm.md turns
-# on, has it start the VM instead of its launcher. mise adds the ones that are
-# missing and leaves any others. It doesn't check that an app is there, and a
-# login item macOS refuses stops the run, so each app comes first: Homebrew
-# installs the casks earlier in the same run, and docs/mac-mini.md installs
-# Try Omarchy before mise runs.
+# on, has it start the VM instead of its launcher. Logi Options+ isn't here:
+# it installs a background agent, which starts at login on its own. mise adds
+# the ones that are missing and leaves any others. It doesn't check that an
+# app is there, and a login item macOS refuses stops the run, so each app
+# comes first: Homebrew installs the casks earlier in the same run, and
+# docs/mac-mini.md installs Try Omarchy before mise runs.
 [bootstrap.settings.macos.login_items]
 apps = [
   "/Applications/BetterDisplay.app",

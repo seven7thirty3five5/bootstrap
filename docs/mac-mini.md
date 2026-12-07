@@ -151,9 +151,10 @@ so these steps are by hand. Run them in the new terminal.
 
 ### Let your other devices in
 
-Unlike the VM and the VPS, the Mac doesn't run Tailscale SSH. Your other
-devices reach it over the tailnet with plain SSH, through macOS's Remote
-Login, and log in with their SSH keys.
+Unlike the VM and the VPS, the Mac doesn't run Tailscale SSH, since on a Mac
+only Tailscale's open-source `tailscaled` can serve it, not the Tailscale app.
+So your other devices reach the Mac over the tailnet with plain SSH, through
+macOS's Remote Login, and log in with their SSH keys.
 
 15. Turn on **Remote Login**, in System Settings → General → Sharing. mise
     has no setting for it.
