@@ -32,13 +32,19 @@ dotfile goes.
 
 The checkout stays live, and the dotfiles in `~` are links into
 [`dotfiles/shared/`](dotfiles/shared), so an edit to one is an edit to this
-repository. `main` takes pull requests only, and a merged change reaches each
-machine at its next `update`.
+repository. Claude Code, Codex and fresh also write their own settings files,
+so for those mise merges in only the keys of the file at the same path under
+[`dotfiles/`](dotfiles), and leaves the rest to the app. `main` takes pull
+requests only, and a merged change reaches each machine at its next `update`.
 
 ## What every machine gets
 
 - **fish** as the login shell, with Catppuccin Mocha, starship, fzf, atuin and
-  zoxide.
+  zoxide. [`conf.d/shared.toml`](conf.d/shared.toml) notes beside each tool
+  the keys and commands that aren't obvious, such as atuin's ctrl-t.
+- **A few changed defaults** for fish, starship, atuin, Ghostty, git, eza,
+  fresh, lazygit, worktrunk, hunk, yazi, Claude Code and Codex. The other
+  tools run as installed.
 - **Tools from mise:** Node LTS, Python, uv, pnpm, gh, bat, btop, duf, dust,
   eza, fd, jq, lazydocker, lazygit, ripgrep, yazi, yq and the
   [fresh](https://github.com/sinelaw/fresh) editor.
@@ -87,11 +93,12 @@ repository.
 
 ```text
 .
-├── conf.d/shared.toml       # every machine: tools, skills, dotfiles, git's sign-in, gh's extensions, Pi's packages
+├── conf.d/shared.toml       # every machine: tools, skills, dotfiles, git's settings and sign-in, gh's extensions, Pi's packages
 ├── config.mac-mini.toml     # Homebrew packages and apps, power settings, login items, updates
 ├── config.omarchy-vm.toml   # install scripts, pacman packages, Tailscale, a firewall rule, updates
 ├── config.ubuntu-vps.toml   # install scripts, apt packages, Tailscale's sign-in, the lockdown, swap, updates
-├── dotfiles/shared/         # linked into ~ on every machine: fish's config, the agents' AGENTS.md
+├── dotfiles/shared/         # linked into ~ on every machine: the tools' configs, the agents' AGENTS.md
+├── dotfiles/.claude/, …     # keys mise merges into settings files Claude Code, Codex and fresh also write
 ├── docs/                    # a guide for each machine
 ├── skills/bootstrap/        # /bootstrap: how a coding agent changes this repository
 └── .github/workflows/ci.yml # one lint job

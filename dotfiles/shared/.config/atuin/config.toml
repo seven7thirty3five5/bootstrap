@@ -1,0 +1,21 @@
+# atuin's shell history. Docs: https://docs.atuin.sh/configuration/config/
+# Each machine keeps its own history: without `atuin login`, nothing syncs.
+
+# mise updates atuin, so its own update notice would only nag.
+update_check = false
+
+# The up arrow searches this shell's own commands; ctrl-r searches them all.
+filter_mode_shell_up_key_binding = "session"
+
+# Enter runs the chosen command, and Tab puts it on the line to edit.
+enter_accept = true
+
+# Threads need the daemon, which atuin starts when it's needed.
+[daemon]
+enabled = true
+autostart = true
+
+# Records Claude Code, Codex and Pi sessions as threads. ctrl-t, which takes
+# over from fzf's file search, or `atuin resume` picks one up again.
+[threads]
+enabled = true

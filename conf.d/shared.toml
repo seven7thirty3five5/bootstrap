@@ -16,6 +16,10 @@ dotfiles.root = "{{ mise_config_dir }}/dotfiles"
 # [skills] needs it.
 experimental = true
 
+# Repos' mise configs inside worktrunk's worktrees load without `mise trust`,
+# so agents there don't stop at "not trusted".
+trusted_config_paths = ["~/worktrees"]
+
 # Keep the skills' links current on every install and upgrade, and drop links
 # to skills that are gone.
 skills.auto_sync = true
@@ -23,44 +27,78 @@ skills.prune = true
 
 [tools]
 
-# Runtimes and their package managers.
+# Runtimes and their package managers. Install a global CLI as a mise tool,
+# such as `npm:<package>`, not with npm -g or pip, which put it inside one
+# Node or Python version that the next upgrade replaces.
 node = "lts"
 python = "latest"
 uv = "latest"
 pnpm = "latest"
 
-# Command-line tools. The fish config sets up starship, fzf, atuin and zoxide.
-gh = "latest"
+# The shell's helpers, which fish's config sets up. starship draws the prompt.
 starship = "latest"
-fzf = "latest"
-atuin = "latest"
-zoxide = "latest"
-bat = "latest"
 
-# btop has no macOS builds, so the Mac gets it from Homebrew.
-btop = { version = "latest", os = ["linux"] }
+# atuin: ctrl-r searches all your history, and the up arrow starts with this
+# shell's own. Enter runs the command you pick, and Tab puts it on the line to
+# edit. ctrl-t, or `atuin resume`, picks an agent's session up again.
+atuin = "latest"
+
+# zoxide learns the folders you visit: `z foo` jumps to the likeliest one
+# matching foo, and `zi foo` lets you pick from the matches.
+zoxide = "latest"
+
+# fzf: alt-c jumps into a folder below this one, and Shift-Tab completes the
+# word under the cursor through fzf, searching below for a glob such as
+# **.py. atuin has ctrl-r and ctrl-t.
+fzf = "latest"
+
+# GitHub's CLI. `gh dash` opens a dashboard of your PRs and issues, and
+# `gh stack` splits a change into stacked PRs.
+gh = "latest"
+
+# Command-line tools.
+bat = "latest"
 duf = "latest"
 dust = "latest"
-eza = "latest"
 fd = "latest"
 jq = "latest"
 lazydocker = "latest"
-lazygit = "latest"
 ripgrep = "latest"
-yazi = "latest"
 yq = "latest"
 
-# The editor (EDITOR), from its GitHub releases.
+# btop has no macOS builds, so the Mac gets it from Homebrew.
+btop = { version = "latest", os = ["linux"] }
+
+# eza replaces ls through fish abbreviations: ll is the long view with a git
+# column, la adds dotfiles to it, and lt is a two-level tree.
+eza = "latest"
+
+# lazygit: ? lists the keys of the panel you're in, and e opens the file in
+# fresh at the line you're on.
+lazygit = "latest"
+
+# yazi browses files: `f` opens it, and quitting with q leaves your shell in
+# the folder you were in, while Q leaves it where it was.
+yazi = "latest"
+
+# The editor (EDITOR), from its GitHub releases. Ctrl+P opens its command
+# palette, which lists every command with its keys.
 "github:sinelaw/fresh" = "latest"
 
-# Coding agents (antigravity-cli is `agy`).
+# Coding agents (antigravity-cli is `agy`). In Claude Code, shift-tab
+# switches the permission mode, ! runs a shell command, and /resume picks up
+# an earlier session; `atuin resume` finds any agent's.
 claude = "latest"
 codex = "latest"
 antigravity-cli = "latest"
 pi = "latest"
 
-# For working with the agents: worktrunk (`wt`) gives each task its own Git
-# worktree, and hunk shows their changes.
+# For working with the agents. worktrunk (`wt`) gives each task its own Git
+# worktree in ~/worktrees: `wt switch --create <branch>` makes one and moves
+# you into it, `wt list` lists them, and `wt merge` squashes one into main and
+# removes it. hunk reviews their changes: `hunk diff` for uncommitted work,
+# `hunk show` for the last commit, and in either, a hides or shows the notes
+# agents left.
 worktrunk = "latest"
 hunk = "latest"
 
@@ -70,9 +108,23 @@ hunk = "latest"
 [env]
 AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 
+# mise updates gh and pnpm and brings npm with Node and pip with Python, and
+# `update` upgrades gh's extensions, so their own update notices only nag.
+GH_NO_UPDATE_NOTIFIER = "1"
+GH_NO_EXTENSION_UPDATE_NOTIFIER = "1"
+GH_STACK_NO_UPDATE_NOTIFIER = "1"
+NPM_CONFIG_UPDATE_NOTIFIER = "false"
+PNPM_CONFIG_UPDATE_NOTIFIER = "false"
+PIP_DISABLE_PIP_VERSION_CHECK = "1"
+
 # The agents' skills, linked into ~/.agents/skills. worktrunk's come with it.
 [skills.herdr-core]
 source = "github:herdrdev/herdr-core"
+
+# hunk's review skill, through which agents leave notes in a hunk review.
+[skills.hunk-review]
+source = "github:modem-dev/hunk"
+path = "packages/hunk/skills/hunk-review"
 
 # /bootstrap has an agent change this repository. mise fetches it from
 # skills/bootstrap on GitHub's main, so a merged change reaches the agents at
@@ -94,14 +146,37 @@ source = "github:seven7thirty3five5/bootstrap"
 "~/.gemini/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 "~/.pi/agent/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 
+# Claude Code, Codex and fresh also write their own settings files, to save
+# what you change in them and which projects you trust. So mise merges in only
+# the keys of the file at the same path under dotfiles/, leaving the rest to
+# each app; at each `update`, those keys win again.
+"~/.claude/settings.json/shared" = { merge = true }
+"~/.codex/config.toml/shared" = { merge = true }
+"~/.config/fresh/config.json/shared" = { merge = true, format = "jsonc" }
+
 # Each file in dotfiles/shared/ that Git tracks, linked into ~ at the same
 # path.
 [dotfile_groups.shared]
 manifest = "git"
 
-# fish comes from each machine's package manager.
+# fish comes from each machine's package manager. In fish, alt-e opens the
+# command line in your editor, alt-s puts sudo in front of it, alt-h opens its
+# command's man page, and alt-. inserts arguments from earlier commands.
 [bootstrap.user]
 login_shell = "fish"
+
+# git's defaults, chosen for the agents that run it more than you do: pull
+# rebases, a new branch's first push needs no -u, new repositories start on
+# main, fetch drops branches deleted on GitHub, conflicts also show the
+# original, and diffs use the histogram algorithm and color moved lines apart.
+[bootstrap.settings.git]
+pull.rebase = true
+push.autoSetupRemote = true
+init.defaultBranch = "main"
+fetch.prune = true
+merge.conflictStyle = "zdiff3"
+diff.algorithm = "histogram"
+diff.colorMoved = "plain"
 
 # git signs in to GitHub through gh. Running gh through mise keeps the helper
 # working after gh upgrades, and `-C ~` keeps mise out of the repository's own

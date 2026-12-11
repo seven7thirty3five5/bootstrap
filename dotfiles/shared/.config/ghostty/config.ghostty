@@ -1,0 +1,8 @@
+# Ghostty, the Mac's terminal. Docs: https://ghostty.org/docs/config/reference
+
+# The left Option key types Alt, for shortcuts such as fzf's alt-c; the right
+# one still types accents.
+macos-option-as-alt = left
+
+# Close a tab or split without asking, even while something runs in it.
+confirm-close-surface = false

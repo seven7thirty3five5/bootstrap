@@ -1,0 +1,4 @@
+# worktrunk (wt). Docs: https://worktrunk.dev/config/
+
+# Every worktree in one folder, out of your projects folder.
+worktree-path = "~/worktrees/{{ repo }}/{{ branch | sanitize }}"

@@ -1,0 +1,10 @@
+# yazi. Docs: https://yazi-rs.github.io/docs/configuration/yazi
+
+[mgr]
+
+# Shows dotfiles without pressing `.`.
+show_hidden = true
+
+# No parent pane: the current folder takes a quarter of the width, and the
+# preview the rest.
+ratio = [0, 1, 3]

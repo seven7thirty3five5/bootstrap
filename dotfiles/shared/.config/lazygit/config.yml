@@ -1,0 +1,10 @@
+# lazygit. Docs:
+# https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md
+
+# mise updates lazygit, so it needn't remind you.
+update:
+  method: never
+
+# Opens a file in fresh at the line you're on.
+os:
+  editAtLine: 'fresh {{filename}}:{{line}}'

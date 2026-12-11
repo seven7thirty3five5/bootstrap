@@ -114,6 +114,18 @@ Mac.
    - **Pi:** run `pi` and type `/login`. Paste back the code, or the address
      the browser ends on, then press Ctrl-D.
 
+### Add it to herdr-core
+
+10. On the Mac, add the VPS to herdr-core, so you can start terminals and
+    agents on it from the Mac and come back to them:
+
+    ```sh
+    herdr-core machine add dev@kurtis-ubuntu-vps --name ubuntu-vps
+    ```
+
+    If `herdr-core machine ls` then shows `! stops at logout`, run the
+    `sudo loginctl enable-linger` command it suggests, on the VPS.
+
 ## Connect to it
 
 From any device in your tailnet:

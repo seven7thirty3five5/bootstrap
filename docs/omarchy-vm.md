@@ -95,6 +95,18 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
     (`/login`, then Ctrl-D).
 
+### Add it to herdr-core
+
+12. On the Mac, add the VM to herdr-core, at the name from step 8, so you can
+    start terminals and agents on it from the Mac and come back to them:
+
+    ```sh
+    herdr-core machine add <you>@<name> --name omarchy-vm
+    ```
+
+    If `herdr-core machine ls` then shows `! stops at logout`, run the
+    `sudo loginctl enable-linger` command it suggests, in the VM.
+
 ## Keep it up to date
 
 About once a week, run:
