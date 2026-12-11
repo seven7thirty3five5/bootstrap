@@ -19,16 +19,16 @@ changing it and rebuilding it.
 On each machine, mise's part of the setup is one command:
 
 ```sh
-mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env --force-dotfiles
+mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env --force-dotfiles --yes
 ```
 
 It clones this repository to `~/.config/mise`, and applies
 [`conf.d/shared.toml`](conf.d/shared.toml), which every machine shares, and the
-machine's `config.<machine>.toml`. `--save-env` remembers the machine, so from
-then on `mise bootstrap --force-dotfiles` applies the config again. This
-repository is the dotfiles' source of truth, so every run, `update`'s
-included, has `--force-dotfiles`, which replaces any file already where a
-dotfile goes.
+machine's `config.<machine>.toml`. `--yes` applies it without asking.
+`--save-env` remembers the machine, so from then on
+`mise bootstrap --force-dotfiles` applies the config again. This repository
+is the dotfiles' source of truth, so every run, `update`'s included, has
+`--force-dotfiles`, which replaces any file already where a dotfile goes.
 
 The checkout stays live, and the dotfiles in `~` are links into
 [`dotfiles/shared/`](dotfiles/shared), so an edit to one is an edit to this

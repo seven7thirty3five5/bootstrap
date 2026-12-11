@@ -41,11 +41,11 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
    kernel module can load.
 
 4. Run the bootstrap. It replaces any file already where a dotfile goes.
-   Answer yes when it asks to apply the dotfiles, and give sudo and chsh your
-   password.
+   `--yes` applies everything without asking, but sudo and chsh still ask
+   for your password.
 
    ```sh
-   mise bootstrap --adopt seven7thirty3five5/bootstrap -E omarchy-vm --save-env --force-dotfiles
+   mise bootstrap --adopt seven7thirty3five5/bootstrap -E omarchy-vm --save-env --force-dotfiles --yes
    ```
 
    If it stops, fix what it reports and run it again.

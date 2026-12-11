@@ -51,8 +51,9 @@ uniform as you found them.
   machine's guide, not a script. There's no install script besides mise.
 - **Keep hooks rare and short.** A hook is for work that has to happen at a
   set point in a run and that nothing declares: today, installing apps from
-  their makers' scripts, and on the VPS, signing in to Tailscale and turning
-  on swap. Each is a few guarded lines, with a comment saying why it runs at
+  their makers' scripts, on the VPS, signing in to Tailscale and turning on
+  swap, and on the Mac, setting the login shell without chsh's password
+  prompt. Each is a few guarded lines, with a comment saying why it runs at
   that point. Don't put long bash in a config: move the imperative part to a
   numbered step in the guide.
 - **Configure less.** Use each app's own installer and defaults. Change a
