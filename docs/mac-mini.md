@@ -32,34 +32,26 @@ In Terminal, as yourself.
 
 ### Run mise
 
-1. Give sudo your password. sudo forgets it after five minutes, so this
-   keeps it until step 6, and the steps between ask for nothing:
-
-   ```sh
-   sudo -v; while sudo -n -v 2>/dev/null; do sleep 60; done &
-   ```
-
-   Stay in this Terminal window: sudo remembers the password only there.
-
-2. Install Try Omarchy from its own site, into Applications. It has to be
-   there before the bootstrap, which adds it to the login items.
-
-3. Install Homebrew. Skip the **Next steps** it prints: fish's config puts
+1. Install Homebrew. Skip the **Next steps** it prints: fish's config puts
    Homebrew on `PATH`.
 
    ```sh
-   NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
-4. Install mise. Skip the activation line it suggests: fish's config
+2. Install mise. Skip the activation line it suggests: fish's config
    activates it.
 
    ```sh
    curl -fsSL https://mise.run | sh
    ```
 
-5. Run the bootstrap. It replaces any file already where a dotfile goes, and
-   `--yes` applies everything without asking.
+3. Install Try Omarchy from its own site, into Applications. It has to be
+   there before the next step, which adds it to the login items.
+
+4. Run the bootstrap. It replaces any file already where a dotfile goes.
+   `--yes` applies everything without asking, but sudo and chsh still ask
+   for your password.
 
    ```sh
    ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env --force-dotfiles --yes
@@ -67,43 +59,37 @@ In Terminal, as yourself.
 
    If it stops, fix what it reports and run it again.
 
-6. Have sudo forget your password, which also ends step 1's loop:
-
-   ```sh
-   sudo -k
-   ```
-
 ### Finish what mise can't
 
-7. Open Tailscale, allow its system extension and VPN configuration, and sign
+5. Open Tailscale, allow its system extension and VPN configuration, and sign
    in from its menu bar icon.
 
-8. Open Docker Desktop and accept its terms. `docker` works only while it's
+6. Open Docker Desktop and accept its terms. `docker` works only while it's
    running.
 
-9. Open T3 Code, and in **Settings → Worktrees**, set **Worktree location** to
+7. Open T3 Code, and in **Settings → Worktrees**, set **Worktree location** to
    `~/worktrees`, where worktrunk keeps its worktrees too.
 
-10. Log out and back in, so terminals start fish. Quit Try Omarchy until
-    [omarchy-vm](omarchy-vm.md) is set up.
+8. Log out and back in, so terminals start fish. Quit Try Omarchy until
+   [omarchy-vm](omarchy-vm.md) is set up.
 
 ### Sign in
 
-11. Sign in to GitHub. When it asks whether to authenticate Git with your
-    GitHub credentials, answer **no**: git already signs in through gh.
+9. Sign in to GitHub. When it asks whether to authenticate Git with your
+   GitHub credentials, answer **no**: git already signs in through gh.
 
-    ```sh
-    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
-    ```
+   ```sh
+   gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+   ```
 
-12. Set git's name and email from your GitHub account:
+10. Set git's name and email from your GitHub account:
 
     ```sh
     git config --global user.name "$(gh api user --jq '.name // .login')"
     git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
     ```
 
-13. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
+11. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
     (`/login`, then Ctrl-D).
 
@@ -112,9 +98,9 @@ In Terminal, as yourself.
 The Tailscale app can't serve Tailscale SSH, so your phone uses plain SSH over
 the tailnet.
 
-14. Turn on **Remote Login**, in System Settings → General → Sharing.
+12. Turn on **Remote Login**, in System Settings → General → Sharing.
 
-15. Make a key in your phone's SSH app, copy its public key to the Mac, and
+13. Make a key in your phone's SSH app, copy its public key to the Mac, and
     add it:
 
     ```sh
