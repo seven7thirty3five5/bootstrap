@@ -17,11 +17,7 @@ mole = "latest"
 "brew-cask:herdr-app" = "latest"
 "brew-cask:logi-options+" = "latest"
 "brew-cask:rectangle" = "latest"
-
-# Where Rex was installed by hand, before it had a cask, `adopt` has mise take
-# that app over as it is. Without it, mise replaces the app or stops.
-"brew-cask:rex-app" = { version = "latest", adopt = true }
-
+"brew-cask:rex-app" = "latest"
 "brew-cask:stats" = "latest"
 "brew-cask:t3-code" = "latest"
 "brew-cask:tailscale-app" = "latest"
