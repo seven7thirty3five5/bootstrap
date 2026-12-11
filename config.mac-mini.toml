@@ -45,9 +45,10 @@ apps = [
   "/Applications/Try Omarchy.app",
 ]
 
-# chsh asks for your password itself, whatever sudo remembers. So this sets
-# the shell as root, just before mise's login shell step, which then finds
-# nothing to change. If it fails, that step runs chsh as usual.
+# chsh asks for your password itself, whatever sudo remembers. So this runs
+# chsh through sudo, on your account, not root's, just before mise's login
+# shell step, which then finds nothing to change. If it fails, that step runs
+# chsh as usual.
 [bootstrap.hooks.pre-user]
 description = "Make fish the login shell without chsh's password prompt"
 run = '''
