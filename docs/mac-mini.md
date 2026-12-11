@@ -18,13 +18,13 @@ The Mac mini, macOS on Apple Silicon. Its config is
   dotfiles](../README.md#what-every-machine-gets), plus mole (`mo`), which
   cleans up macOS.
 - **From Homebrew:** git, fish, btop and the apps: BetterDisplay, CodexBar,
-  Docker Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Stats, T3 Code,
-  Tailscale and Vorssaint.
+  Docker Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Rex, Stats, T3
+  Code, Tailscale and Vorssaint.
 - **Always on:** it never sleeps, starts up again after a power failure, and
   opens Try Omarchy at login, to start the VM, with BetterDisplay, CodexBar,
   Rectangle, Stats and Tailscale.
-- **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, and SSH
-  from your phone.
+- **By hand:** Try Omarchy, which isn't a Homebrew cask yet, and SSH from
+  your phone.
 
 ## Set it up
 
@@ -41,9 +41,8 @@ In Terminal, as yourself.
 
    Stay in this Terminal window: sudo remembers the password only there.
 
-2. Install Rex and Try Omarchy from their own sites, into Applications. Try
-   Omarchy has to be there before the bootstrap, which adds it to the login
-   items.
+2. Install Try Omarchy from its own site, into Applications. It has to be
+   there before the bootstrap, which adds it to the login items.
 
 3. Install Homebrew. Skip the **Next steps** it prints: fish's config puts
    Homebrew on `PATH`.
