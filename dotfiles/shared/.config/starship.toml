@@ -1,0 +1,10 @@
+# starship's prompt. Docs: https://starship.rs/config/
+
+# No blank line between a command's output and the next prompt.
+add_newline = false
+
+# Name the machine in every prompt, not only over SSH: herdr-core and Rex run
+# shells on the VM and VPS through their own servers, which may not set
+# SSH_CONNECTION.
+[hostname]
+ssh_only = false

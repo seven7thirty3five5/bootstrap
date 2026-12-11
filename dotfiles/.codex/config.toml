@@ -1,0 +1,9 @@
+# Codex. Docs: https://learn.chatgpt.com/docs/config-file/config-reference
+# mise merges these keys into ~/.codex/config.toml, which Codex also writes.
+
+# mise updates Codex.
+check_for_update_on_startup = false
+
+# A reviewer model answers Codex's approval requests in place of you, such as
+# for a command that needs the network, so a worker doesn't wait on you.
+approvals_reviewer = "auto_review"

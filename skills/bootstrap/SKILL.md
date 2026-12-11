@@ -31,7 +31,9 @@ Work there, or in the clone you're in, such as in a cloud session.
   adds one machine's, chosen by its Git-ignored `miserc.local.toml`.
 - The dotfiles in `~` are links into `dotfiles/shared/`, so an edit there
   changes the machine at once. Only files Git tracks are linked
-  (`manifest = "git"`).
+  (`manifest = "git"`). Settings files their apps also write, Claude Code's,
+  Codex's and fresh's, instead get the keys of the file at the same path
+  under `dotfiles/` merged in by a `[dotfiles]` merge entry.
 - `docs/<machine>.md` is each machine's guide, with numbered steps for what
   mise can't do. README.md is the overview.
 - `skills/` holds the user's own skills, this one included.
@@ -114,6 +116,8 @@ uniform as you found them.
 | An app the system lacks or keeps old | its maker's install script, in the machine's `pre-packages` hook |
 | A skill | `[skills.<name>]`, and the user's own in `skills/<name>/` |
 | A dotfile | its file in `dotfiles/shared/`, the same on every machine |
+| A setting in a file its app also writes | its key in the file at the same path under `dotfiles/`, merged by a `[dotfiles]` entry |
+| A key or command of a tool that isn't obvious | a comment beside the tool where the config lists it |
 | gh's extensions, Pi's packages | a line in the `bootstrap` task |
 | An update, or a chore to repeat, such as a cleanup | one line in the machine's `update` task, not a timer or a service |
 | What the user does by hand | a numbered step in the machine's guide |

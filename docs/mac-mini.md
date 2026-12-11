@@ -68,26 +68,29 @@ In Terminal, as yourself.
 6. Open Docker Desktop and accept its terms. `docker` works only while it's
    running.
 
-7. Log out and back in, so terminals start fish. Quit Try Omarchy until
+7. Open T3 Code, and in **Settings → Worktrees**, set **Worktree location** to
+   `~/worktrees`, where worktrunk keeps its worktrees too.
+
+8. Log out and back in, so terminals start fish. Quit Try Omarchy until
    [omarchy-vm](omarchy-vm.md) is set up.
 
 ### Sign in
 
-8. Sign in to GitHub. When it asks whether to authenticate Git with your
+9. Sign in to GitHub. When it asks whether to authenticate Git with your
    GitHub credentials, answer **no**: git already signs in through gh.
 
    ```sh
    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
    ```
 
-9. Set git's name and email from your GitHub account:
+10. Set git's name and email from your GitHub account:
 
-   ```sh
-   git config --global user.name "$(gh api user --jq '.name // .login')"
-   git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
-   ```
+    ```sh
+    git config --global user.name "$(gh api user --jq '.name // .login')"
+    git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+    ```
 
-10. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
+11. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
     (`/login`, then Ctrl-D).
 
@@ -96,9 +99,9 @@ In Terminal, as yourself.
 The Tailscale app can't serve Tailscale SSH, so your phone uses plain SSH over
 the tailnet.
 
-11. Turn on **Remote Login**, in System Settings → General → Sharing.
+12. Turn on **Remote Login**, in System Settings → General → Sharing.
 
-12. Make a key in your phone's SSH app, copy its public key to the Mac, and
+13. Make a key in your phone's SSH app, copy its public key to the Mac, and
     add it:
 
     ```sh

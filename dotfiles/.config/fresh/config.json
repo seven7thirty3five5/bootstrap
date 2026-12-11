@@ -1,0 +1,17 @@
+// fresh, the editor (EDITOR). Docs:
+// https://github.com/sinelaw/fresh/blob/master/docs/configuration/index.md
+//
+// mise merges these keys into fresh's own config.json, which its Settings
+// screen also writes. At each `update`, these keys win again.
+{
+  // The Mac's key map on every machine, since you type on the Mac's keyboard.
+  "active_keybinding_map": "macos",
+
+  // mise updates fresh. This check is also fresh's anonymous usage ping.
+  "check_for_updates": false,
+
+  // Show dotfiles in the file tree, such as this repository's dotfiles/shared/.
+  "file_explorer": {
+    "show_hidden": true
+  }
+}

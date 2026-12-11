@@ -1,5 +1,13 @@
 # Sourced by every fish, before config.fish.
 
+# The XDG base directories, spelled out even where they're the default, so
+# tools on the Mac keep their files where Linux does instead of in ~/Library:
+# lazygit and pnpm then read their dotfiles from ~/.config.
+set -gx XDG_CONFIG_HOME $HOME/.config
+set -gx XDG_DATA_HOME $HOME/.local/share
+set -gx XDG_STATE_HOME $HOME/.local/state
+set -gx XDG_CACHE_HOME $HOME/.cache
+
 # Homebrew, on the Mac.
 test -x /opt/homebrew/bin/brew; and /opt/homebrew/bin/brew shellenv fish | source
 
