@@ -45,8 +45,8 @@ requests only, and a merged change reaches each machine at its next `update`.
 - **A few changed defaults** for fish, starship, atuin, Ghostty, git, eza,
   fresh, lazygit, worktrunk, hunk, yazi, Claude Code and Codex. The other
   tools run as installed.
-- **Tools from mise:** Node LTS, Python, uv, pnpm, gh, bat, btop, duf, dust,
-  eza, fd, jq, lazydocker, lazygit, ripgrep, yazi, yq and the
+- **Tools from mise:** Node LTS, Python, uv, pnpm, bat, btop, duf, dust, eza,
+  fd, jq, lazydocker, lazygit, ripgrep, yazi, yq and the
   [fresh](https://github.com/sinelaw/fresh) editor.
 - **Coding agents:** Claude Code, Codex, Antigravity (`agy`) and Pi, with
   [worktrunk](https://worktrunk.dev) (`wt`), a Git worktree per task, and
@@ -59,14 +59,16 @@ requests only, and a merged change reaches each machine at its next `update`.
   [`bootstrap`](skills/bootstrap/SKILL.md), which has an agent change it for
   you. `rex skill setup` adds Rex's skill there, and a hook that tells Claude
   Code and Codex which Rex session they're in.
-- **gh's gh-dash and gh-stack extensions**, and Pi's
+- **gh, with its gh-dash and gh-stack extensions**, and Pi's
   [pi-web-access](https://github.com/nicobailon/pi-web-access), which lets it
   search the web.
-- **git signed in to GitHub through gh**, over HTTPS, with no SSH key.
+- **git signed in to GitHub through gh**, over HTTPS, with no SSH key:
+  `gh auth login` sets it up.
 
 Each machine's package manager, Homebrew, pacman or apt, holds what doesn't
-suit mise, such as fish and git. Apps it lacks or keeps old come from their
-makers' install scripts.
+suit mise, such as fish, git and gh: git runs gh to sign in, by a path that
+has to stay put when gh upgrades. Apps it lacks or keeps old come from their
+makers' install scripts or apt repositories.
 
 ## Where updates come from
 
@@ -77,6 +79,7 @@ themselves.
 | -------------------------- | ------------------------- | --------------------------------------- | -------------------------------- |
 | mise, its tools and skills | mise                      | `omarchy-update`, then mise             | mise                             |
 | System packages            | Homebrew                  | `omarchy-update`                        | apt, and security updates daily  |
+| gh                         | Homebrew                  | `omarchy-update`                        | apt, from GitHub's repository    |
 | gh's extensions            | `gh extension upgrade`    | `gh extension upgrade`                  | `gh extension upgrade`           |
 | Pi's packages              | `pi update --extensions`  | `pi update --extensions`                | `pi update --extensions`         |
 | Tailscale                  | the app itself            | `omarchy-update`                        | apt, from Tailscale's repository |
@@ -94,7 +97,7 @@ repository.
 
 ```text
 .
-├── conf.d/shared.toml       # every machine: tools, skills, dotfiles, git's settings and sign-in, gh's extensions, Pi's packages, Rex's skill
+├── conf.d/shared.toml       # every machine: tools, skills, dotfiles, git's settings, gh's extensions, Pi's packages, Rex's skill
 ├── config.mac-mini.toml     # Homebrew packages and apps, power settings, login items, updates
 ├── config.omarchy-vm.toml   # install scripts, pacman packages, Tailscale, a firewall rule, updates
 ├── config.ubuntu-vps.toml   # install scripts, apt packages, Tailscale's sign-in, the lockdown, swap, updates

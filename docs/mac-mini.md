@@ -17,7 +17,7 @@ The Mac mini, macOS on Apple Silicon. Its config is
 - [Every machine's tools, skills and
   dotfiles](../README.md#what-every-machine-gets), plus mole (`mo`), which
   cleans up macOS.
-- **From Homebrew:** git, fish, btop and the apps: BetterDisplay, CodexBar,
+- **From Homebrew:** git, gh, fish, btop and the apps: BetterDisplay, CodexBar,
   Docker Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Rex, Stats, T3
   Code, Tailscale and Vorssaint.
 - **Always on:** it never sleeps, starts up again after a power failure, and
@@ -32,8 +32,8 @@ In Terminal, as yourself.
 
 ### Run mise
 
-1. Install Homebrew. Skip the **Next steps** it prints: fish's config puts
-   Homebrew on `PATH`.
+1. Install Homebrew, and run the **Next steps** it prints, which put it on
+   `PATH` in this Terminal: step 4 runs gh and Rex from it.
 
    ```sh
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -76,7 +76,7 @@ In Terminal, as yourself.
 ### Sign in
 
 9. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **no**: git already signs in through gh.
+   GitHub credentials, answer **yes**, so git signs in through gh.
 
    ```sh
    gh auth login --hostname github.com --git-protocol https --web --scopes workflow

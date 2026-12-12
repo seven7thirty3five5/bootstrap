@@ -68,9 +68,11 @@ uniform as you found them.
   configs and guides has `--force-dotfiles`, so a run replaces whatever is
   where a dotfile goes.
 - **The latest versions.** Tools come from mise, at `"latest"`. The system's
-  package manager holds only what doesn't suit mise, such as fish, git and
-  desktop apps, and an app the system keeps old comes from its maker's install
-  script.
+  package manager holds only what doesn't suit mise, such as fish, git, gh
+  and desktop apps, and an app the system keeps old comes from its maker's
+  install script or apt repository. gh is a package because git runs it to
+  sign in to GitHub, by the path `gh auth login` writes into git's config,
+  which has to stay put when gh upgrades.
 - **Do what others do.** Follow each maker's documented way of installing and
   setting up, and note the quirks the user would trip on in the guide, at the
   step where they bite.
@@ -119,8 +121,8 @@ uniform as you found them.
 | For every machine | `conf.d/shared.toml` and `dotfiles/shared/` |
 | For one machine | `config.<machine>.toml` |
 | A command-line tool | `[tools]`, with `os = [...]` if only some platforms can install it |
-| What doesn't suit mise, such as fish, git or a desktop app | `[bootstrap.packages]`: `brew:`, `brew-cask:`, `pacman:` or `apt:` |
-| An app the system lacks or keeps old | its maker's install script, in the machine's `pre-packages` hook |
+| What doesn't suit mise, such as fish, git, gh or a desktop app | `[bootstrap.packages]`: `brew:`, `brew-cask:`, `pacman:` or `apt:` |
+| An app the system lacks or keeps old | its maker's install script, in the machine's `pre-packages` hook, or its apt repository, in `[bootstrap.apt.sources]` |
 | A skill | `[skills.<name>]`, and the user's own in `skills/<name>/` |
 | A dotfile | its file in `dotfiles/shared/`, the same on every machine |
 | A setting in a file its app also writes | its key in the file at the same path under `dotfiles/`, merged by a `[dotfiles]` entry |

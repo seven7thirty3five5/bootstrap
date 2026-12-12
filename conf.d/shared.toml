@@ -52,10 +52,6 @@ zoxide = "latest"
 # **.py. atuin has ctrl-r and ctrl-t.
 fzf = "latest"
 
-# GitHub's CLI. `gh dash` opens a dashboard of your PRs and issues, and
-# `gh stack` splits a change into stacked PRs.
-gh = "latest"
-
 # Command-line tools.
 bat = "latest"
 duf = "latest"
@@ -108,8 +104,9 @@ hunk = "latest"
 [env]
 AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 
-# mise updates gh and pnpm and brings npm with Node and pip with Python, and
-# `update` upgrades gh's extensions, so their own update notices only nag.
+# `update` upgrades gh, with each machine's packages, and gh's extensions,
+# and mise updates pnpm and brings npm with Node and pip with Python, so
+# their own update notices only nag.
 GH_NO_UPDATE_NOTIFIER = "1"
 GH_NO_EXTENSION_UPDATE_NOTIFIER = "1"
 GH_STACK_NO_UPDATE_NOTIFIER = "1"
@@ -178,21 +175,15 @@ merge.conflictStyle = "zdiff3"
 diff.algorithm = "histogram"
 diff.colorMoved = "plain"
 
-# git signs in to GitHub through gh. Running gh through mise keeps the helper
-# working after gh upgrades, and `-C ~` keeps mise out of the repository's own
-# mise.toml.
-[bootstrap.settings.git.credential."https://github.com"]
-helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
-
-[bootstrap.settings.git.credential."https://gist.github.com"]
-helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
-
 # Adds gh's extensions and Pi's packages that are missing, and sets up Rex's
 # skill. Each command leaves alone what's already there. It's a task, not a
 # hook, because it needs mise's tools on PATH.
 [tasks.bootstrap]
 description = "Add gh's extensions and Pi's packages that are missing, and set up Rex's skill"
 run = [
+
+  # `gh dash` opens a dashboard of your PRs and issues, and `gh stack` splits
+  # a change into stacked PRs.
   "gh extension install dlvhdr/gh-dash",
   "gh extension install github/gh-stack",
 

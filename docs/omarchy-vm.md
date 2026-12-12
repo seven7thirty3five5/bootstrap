@@ -17,7 +17,7 @@ and this config only adds to it.
 
 - [Every machine's tools, skills and
   dotfiles](../README.md#what-every-machine-gets).
-- **From pacman:** fish, git and Tailscale. Docker comes with Omarchy.
+- **From pacman:** fish, git, gh and Tailscale. Docker comes with Omarchy.
 - **From their install scripts:** Rex and herdr-core.
 - **A firewall rule** that lets the tailnet in, such as the Mac opening a dev
   server here.
@@ -78,7 +78,7 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 ### Sign in
 
 9. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **no**: git already signs in through gh.
+   GitHub credentials, answer **yes**, so git signs in through gh.
 
    ```sh
    gh auth login --hostname github.com --git-protocol https --web --scopes workflow

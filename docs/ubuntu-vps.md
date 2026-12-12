@@ -18,8 +18,9 @@ on top of [`conf.d/shared.toml`](../conf.d/shared.toml).
 
 - [Every machine's tools, skills and
   dotfiles](../README.md#what-every-machine-gets).
-- **From apt:** fish (from the fish project's PPA), git, build-essential,
-  unzip, ufw and unattended-upgrades, which installs security updates daily.
+- **From apt:** fish (from the fish project's PPA), gh (from GitHub's
+  repository), git, build-essential, unzip, ufw and unattended-upgrades, which
+  installs security updates daily.
 - **From their install scripts:** Tailscale, Rex, Docker and herdr-core.
 - **Docker**, without sudo. Containers' ports go on `127.0.0.1` unless you name
   an address, and their logs rotate.
@@ -90,7 +91,7 @@ In the session from step 5. The VPS has no browser, so open each link on the
 Mac.
 
 7. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **no**: git already signs in through gh. The VPS
+   GitHub credentials, answer **yes**, so git signs in through gh. The VPS
    has no keyring, so gh keeps its token in `~/.config/gh/hosts.yml`.
 
    ```sh
@@ -160,7 +161,8 @@ To move to a new Ubuntu release, in a Herdr terminal:
 
 1. Once the fish PPA, Tailscale, Rex and Docker have packages for it, run
    `sudo do-release-upgrade`.
-2. Run `mise bootstrap --force-dotfiles`, which turns the fish PPA back on.
+2. Run `mise bootstrap --force-dotfiles`, which turns the fish PPA and
+   GitHub's repository back on.
 3. Run the install scripts again, which turn their repositories back on:
 
    ```sh
