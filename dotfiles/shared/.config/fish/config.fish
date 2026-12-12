@@ -24,7 +24,14 @@ if status is-interactive
     abbr --add la eza --long --all --git --group-directories-first
     abbr --add lt eza --tree --level=2 --group-directories-first
 
+    # e opens your editor (EDITOR), which conf.d/00-env.fish sets.
+    abbr --add e $EDITOR
+
     # Runs the machine's update task from ~, so a project's own `update` task
     # can't take its place.
     abbr --add update 'mise -C ~ run update'
+
+    # Opens a pull request with this repository's edits, such as to a
+    # dotfile: save "Name the machine in the prompt". From ~, as update is.
+    abbr --add save 'mise -C ~ run save'
 end

@@ -15,9 +15,8 @@ and this config only adds to it.
 
 ## What it gets
 
-- [Every machine's tools, skills and
-  dotfiles](../README.md#what-every-machine-gets).
-- **From pacman:** fish, git and Tailscale. Docker comes with Omarchy.
+- [Every machine's tools, skills and dotfiles](../conf.d/shared.toml).
+- **From pacman:** fish, git and Tailscale. gh and Docker come with Omarchy.
 - **From their install scripts:** Rex and herdr-core.
 - **A firewall rule** that lets the tailnet in, such as the Mac opening a dev
   server here.
@@ -78,7 +77,7 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 ### Sign in
 
 9. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **no**: git already signs in through gh.
+   GitHub credentials, answer **yes**, so git signs in through gh.
 
    ```sh
    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
@@ -142,6 +141,15 @@ run `/bootstrap` with what you want (`$bootstrap` in Codex, `/skill:bootstrap`
 in Pi). It proposes the change, and once you confirm it, makes it on a branch
 and opens a pull request that says how to try it here, merge it, and finish it
 on the other machines.
+
+For an edit you made yourself, such as to a dotfile, run `save` in fish with
+what changed: `save "Name the machine in the prompt"`. It commits the edit on
+a branch and opens a pull request. Merge it once CI passes, from
+`~/.config/mise`, which switches it back to `main`:
+`gh pr checks --watch && gh pr merge --squash --delete-branch`. The other
+machines get it at their next `update`. A new file needs `git add` first, in
+`~/.config/mise`. Claude Code's, Codex's and fresh's settings files aren't
+links, so edit theirs in `~/.config/mise/dotfiles/shared/`.
 
 ## Check on it
 

@@ -32,13 +32,16 @@ Work there, or in the clone you're in, such as in a cloud session.
 - The dotfiles in `~` are links into `dotfiles/shared/`, so an edit there
   changes the machine at once. Only files Git tracks are linked
   (`manifest = "git"`). Settings files their apps also write, Claude Code's,
-  Codex's and fresh's, instead get the keys of the file at the same path
-  under `dotfiles/` merged in by a `[dotfiles]` merge entry.
+  Codex's and fresh's, aren't linked: a merge entry of the `shared` group
+  sets only the keys of the file at the same path there.
 - `docs/<machine>.md` is each machine's guide, with numbered steps for what
   mise can't do. README.md is the overview.
 - `skills/` holds the user's own skills, this one included.
 - `main` takes pull requests only. CI's one lint job runs fish's syntax check,
   actionlint, gitleaks, and the configs against mise's schema.
+- `save`, a task in `conf.d/shared.toml`, opens a pull request with the
+  user's own edits, which they merge. It isn't for you: your changes follow
+  the steps below.
 
 ## What the user wants
 
@@ -68,9 +71,11 @@ uniform as you found them.
   configs and guides has `--force-dotfiles`, so a run replaces whatever is
   where a dotfile goes.
 - **The latest versions.** Tools come from mise, at `"latest"`. The system's
-  package manager holds only what doesn't suit mise, such as fish, git and
-  desktop apps, and an app the system keeps old comes from its maker's install
-  script.
+  package manager holds only what doesn't suit mise, such as fish, git, gh
+  and desktop apps, and an app the system keeps old comes from its maker's
+  install script or apt repository. gh is a package because git runs it to
+  sign in to GitHub, by the path `gh auth login` writes into git's config,
+  which has to stay put when gh upgrades.
 - **Do what others do.** Follow each maker's documented way of installing and
   setting up, and note the quirks the user would trip on in the guide, at the
   step where they bite.
@@ -119,11 +124,11 @@ uniform as you found them.
 | For every machine | `conf.d/shared.toml` and `dotfiles/shared/` |
 | For one machine | `config.<machine>.toml` |
 | A command-line tool | `[tools]`, with `os = [...]` if only some platforms can install it |
-| What doesn't suit mise, such as fish, git or a desktop app | `[bootstrap.packages]`: `brew:`, `brew-cask:`, `pacman:` or `apt:` |
-| An app the system lacks or keeps old | its maker's install script, in the machine's `pre-packages` hook |
+| What doesn't suit mise, such as fish, git, gh or a desktop app | `[bootstrap.packages]`: `brew:`, `brew-cask:`, `pacman:` or `apt:` |
+| An app the system lacks or keeps old | its maker's install script, in the machine's `pre-packages` hook, or its apt repository, in `[bootstrap.apt.sources]` |
 | A skill | `[skills.<name>]`, and the user's own in `skills/<name>/` |
 | A dotfile | its file in `dotfiles/shared/`, the same on every machine |
-| A setting in a file its app also writes | its key in the file at the same path under `dotfiles/`, merged by a `[dotfiles]` entry |
+| A setting in a file its app also writes | its key in its file in `dotfiles/shared/`, merged by an entry in `[dotfile_groups.shared.entries]` |
 | A key or command of a tool that isn't obvious | a comment beside the tool where the config lists it |
 | gh's extensions, Pi's packages, Rex's skill | a line in the `bootstrap` task |
 | An update, or a chore to repeat, such as a cleanup | one line in the machine's `update` task, not a timer or a service |
@@ -222,10 +227,10 @@ request.
   across subsections, with each quirk at its step. Every guide has the same
   sections.
 - **README.md, the guides and this skill** stay in step with the configs.
-  README.md has what each machine gets, where its updates come from, and the
-  layout.
-- **Prose** is short and plain, wrapped at about 80 columns. Tables and the
-  README's layout block may run longer.
+  README.md has the machines, the command that sets one up, and where its
+  updates come from.
+- **Prose** is short and plain, wrapped at about 80 columns. Tables may run
+  longer.
 - **Commands** are called by name, never by path, and herdr-core as
   `herdr-core`, not `hc`.
 

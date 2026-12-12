@@ -16,10 +16,10 @@ on top of [`conf.d/shared.toml`](../conf.d/shared.toml).
 
 ## What it gets
 
-- [Every machine's tools, skills and
-  dotfiles](../README.md#what-every-machine-gets).
-- **From apt:** fish (from the fish project's PPA), git, build-essential,
-  unzip, ufw and unattended-upgrades, which installs security updates daily.
+- [Every machine's tools, skills and dotfiles](../conf.d/shared.toml).
+- **From apt:** fish (from the fish project's PPA), gh (from GitHub's
+  repository), git, build-essential, unzip, ufw and unattended-upgrades, which
+  installs security updates daily.
 - **From their install scripts:** Tailscale, Rex, Docker and herdr-core.
 - **Docker**, without sudo. Containers' ports go on `127.0.0.1` unless you name
   an address, and their logs rotate.
@@ -90,7 +90,7 @@ In the session from step 5. The VPS has no browser, so open each link on the
 Mac.
 
 7. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **no**: git already signs in through gh. The VPS
+   GitHub credentials, answer **yes**, so git signs in through gh. The VPS
    has no keyring, so gh keeps its token in `~/.config/gh/hosts.yml`.
 
    ```sh
@@ -160,7 +160,8 @@ To move to a new Ubuntu release, in a Herdr terminal:
 
 1. Once the fish PPA, Tailscale, Rex and Docker have packages for it, run
    `sudo do-release-upgrade`.
-2. Run `mise bootstrap --force-dotfiles`, which turns the fish PPA back on.
+2. Run `mise bootstrap --force-dotfiles`, which turns the fish PPA and
+   GitHub's repository back on.
 3. Run the install scripts again, which turn their repositories back on:
 
    ```sh
@@ -180,6 +181,15 @@ run `/bootstrap` with what you want (`$bootstrap` in Codex, `/skill:bootstrap`
 in Pi). It proposes the change, and once you confirm it, makes it on a branch
 and opens a pull request that says how to try it here, merge it, and finish it
 on the other machines.
+
+For an edit you made yourself, such as to a dotfile, run `save` in fish with
+what changed: `save "Name the machine in the prompt"`. It commits the edit on
+a branch and opens a pull request. Merge it once CI passes, from
+`~/.config/mise`, which switches it back to `main`:
+`gh pr checks --watch && gh pr merge --squash --delete-branch`. The other
+machines get it at their next `update`. A new file needs `git add` first, in
+`~/.config/mise`. Claude Code's, Codex's and fresh's settings files aren't
+links, so edit theirs in `~/.config/mise/dotfiles/shared/`.
 
 ## Check on it
 

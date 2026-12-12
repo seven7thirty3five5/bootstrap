@@ -52,10 +52,6 @@ zoxide = "latest"
 # **.py. atuin has ctrl-r and ctrl-t.
 fzf = "latest"
 
-# GitHub's CLI. `gh dash` opens a dashboard of your PRs and issues, and
-# `gh stack` splits a change into stacked PRs.
-gh = "latest"
-
 # Command-line tools.
 bat = "latest"
 duf = "latest"
@@ -81,8 +77,8 @@ lazygit = "latest"
 # the folder you were in, while Q leaves it where it was.
 yazi = "latest"
 
-# The editor (EDITOR), from its GitHub releases. Ctrl+P opens its command
-# palette, which lists every command with its keys.
+# The editor (EDITOR), from its GitHub releases: `e` opens it. Ctrl+P opens
+# its command palette, which lists every command with its keys.
 "github:sinelaw/fresh" = "latest"
 
 # Coding agents (antigravity-cli is `agy`). In Claude Code, shift-tab
@@ -108,8 +104,9 @@ hunk = "latest"
 [env]
 AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 
-# mise updates gh and pnpm and brings npm with Node and pip with Python, and
-# `update` upgrades gh's extensions, so their own update notices only nag.
+# `update` upgrades gh, with each machine's packages, and gh's extensions,
+# and mise updates pnpm and brings npm with Node and pip with Python, so
+# their own update notices only nag.
 GH_NO_UPDATE_NOTIFIER = "1"
 GH_NO_EXTENSION_UPDATE_NOTIFIER = "1"
 GH_STACK_NO_UPDATE_NOTIFIER = "1"
@@ -146,18 +143,19 @@ source = "github:seven7thirty3five5/bootstrap"
 "~/.gemini/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 "~/.pi/agent/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 
+# Each file in dotfiles/shared/ that Git tracks, linked into ~ at the same
+# path, except the three below.
+[dotfile_groups.shared]
+manifest = "git"
+
 # Claude Code, Codex and fresh also write their own settings files, to save
 # what you change in them and which projects you trust. So mise merges in only
-# the keys of the file at the same path under dotfiles/, leaving the rest to
-# each app; at each `update`, those keys win again.
+# the keys of the file at the same path in dotfiles/shared/, leaving the rest
+# to each app; at each `update`, those keys win again.
+[dotfile_groups.shared.entries]
 "~/.claude/settings.json/shared" = { merge = true }
 "~/.codex/config.toml/shared" = { merge = true }
 "~/.config/fresh/config.json/shared" = { merge = true, format = "jsonc" }
-
-# Each file in dotfiles/shared/ that Git tracks, linked into ~ at the same
-# path.
-[dotfile_groups.shared]
-manifest = "git"
 
 # fish comes from each machine's package manager. In fish, alt-e opens the
 # command line in your editor, alt-s puts sudo in front of it, alt-h opens its
@@ -178,21 +176,15 @@ merge.conflictStyle = "zdiff3"
 diff.algorithm = "histogram"
 diff.colorMoved = "plain"
 
-# git signs in to GitHub through gh. Running gh through mise keeps the helper
-# working after gh upgrades, and `-C ~` keeps mise out of the repository's own
-# mise.toml.
-[bootstrap.settings.git.credential."https://github.com"]
-helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
-
-[bootstrap.settings.git.credential."https://gist.github.com"]
-helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
-
 # Adds gh's extensions and Pi's packages that are missing, and sets up Rex's
 # skill. Each command leaves alone what's already there. It's a task, not a
 # hook, because it needs mise's tools on PATH.
 [tasks.bootstrap]
 description = "Add gh's extensions and Pi's packages that are missing, and set up Rex's skill"
 run = [
+
+  # `gh dash` opens a dashboard of your PRs and issues, and `gh stack` splits
+  # a change into stacked PRs.
   "gh extension install dlvhdr/gh-dash",
   "gh extension install github/gh-stack",
 
@@ -202,4 +194,27 @@ run = [
   # Rex's skill, in ~/.agents/skills, and the hook that tells Claude Code and
   # Codex which Rex session they're in. Every run brings both up to date.
   "rex skill setup",
+]
+
+# `save`, in fish, opens a pull request with this repository's edits:
+# save "Name the machine in the prompt". A dotfile in ~ is a link into this
+# repository, so an edit to one is an edit here. Only files Git tracks are
+# committed, so a new file needs `git add` first. You merge it, which squashes
+# the branch into one commit on main and deletes it, so its name doesn't last.
+[tasks.save]
+description = "Commit this repository's edits, and open a pull request with them"
+dir = "~/.config/mise"
+usage = 'arg "<message>" help="The commit message and pull request title"'
+run = [
+
+  # Lists what would be committed, and stops here when nothing would be.
+  "git commit --all --dry-run --short",
+
+  # A branch from GitHub's main, whatever this checkout is on, with the edits.
+  "git fetch origin",
+  'git switch --no-track --create "save-$(date +%Y%m%d-%H%M%S)" origin/main',
+
+  'git commit --all --message "$usage_message"',
+  "git push --set-upstream origin HEAD",
+  "gh pr create --fill",
 ]

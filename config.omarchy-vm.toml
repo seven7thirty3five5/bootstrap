@@ -22,8 +22,8 @@ if ! command -v herdr-core >/dev/null; then
 fi
 '''
 
-# Arch keeps Tailscale current, so it's a package here. Docker comes with
-# Omarchy. mise doesn't refresh pacman's package lists, so run
+# Arch keeps Tailscale current, so it's a package here. gh and Docker come
+# with Omarchy. mise doesn't refresh pacman's package lists, so run
 # `omarchy-update` before applying a new package.
 [bootstrap.packages]
 "pacman:fish" = "latest"

@@ -4,10 +4,12 @@
 [tools]
 mole = "latest"
 
-# Homebrew holds what doesn't suit mise. Try Omarchy isn't a cask yet, so
-# docs/mac-mini.md installs it by hand.
+# Homebrew holds what doesn't suit mise. gh is a package because git runs it
+# to sign in to GitHub, by a path that has to stay put when gh upgrades. Try
+# Omarchy isn't a cask yet, so docs/mac-mini.md installs it by hand.
 [bootstrap.packages]
 "brew:git" = "latest"
+"brew:gh" = "latest"
 "brew:fish" = "latest"
 "brew:btop" = "latest"
 "brew-cask:betterdisplay" = "latest"

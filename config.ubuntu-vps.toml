@@ -31,10 +31,24 @@ fi
 [bootstrap.apt.sources.fish]
 ppa = "fish-shell/release-4"
 
-# unattended-upgrades installs Ubuntu's security updates daily.
+# Ubuntu's gh is years old, so it comes from GitHub's own repository, with the
+# two signing keys gh's install docs list.
+[bootstrap.apt.sources.github-cli]
+uris = "https://cli.github.com/packages"
+suites = "stable"
+key = "https://cli.github.com/packages/githubcli-archive-keyring.gpg"
+fingerprint = [
+  "2C6106201985B60E6C7AC87323F3D4EA75716059",
+  "7F38BBB59D064DBCB3D84D725612B36462313325",
+]
+
+# gh is a package because git runs it to sign in to GitHub, by a path that has
+# to stay put when gh upgrades. unattended-upgrades installs Ubuntu's security
+# updates daily.
 [bootstrap.packages]
 "apt:build-essential" = "latest"
 "apt:git" = "latest"
+"apt:gh" = "latest"
 "apt:unzip" = "latest"
 "apt:unattended-upgrades" = "latest"
 "apt:ufw" = "latest"

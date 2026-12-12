@@ -14,10 +14,9 @@ The Mac mini, macOS on Apple Silicon. Its config is
 
 ## What it gets
 
-- [Every machine's tools, skills and
-  dotfiles](../README.md#what-every-machine-gets), plus mole (`mo`), which
-  cleans up macOS.
-- **From Homebrew:** git, fish, btop and the apps: BetterDisplay, CodexBar,
+- [Every machine's tools, skills and dotfiles](../conf.d/shared.toml), plus
+  mole (`mo`), which cleans up macOS.
+- **From Homebrew:** git, gh, fish, btop and the apps: BetterDisplay, CodexBar,
   Docker Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Rex, Stats, T3
   Code, Tailscale and Vorssaint.
 - **Always on:** it never sleeps, starts up again after a power failure, and
@@ -32,8 +31,8 @@ In Terminal, as yourself.
 
 ### Run mise
 
-1. Install Homebrew. Skip the **Next steps** it prints: fish's config puts
-   Homebrew on `PATH`.
+1. Install Homebrew, and run the **Next steps** it prints, which put it on
+   `PATH` in this Terminal: step 4 runs gh and Rex from it.
 
    ```sh
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -76,7 +75,7 @@ In Terminal, as yourself.
 ### Sign in
 
 9. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **no**: git already signs in through gh.
+   GitHub credentials, answer **yes**, so git signs in through gh.
 
    ```sh
    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
@@ -136,6 +135,15 @@ run `/bootstrap` with what you want (`$bootstrap` in Codex, `/skill:bootstrap`
 in Pi). It proposes the change, and once you confirm it, makes it on a branch
 and opens a pull request that says how to try it here, merge it, and finish it
 on the other machines.
+
+For an edit you made yourself, such as to a dotfile, run `save` in fish with
+what changed: `save "Name the machine in the prompt"`. It commits the edit on
+a branch and opens a pull request. Merge it once CI passes, from
+`~/.config/mise`, which switches it back to `main`:
+`gh pr checks --watch && gh pr merge --squash --delete-branch`. The other
+machines get it at their next `update`. A new file needs `git add` first, in
+`~/.config/mise`. Claude Code's, Codex's and fresh's settings files aren't
+links, so edit theirs in `~/.config/mise/dotfiles/shared/`.
 
 ## Check on it
 
