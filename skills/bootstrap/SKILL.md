@@ -74,6 +74,13 @@ uniform as you found them.
 - **Do what others do.** Follow each maker's documented way of installing and
   setting up, and note the quirks the user would trip on in the guide, at the
   step where they bite.
+- **The official way, or none.** Use what each tool documents: its own flags,
+  settings and commands, and mise's own sections. Don't piece together a
+  workaround to make something work, such as a background loop, a hook that
+  does a mise step's job, a guard that looks inside a tool's own folders, or
+  a fallback that hides a failure. If what the user asks for has no official
+  or idiomatic way, say so, with what the tool does offer and what stays a
+  step by hand. Leaving it undone is a fine answer.
 - **Short comments and guides.** Only what the user needs to know.
 - **Propose, then make it.** The user reviews each change before you make it,
   so nothing unconventional gets in unseen. Suggest what they may be missing,
@@ -94,8 +101,8 @@ uniform as you found them.
   firewall, and never unmask OpenSSH. `--only`, a part's own `apply`,
   `--no-hooks`, `MISE_NO_HOOKS=1` and safe mode skip that hook.
 - **Every run repeats everything.** Hooks, the `bootstrap` task and the update
-  tasks run in full every time, so each step must be safe to repeat: guard
-  what should happen once.
+  tasks run in full every time, so each step must be safe to repeat: use a
+  command that already is, and guard only one that isn't.
 - **Nothing private.** No secrets, tokens, email addresses, IP addresses or
   tailnet names, and nothing personal beyond the machine names and the GitHub
   URL. Paths use `~` or `$HOME`. This repository handles no secrets: if a
@@ -133,14 +140,16 @@ The code is the spec: write each the way the configs already do.
 2. **Read first:** the files you'll change, and the guide of each machine the
    change affects.
 
-3. **Check mise's docs** for each key, flag and command you'll write, as
-   [mise moves fast](#mise-moves-fast) says.
+3. **Check the docs** for each key, flag and command you'll write: mise's, as
+   [mise moves fast](#mise-moves-fast) says, and each tool's own, for its
+   official way.
 
 4. **Propose the change, and wait.** Tell the user what each machine will get
    or stop getting, what you'll change in each file, quoting the lines that
    show a choice, such as a config entry or a hook, and what they'll do by
-   hand. Say where it departs from how the configs already do things. Change
-   nothing until they confirm it; if they ask for edits, propose it again.
+   hand. Say where it departs from how the configs already do things, and
+   where part of the request has no official way. Change nothing until they
+   confirm it; if they ask for edits, propose it again.
 
 5. **Start a branch** named for the change, unless your environment names one
    or you're building on a change in progress:
@@ -179,15 +188,18 @@ tracks.
   root, with throwaway mise directories and home:
 
   ```sh
-  t=$(mktemp -d) && mkdir -p "$t/home" &&
+  t=$(mktemp -d) && mkdir -p "$t/home/.agents/skills" &&
     env HOME="$t/home" MISE_CONFIG_DIR="$PWD" MISE_STATE_DIR="$t/state" \
       MISE_DATA_DIR="$t/data" MISE_CACHE_DIR="$t/cache" \
       mise -C "$t" bootstrap -E mac-mini --dry-run
   ```
 
-  On macOS, the Linux configs skip their Linux-only parts. On the machine the
-  change is for, `mise bootstrap --force-dotfiles --dry-run` in the checkout
-  also shows just what applying it will change.
+  A dry run makes no folders, so the home starts with `~/.agents/skills`,
+  which a dotfile links to. On macOS, omarchy-vm's config skips its
+  Linux-only parts, but ubuntu-vps's stops at its `docker` group: dry-run
+  that one on Linux. On the machine the change is for,
+  `mise bootstrap --force-dotfiles --dry-run` in the checkout also shows just
+  what applying it will change.
 - **By eye:** the comment rule, the 80-column wrap, the guides' step numbers
   and links, and that nothing private got in.
 
