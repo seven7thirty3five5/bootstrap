@@ -195,3 +195,30 @@ run = [
   # Codex which Rex session they're in. Every run brings both up to date.
   "rex skill setup",
 ]
+
+# `save`, in fish, sends this repository's edits through a pull request and
+# merges it: save "Name the machine in the prompt". A dotfile in ~ is a link
+# into this repository, so an edit to one is an edit here. Only files Git
+# tracks are committed, so a new file needs `git add` first. The branch's name
+# doesn't last: the merge squashes it into one commit on main and deletes it.
+# The merge doesn't wait for CI, which gh can't do before CI has started.
+[tasks.save]
+description = "Commit this repository's edits, and merge them through a pull request"
+dir = "~/.config/mise"
+usage = 'arg "<message>" help="The commit message and pull request title"'
+run = [
+
+  # Lists what would be committed, and stops here when nothing would be.
+  "git commit --all --dry-run --short",
+
+  # A branch from GitHub's main, whatever this checkout is on, with the edits.
+  "git fetch origin",
+  'git switch --no-track --create "save-$(date +%Y%m%d-%H%M%S)" origin/main',
+
+  'git commit --all --message "$usage_message"',
+  "git push --set-upstream origin HEAD",
+  "gh pr create --fill",
+
+  # Squashes it into main, deletes the branch, and switches back to main.
+  "gh pr merge --squash --delete-branch",
+]
