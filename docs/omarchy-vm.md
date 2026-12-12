@@ -143,11 +143,13 @@ and opens a pull request that says how to try it here, merge it, and finish it
 on the other machines.
 
 For an edit you made yourself, such as to a dotfile, run `save` in fish with
-what changed: `save "Name the machine in the prompt"`. It commits the edit and
-merges it through a pull request, and the other machines get it at their next
-`update`. A new file needs `git add` first, in `~/.config/mise`. Claude
-Code's, Codex's and fresh's settings files aren't links, so edit theirs in
-`~/.config/mise/dotfiles/shared/`.
+what changed: `save "Name the machine in the prompt"`. It commits the edit on
+a branch and opens a pull request. Merge it once CI passes, from
+`~/.config/mise`, which switches it back to `main`:
+`gh pr checks --watch && gh pr merge --squash --delete-branch`. The other
+machines get it at their next `update`. A new file needs `git add` first, in
+`~/.config/mise`. Claude Code's, Codex's and fresh's settings files aren't
+links, so edit theirs in `~/.config/mise/dotfiles/shared/`.
 
 ## Check on it
 
