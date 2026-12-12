@@ -7,3 +7,9 @@ check_for_update_on_startup = false
 # A reviewer model answers Codex's approval requests in place of you, such as
 # for a command that needs the network, so a worker doesn't wait on you.
 approvals_reviewer = "auto_review"
+
+# Catppuccin Mocha, which comes with Codex, for the code it shows, even on a
+# light terminal background.
+[tui]
+theme = "catppuccin-mocha"
+screen_reader_detection_done = true

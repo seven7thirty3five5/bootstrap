@@ -19,3 +19,8 @@ autostart = true
 # over from fzf's file search, or `atuin resume` picks one up again.
 [threads]
 enabled = true
+
+# Catppuccin Mocha, from https://github.com/catppuccin/atuin. Its file is in
+# themes/.
+[theme]
+name = "catppuccin-mocha-mauve"

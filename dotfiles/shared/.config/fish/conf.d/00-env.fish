@@ -8,6 +8,10 @@ set -gx XDG_DATA_HOME $HOME/.local/share
 set -gx XDG_STATE_HOME $HOME/.local/state
 set -gx XDG_CACHE_HOME $HOME/.cache
 
+# eza's own setting, since on the Mac it looks for its theme in ~/Library even
+# with those set.
+set -gx EZA_CONFIG_DIR $XDG_CONFIG_HOME/eza
+
 # Homebrew, on the Mac.
 test -x /opt/homebrew/bin/brew; and /opt/homebrew/bin/brew shellenv fish | source
 
@@ -19,6 +23,10 @@ fish_add_path -g ~/.local/bin
 
 set -gx EDITOR fresh
 set -gx VISUAL $EDITOR
+
+# Catppuccin Mocha for the Markdown gh renders, such as a pull request's
+# description, from https://github.com/catppuccin/glamour
+set -gx GLAMOUR_STYLE $XDG_CONFIG_HOME/glamour/catppuccin-mocha.json
 
 # Omarchy's mise package would activate mise a second time.
 set -gx MISE_FISH_AUTO_ACTIVATE 0

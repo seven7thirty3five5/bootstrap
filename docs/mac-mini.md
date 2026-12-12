@@ -72,23 +72,43 @@ In Terminal, as yourself.
 8. Log out and back in, so terminals start fish. Quit Try Omarchy until
    [omarchy-vm](omarchy-vm.md) is set up.
 
-### Sign in
+### Set the themes
 
-9. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **yes**, so git signs in through gh.
+mise links each tool's Catppuccin Mocha theme. These two take a step by hand,
+in a new terminal, which now runs fish.
 
-   ```sh
-   gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+9. Give fzf its colors, by running
+   [catppuccin/fzf](https://github.com/catppuccin/fzf)'s fish snippet once:
+
+   ```fish
+   set -Ux FZF_DEFAULT_OPTS "\
+   --color=bg+:#313244,bg:#1E1E2E,spinner:#F5E0DC,hl:#F38BA8 \
+   --color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC \
+   --color=marker:#B4BEFE,fg+:#CDD6F4,prompt:#CBA6F7,hl+:#F38BA8 \
+   --color=selected-bg:#45475A \
+   --color=border:#6C7086,label:#CDD6F4"
    ```
 
-10. Set git's name and email from your GitHub account:
+10. Open btop, press Esc, choose **Options**, and set **Color theme** to
+    `catppuccin_mocha`.
+
+### Sign in
+
+11. Sign in to GitHub. When it asks whether to authenticate Git with your
+    GitHub credentials, answer **yes**, so git signs in through gh.
+
+    ```sh
+    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+    ```
+
+12. Set git's name and email from your GitHub account:
 
     ```sh
     git config --global user.name "$(gh api user --jq '.name // .login')"
     git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
     ```
 
-11. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
+13. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
     (`/login`, then Ctrl-D). In Codex, approve Rex's hook with `/hooks`.
 
@@ -97,9 +117,9 @@ In Terminal, as yourself.
 The Tailscale app can't serve Tailscale SSH, so your phone uses plain SSH over
 the tailnet.
 
-12. Turn on **Remote Login**, in System Settings → General → Sharing.
+14. Turn on **Remote Login**, in System Settings → General → Sharing.
 
-13. Make a key in your phone's SSH app, copy its public key to the Mac, and
+15. Make a key in your phone's SSH app, copy its public key to the Mac, and
     add it:
 
     ```sh
@@ -164,5 +184,3 @@ To retire it, run `gh auth logout`, and remove it from the **Machines** page.
 
 - After a power failure, the Mac waits at the login window, and with FileVault
   on, so does Tailscale. Log in to start the login items and the VM.
-- fish's theme colors only the text. Give Ghostty its Catppuccin Mocha theme
-  for the background.

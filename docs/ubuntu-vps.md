@@ -84,12 +84,32 @@ Set up [the Mac](mac-mini.md#set-it-up) first.
 
 6. Close the provider's session, with `exit` twice.
 
+### Set the themes
+
+In the session from step 5. mise links each tool's Catppuccin Mocha theme.
+These two take a step by hand.
+
+7. Give fzf its colors, by running
+   [catppuccin/fzf](https://github.com/catppuccin/fzf)'s fish snippet once:
+
+   ```fish
+   set -Ux FZF_DEFAULT_OPTS "\
+   --color=bg+:#313244,bg:#1E1E2E,spinner:#F5E0DC,hl:#F38BA8 \
+   --color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC \
+   --color=marker:#B4BEFE,fg+:#CDD6F4,prompt:#CBA6F7,hl+:#F38BA8 \
+   --color=selected-bg:#45475A \
+   --color=border:#6C7086,label:#CDD6F4"
+   ```
+
+8. Open btop, press Esc, choose **Options**, and set **Color theme** to
+   `catppuccin_mocha`.
+
 ### Sign in
 
 In the session from step 5. The VPS has no browser, so open each link on the
 Mac.
 
-7. Sign in to GitHub. When it asks whether to authenticate Git with your
+9. Sign in to GitHub. When it asks whether to authenticate Git with your
    GitHub credentials, answer **yes**, so git signs in through gh. The VPS
    has no keyring, so gh keeps its token in `~/.config/gh/hosts.yml`.
 
@@ -97,27 +117,27 @@ Mac.
    gh auth login --hostname github.com --git-protocol https --web --insecure-storage --scopes workflow
    ```
 
-8. Set git's name and email from your GitHub account:
+10. Set git's name and email from your GitHub account:
 
-   ```sh
-   git config --global user.name "$(gh api user --jq '.name // .login')"
-   git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
-   ```
+    ```sh
+    git config --global user.name "$(gh api user --jq '.name // .login')"
+    git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+    ```
 
-9. Sign in to the coding agents:
+11. Sign in to the coding agents:
 
-   - **Claude Code:** `claude auth login`.
-   - **Codex:** turn on device code sign-in in ChatGPT's security settings,
-     then run `codex login --device-auth`. In Codex, approve Rex's hook with
-     `/hooks`.
-   - **Antigravity:** run `agy`, choose Google OAuth, paste back the code,
-     then type `/exit`.
-   - **Pi:** run `pi` and type `/login`. Paste back the code, or the address
-     the browser ends on, then press Ctrl-D.
+    - **Claude Code:** `claude auth login`.
+    - **Codex:** turn on device code sign-in in ChatGPT's security settings,
+      then run `codex login --device-auth`. In Codex, approve Rex's hook with
+      `/hooks`.
+    - **Antigravity:** run `agy`, choose Google OAuth, paste back the code,
+      then type `/exit`.
+    - **Pi:** run `pi` and type `/login`. Paste back the code, or the address
+      the browser ends on, then press Ctrl-D.
 
 ### Add it to herdr-core
 
-10. On the Mac, add the VPS to herdr-core, so you can start terminals and
+12. On the Mac, add the VPS to herdr-core, so you can start terminals and
     agents on it from the Mac and come back to them:
 
     ```sh
@@ -239,5 +259,5 @@ delete it at the provider.
   from the VPS alone, and `0.0.0.0` from the whole internet.
 - The Antigravity CLI keeps its sign-in in a desktop keyring. If it doesn't
   stay signed in over SSH, its docs offer a Gemini API key instead.
-- fish's theme colors only the text. Give your terminal its Catppuccin Mocha
-  theme for the background.
+- The themes color only the text: the background is your terminal's. Ghostty
+  has Catppuccin Mocha's. Give any other terminal you log in from its own.

@@ -1,5 +1,8 @@
 # hunk. Docs: https://hunk.dev/docs/reference/config/
 
+# Catppuccin Mocha, which comes with hunk.
+theme = "catppuccin-mocha"
+
 # Shows the notes agents leave through hunk's review skill when a review
 # opens; a hides them.
 agent_notes = true

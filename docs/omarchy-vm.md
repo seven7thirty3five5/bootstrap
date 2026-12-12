@@ -74,29 +74,46 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
    ssh <you>@<name>
    ```
 
-### Sign in
+### Set the themes
 
-9. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **yes**, so git signs in through gh.
+mise links each tool's Catppuccin Mocha theme, and btop follows Omarchy's.
+This one takes a step by hand.
 
-   ```sh
-   gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+9. Give fzf its colors, by running
+   [catppuccin/fzf](https://github.com/catppuccin/fzf)'s fish snippet once:
+
+   ```fish
+   set -Ux FZF_DEFAULT_OPTS "\
+   --color=bg+:#313244,bg:#1E1E2E,spinner:#F5E0DC,hl:#F38BA8 \
+   --color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC \
+   --color=marker:#B4BEFE,fg+:#CDD6F4,prompt:#CBA6F7,hl+:#F38BA8 \
+   --color=selected-bg:#45475A \
+   --color=border:#6C7086,label:#CDD6F4"
    ```
 
-10. Set git's name and email from your GitHub account:
+### Sign in
+
+10. Sign in to GitHub. When it asks whether to authenticate Git with your
+    GitHub credentials, answer **yes**, so git signs in through gh.
+
+    ```sh
+    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+    ```
+
+11. Set git's name and email from your GitHub account:
 
     ```sh
     git config --global user.name "$(gh api user --jq '.name // .login')"
     git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
     ```
 
-11. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
+12. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
     (`/login`, then Ctrl-D). In Codex, approve Rex's hook with `/hooks`.
 
 ### Add it to herdr-core
 
-12. On the Mac, add the VM to herdr-core, at the name from step 8, so you can
+13. On the Mac, add the VM to herdr-core, at the name from step 8, so you can
     start terminals and agents on it from the Mac and come back to them:
 
     ```sh
