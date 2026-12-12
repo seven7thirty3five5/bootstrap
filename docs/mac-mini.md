@@ -7,7 +7,8 @@ The Mac mini, macOS on Apple Silicon. Its config is
 - [What it gets](#what-it-gets)
 - [Set it up](#set-it-up)
 - [Keep it up to date](#keep-it-up-to-date)
-- [Change it](#change-it)
+- [Save an edit, or change the setup](../README.md#save-and-land), as on
+  every machine
 - [Check on it](#check-on-it)
 - [Rebuild or retire it](#rebuild-or-retire-it)
 - [Notes](#notes)
@@ -110,16 +111,9 @@ the tailnet.
 
 ## Keep it up to date
 
-About once a week, run:
-
-```sh
-update
-```
-
-It updates Homebrew and its apps, mise, this repository, every tool and
-skill, gh's extensions, Pi's packages and herdr-core. If a step fails, fix it
-and run `update` again. Finish a change first: on a branch, the update doesn't
-bring in GitHub's `main`.
+Run [`update`](../README.md#update) about once a week, as on every machine.
+Here it updates Homebrew and its apps, then mise, this repository, every tool
+and skill, gh's extensions, Pi's packages and herdr-core.
 
 macOS updates come from System Settings. Tailscale, Docker Desktop, Rex and
 Try Omarchy update themselves.
@@ -127,24 +121,6 @@ Try Omarchy update themselves.
 If a sign-in stops working, run its step from [Sign in](#sign-in) again.
 Tailscale signs the Mac out after 180 days, unless you choose **Disable key
 expiry** for it on the Tailscale admin console's **Machines** page.
-
-## Change it
-
-Use the [bootstrap skill](../skills/bootstrap/SKILL.md): in a coding agent,
-run `/bootstrap` with what you want (`$bootstrap` in Codex, `/skill:bootstrap`
-in Pi). It proposes the change, and once you confirm it, makes it on a branch
-and opens a pull request that says how to try it here, merge it, and finish it
-on the other machines.
-
-For an edit you made yourself, such as to a dotfile, run `save` in fish with
-what changed: `save "Name the machine in the prompt"`. It commits the edit on
-a branch and opens a pull request. Then run `land`, which merges it once CI
-passes and puts `~/.config/mise` back on `main`. If you merge on GitHub's
-site instead, run `land` afterwards all the same: until then `~/.config/mise`
-stays on the save's branch, where `update` can't pull. The other machines get
-the change at their next `update`. A new file needs `git add` first, in
-`~/.config/mise`. Claude Code's, Codex's and fresh's settings files aren't
-links, so edit theirs in `~/.config/mise/dotfiles/shared/`.
 
 ## Check on it
 

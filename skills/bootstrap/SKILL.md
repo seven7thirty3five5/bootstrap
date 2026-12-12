@@ -227,8 +227,9 @@ request.
   across subsections, with each quirk at its step. Every guide has the same
   sections.
 - **README.md, the guides and this skill** stay in step with the configs.
-  README.md has the machines, the command that sets one up, and where its
-  updates come from.
+  README.md has the machines, the command that sets one up, and what works
+  the same on every machine: updating, saving an edit, and changing the
+  setup. A guide has only what differs on its machine.
 - **Prose** is short and plain, wrapped at about 80 columns. Tables may run
   longer.
 - **Commands** are called by name, never by path, and herdr-core as
