@@ -108,7 +108,8 @@ Mac.
 
    - **Claude Code:** `claude auth login`.
    - **Codex:** turn on device code sign-in in ChatGPT's security settings,
-     then run `codex login --device-auth`.
+     then run `codex login --device-auth`. In Codex, approve Rex's hook with
+     `/hooks`.
    - **Antigravity:** run `agy`, choose Google OAuth, paste back the code,
      then type `/exit`.
    - **Pi:** run `pi` and type `/login`. Paste back the code, or the address

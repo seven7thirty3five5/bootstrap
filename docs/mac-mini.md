@@ -91,7 +91,7 @@ In Terminal, as yourself.
 
 11. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
-    (`/login`, then Ctrl-D).
+    (`/login`, then Ctrl-D). In Codex, approve Rex's hook with `/hooks`.
 
 ### Let your phone in
 

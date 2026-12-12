@@ -118,7 +118,7 @@ uniform as you found them.
 | A dotfile | its file in `dotfiles/shared/`, the same on every machine |
 | A setting in a file its app also writes | its key in the file at the same path under `dotfiles/`, merged by a `[dotfiles]` entry |
 | A key or command of a tool that isn't obvious | a comment beside the tool where the config lists it |
-| gh's extensions, Pi's packages | a line in the `bootstrap` task |
+| gh's extensions, Pi's packages, Rex's skill | a line in the `bootstrap` task |
 | An update, or a chore to repeat, such as a cleanup | one line in the machine's `update` task, not a timer or a service |
 | What the user does by hand | a numbered step in the machine's guide |
 

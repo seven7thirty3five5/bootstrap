@@ -57,7 +57,8 @@ requests only, and a merged change reaches each machine at its next `update`.
   agent's own global file links to, and `~/.agents/skills`, with herdr-core's
   and worktrunk's skills and this repository's
   [`bootstrap`](skills/bootstrap/SKILL.md), which has an agent change it for
-  you.
+  you. `rex skill setup` adds Rex's skill there, and a hook that tells Claude
+  Code and Codex which Rex session they're in.
 - **gh's gh-dash and gh-stack extensions**, and Pi's
   [pi-web-access](https://github.com/nicobailon/pi-web-access), which lets it
   search the web.
@@ -93,7 +94,7 @@ repository.
 
 ```text
 .
-├── conf.d/shared.toml       # every machine: tools, skills, dotfiles, git's settings and sign-in, gh's extensions, Pi's packages
+├── conf.d/shared.toml       # every machine: tools, skills, dotfiles, git's settings and sign-in, gh's extensions, Pi's packages, Rex's skill
 ├── config.mac-mini.toml     # Homebrew packages and apps, power settings, login items, updates
 ├── config.omarchy-vm.toml   # install scripts, pacman packages, Tailscale, a firewall rule, updates
 ├── config.ubuntu-vps.toml   # install scripts, apt packages, Tailscale's sign-in, the lockdown, swap, updates
