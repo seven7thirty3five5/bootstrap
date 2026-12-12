@@ -22,15 +22,12 @@ if ! command -v herdr-core >/dev/null; then
 fi
 '''
 
-# Arch keeps Tailscale current, so it's a package here. gh (github-cli) is a
-# package because git runs it to sign in to GitHub, by a path that has to stay
-# put when gh upgrades. Docker comes with Omarchy. mise doesn't refresh
-# pacman's package lists, so run `omarchy-update` before applying a new
-# package.
+# Arch keeps Tailscale current, so it's a package here. gh and Docker come
+# with Omarchy. mise doesn't refresh pacman's package lists, so run
+# `omarchy-update` before applying a new package.
 [bootstrap.packages]
 "pacman:fish" = "latest"
 "pacman:git" = "latest"
-"pacman:github-cli" = "latest"
 "pacman:tailscale" = "latest"
 
 [bootstrap.services.tailscaled]
