@@ -187,14 +187,19 @@ helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
 [bootstrap.settings.git.credential."https://gist.github.com"]
 helper = ["", "!mise -C ~ exec -- gh auth git-credential"]
 
-# Adds gh's extensions and Pi's packages that are missing. It's a task, not a
+# Adds gh's extensions and Pi's packages that are missing, and sets up Rex's
+# skill. Each command leaves alone what's already there. It's a task, not a
 # hook, because it needs mise's tools on PATH.
 [tasks.bootstrap]
-description = "Add gh's extensions and Pi's packages that are missing"
+description = "Add gh's extensions and Pi's packages that are missing, and set up Rex's skill"
 run = [
-  "[ -d ~/.local/share/gh/extensions/gh-dash ] || gh extension install dlvhdr/gh-dash",
-  "[ -d ~/.local/share/gh/extensions/gh-stack ] || gh extension install github/gh-stack",
+  "gh extension install dlvhdr/gh-dash",
+  "gh extension install github/gh-stack",
 
   # Lets Pi search and read the web, with no API key.
-  "[ -d ~/.pi/agent/npm/node_modules/pi-web-access ] || pi install npm:pi-web-access",
+  "pi install npm:pi-web-access",
+
+  # Rex's skill, in ~/.agents/skills, and the hook that tells Claude Code and
+  # Codex which Rex session they're in. Every run brings both up to date.
+  "rex skill setup",
 ]

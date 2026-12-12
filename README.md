@@ -19,16 +19,16 @@ changing it and rebuilding it.
 On each machine, mise's part of the setup is one command:
 
 ```sh
-mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env --force-dotfiles
+mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env --force-dotfiles --yes
 ```
 
 It clones this repository to `~/.config/mise`, and applies
 [`conf.d/shared.toml`](conf.d/shared.toml), which every machine shares, and the
-machine's `config.<machine>.toml`. `--save-env` remembers the machine, so from
-then on `mise bootstrap --force-dotfiles` applies the config again. This
-repository is the dotfiles' source of truth, so every run, `update`'s
-included, has `--force-dotfiles`, which replaces any file already where a
-dotfile goes.
+machine's `config.<machine>.toml`. `--yes` applies it without asking.
+`--save-env` remembers the machine, so from then on
+`mise bootstrap --force-dotfiles` applies the config again. This repository
+is the dotfiles' source of truth, so every run, `update`'s included, has
+`--force-dotfiles`, which replaces any file already where a dotfile goes.
 
 The checkout stays live, and the dotfiles in `~` are links into
 [`dotfiles/shared/`](dotfiles/shared), so an edit to one is an edit to this
@@ -57,7 +57,8 @@ requests only, and a merged change reaches each machine at its next `update`.
   agent's own global file links to, and `~/.agents/skills`, with herdr-core's
   and worktrunk's skills and this repository's
   [`bootstrap`](skills/bootstrap/SKILL.md), which has an agent change it for
-  you.
+  you. `rex skill setup` adds Rex's skill there, and a hook that tells Claude
+  Code and Codex which Rex session they're in.
 - **gh's gh-dash and gh-stack extensions**, and Pi's
   [pi-web-access](https://github.com/nicobailon/pi-web-access), which lets it
   search the web.
@@ -93,7 +94,7 @@ repository.
 
 ```text
 .
-├── conf.d/shared.toml       # every machine: tools, skills, dotfiles, git's settings and sign-in, gh's extensions, Pi's packages
+├── conf.d/shared.toml       # every machine: tools, skills, dotfiles, git's settings and sign-in, gh's extensions, Pi's packages, Rex's skill
 ├── config.mac-mini.toml     # Homebrew packages and apps, power settings, login items, updates
 ├── config.omarchy-vm.toml   # install scripts, pacman packages, Tailscale, a firewall rule, updates
 ├── config.ubuntu-vps.toml   # install scripts, apt packages, Tailscale's sign-in, the lockdown, swap, updates

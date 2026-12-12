@@ -18,13 +18,13 @@ The Mac mini, macOS on Apple Silicon. Its config is
   dotfiles](../README.md#what-every-machine-gets), plus mole (`mo`), which
   cleans up macOS.
 - **From Homebrew:** git, fish, btop and the apps: BetterDisplay, CodexBar,
-  Docker Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Stats, T3 Code,
-  Tailscale and Vorssaint.
+  Docker Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Rex, Stats, T3
+  Code, Tailscale and Vorssaint.
 - **Always on:** it never sleeps, starts up again after a power failure, and
   opens Try Omarchy at login, to start the VM, with BetterDisplay, CodexBar,
   Rectangle, Stats and Tailscale.
-- **By hand:** Rex and Try Omarchy, which aren't Homebrew casks yet, and SSH
-  from your phone.
+- **By hand:** Try Omarchy, which isn't a Homebrew cask yet, and SSH from
+  your phone.
 
 ## Set it up
 
@@ -46,16 +46,15 @@ In Terminal, as yourself.
    curl -fsSL https://mise.run | sh
    ```
 
-3. Install Rex and Try Omarchy from their own sites, into Applications. Try
-   Omarchy has to be there before the next step, which adds it to the login
-   items.
+3. Install Try Omarchy from its own site, into Applications. It has to be
+   there before the next step, which adds it to the login items.
 
 4. Run the bootstrap. It replaces any file already where a dotfile goes.
-   Answer yes when it asks to apply the dotfiles and to change the power
-   settings and login items, and give sudo and chsh your password.
+   `--yes` applies everything without asking, but sudo and chsh still ask
+   for your password.
 
    ```sh
-   ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env --force-dotfiles
+   ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E mac-mini --save-env --force-dotfiles --yes
    ```
 
    If it stops, fix what it reports and run it again.
@@ -92,7 +91,7 @@ In Terminal, as yourself.
 
 11. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
-    (`/login`, then Ctrl-D).
+    (`/login`, then Ctrl-D). In Codex, approve Rex's hook with `/hooks`.
 
 ### Let your phone in
 

@@ -58,14 +58,14 @@ Set up [the Mac](mac-mini.md#set-it-up) first.
    Tailscale sign-in, but can still close OpenSSH.
 
    ```sh
-   ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E ubuntu-vps --save-env --force-dotfiles
+   ~/.local/bin/mise bootstrap --adopt seven7thirty3five5/bootstrap -E ubuntu-vps --save-env --force-dotfiles --yes
    ```
 
    It waits for you to open Tailscale's sign-in link on the Mac. If it refuses
    the tag, add `tag:hub` to the tailnet policy in the Tailscale admin console,
    and run it again. Then it turns OpenSSH off and closes the firewall to all
-   but Tailscale, leaving this session connected. Answer yes when it asks to
-   apply the dotfiles, and give chsh dev's password.
+   but Tailscale, leaving this session connected. `--yes` applies everything
+   without asking, but chsh still asks for dev's password.
 
    If apt's lock is held, the image is still updating itself: wait a few
    minutes, and run it again. If it stops for another reason, fix what it
@@ -108,7 +108,8 @@ Mac.
 
    - **Claude Code:** `claude auth login`.
    - **Codex:** turn on device code sign-in in ChatGPT's security settings,
-     then run `codex login --device-auth`.
+     then run `codex login --device-auth`. In Codex, approve Rex's hook with
+     `/hooks`.
    - **Antigravity:** run `agy`, choose Google OAuth, paste back the code,
      then type `/exit`.
    - **Pi:** run `pi` and type `/login`. Paste back the code, or the address
