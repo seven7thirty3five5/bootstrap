@@ -77,8 +77,8 @@ lazygit = "latest"
 # the folder you were in, while Q leaves it where it was.
 yazi = "latest"
 
-# The editor (EDITOR), from its GitHub releases. Ctrl+P opens its command
-# palette, which lists every command with its keys.
+# The editor (EDITOR), from its GitHub releases: `e` opens it. Ctrl+P opens
+# its command palette, which lists every command with its keys.
 "github:sinelaw/fresh" = "latest"
 
 # Coding agents (antigravity-cli is `agy`). In Claude Code, shift-tab
@@ -143,18 +143,19 @@ source = "github:seven7thirty3five5/bootstrap"
 "~/.gemini/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 "~/.pi/agent/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 
+# Each file in dotfiles/shared/ that Git tracks, linked into ~ at the same
+# path, except the three below.
+[dotfile_groups.shared]
+manifest = "git"
+
 # Claude Code, Codex and fresh also write their own settings files, to save
 # what you change in them and which projects you trust. So mise merges in only
-# the keys of the file at the same path under dotfiles/, leaving the rest to
-# each app; at each `update`, those keys win again.
+# the keys of the file at the same path in dotfiles/shared/, leaving the rest
+# to each app; at each `update`, those keys win again.
+[dotfile_groups.shared.entries]
 "~/.claude/settings.json/shared" = { merge = true }
 "~/.codex/config.toml/shared" = { merge = true }
 "~/.config/fresh/config.json/shared" = { merge = true, format = "jsonc" }
-
-# Each file in dotfiles/shared/ that Git tracks, linked into ~ at the same
-# path.
-[dotfile_groups.shared]
-manifest = "git"
 
 # fish comes from each machine's package manager. In fish, alt-e opens the
 # command line in your editor, alt-s puts sudo in front of it, alt-h opens its

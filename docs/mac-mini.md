@@ -14,9 +14,8 @@ The Mac mini, macOS on Apple Silicon. Its config is
 
 ## What it gets
 
-- [Every machine's tools, skills and
-  dotfiles](../README.md#what-every-machine-gets), plus mole (`mo`), which
-  cleans up macOS.
+- [Every machine's tools, skills and dotfiles](../conf.d/shared.toml), plus
+  mole (`mo`), which cleans up macOS.
 - **From Homebrew:** git, gh, fish, btop and the apps: BetterDisplay, CodexBar,
   Docker Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Rex, Stats, T3
   Code, Tailscale and Vorssaint.

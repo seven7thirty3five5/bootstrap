@@ -15,8 +15,7 @@ and this config only adds to it.
 
 ## What it gets
 
-- [Every machine's tools, skills and
-  dotfiles](../README.md#what-every-machine-gets).
+- [Every machine's tools, skills and dotfiles](../conf.d/shared.toml).
 - **From pacman:** fish, git and Tailscale. gh and Docker come with Omarchy.
 - **From their install scripts:** Rex and herdr-core.
 - **A firewall rule** that lets the tailnet in, such as the Mac opening a dev

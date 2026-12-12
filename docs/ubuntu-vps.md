@@ -16,8 +16,7 @@ on top of [`conf.d/shared.toml`](../conf.d/shared.toml).
 
 ## What it gets
 
-- [Every machine's tools, skills and
-  dotfiles](../README.md#what-every-machine-gets).
+- [Every machine's tools, skills and dotfiles](../conf.d/shared.toml).
 - **From apt:** fish (from the fish project's PPA), gh (from GitHub's
   repository), git, build-essential, unzip, ufw and unattended-upgrades, which
   installs security updates daily.

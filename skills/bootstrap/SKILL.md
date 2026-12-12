@@ -32,8 +32,8 @@ Work there, or in the clone you're in, such as in a cloud session.
 - The dotfiles in `~` are links into `dotfiles/shared/`, so an edit there
   changes the machine at once. Only files Git tracks are linked
   (`manifest = "git"`). Settings files their apps also write, Claude Code's,
-  Codex's and fresh's, instead get the keys of the file at the same path
-  under `dotfiles/` merged in by a `[dotfiles]` merge entry.
+  Codex's and fresh's, aren't linked: a merge entry of the `shared` group
+  sets only the keys of the file at the same path there.
 - `docs/<machine>.md` is each machine's guide, with numbered steps for what
   mise can't do. README.md is the overview.
 - `skills/` holds the user's own skills, this one included.
@@ -125,7 +125,7 @@ uniform as you found them.
 | An app the system lacks or keeps old | its maker's install script, in the machine's `pre-packages` hook, or its apt repository, in `[bootstrap.apt.sources]` |
 | A skill | `[skills.<name>]`, and the user's own in `skills/<name>/` |
 | A dotfile | its file in `dotfiles/shared/`, the same on every machine |
-| A setting in a file its app also writes | its key in the file at the same path under `dotfiles/`, merged by a `[dotfiles]` entry |
+| A setting in a file its app also writes | its key in its file in `dotfiles/shared/`, merged by an entry in `[dotfile_groups.shared.entries]` |
 | A key or command of a tool that isn't obvious | a comment beside the tool where the config lists it |
 | gh's extensions, Pi's packages, Rex's skill | a line in the `bootstrap` task |
 | An update, or a chore to repeat, such as a cleanup | one line in the machine's `update` task, not a timer or a service |
@@ -224,10 +224,10 @@ request.
   across subsections, with each quirk at its step. Every guide has the same
   sections.
 - **README.md, the guides and this skill** stay in step with the configs.
-  README.md has what each machine gets, where its updates come from, and the
-  layout.
-- **Prose** is short and plain, wrapped at about 80 columns. Tables and the
-  README's layout block may run longer.
+  README.md has the machines, the command that sets one up, and where its
+  updates come from.
+- **Prose** is short and plain, wrapped at about 80 columns. Tables may run
+  longer.
 - **Commands** are called by name, never by path, and herdr-core as
   `herdr-core`, not `hc`.
 
