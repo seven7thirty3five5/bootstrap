@@ -39,8 +39,8 @@ Work there, or in the clone you're in, such as in a cloud session.
 - `skills/` holds the user's own skills, this one included.
 - `main` takes pull requests only. CI's one lint job runs fish's syntax check,
   actionlint, gitleaks, and the configs against mise's schema.
-- `save`, a task in `conf.d/shared.toml`, opens a pull request with the
-  user's own edits, which they merge. It isn't for you: your changes follow
+- `save` and `land`, tasks in `conf.d/shared.toml`, open a pull request with
+  the user's own edits and merge it. They aren't for you: your changes follow
   the steps below.
 
 ## What the user wants

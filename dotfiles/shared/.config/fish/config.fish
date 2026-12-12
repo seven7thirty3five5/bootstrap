@@ -34,4 +34,8 @@ if status is-interactive
     # Opens a pull request with this repository's edits, such as to a
     # dotfile: save "Name the machine in the prompt". From ~, as update is.
     abbr --add save 'mise -C ~ run save'
+
+    # Merges the pull request save opened, once CI passes, and puts this
+    # repository back on main. From ~, as update is.
+    abbr --add land 'mise -C ~ run land'
 end
