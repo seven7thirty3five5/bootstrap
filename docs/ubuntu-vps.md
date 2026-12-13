@@ -139,15 +139,17 @@ Its services, such as a dev server, are reachable only from the tailnet.
 
 ## Keep it up to date
 
-Security updates install themselves daily. About once a week, in a Herdr
-terminal, run:
+Security updates install themselves daily. About once a week, on the Mac,
+open a terminal on it through herdr-core, and run `update` there:
 
 ```sh
-update
+herdr-core run --on ubuntu-vps --bg --name update
+herdr-core attach ubuntu-vps/update
 ```
 
-Use a Herdr terminal, not a plain `ssh` session: upgrading Tailscale ends SSH
-sessions, but Herdr's terminals keep running.
+Use herdr-core, not a plain `ssh` session: upgrading Tailscale ends SSH
+sessions, but herdr-core's terminals keep running, so attach again once
+Tailscale is back. Ctrl-\ detaches, and `exit` ends the terminal.
 
 It updates apt's packages, mise, this repository, every tool and skill, gh's
 extensions, Pi's packages and herdr-core. If a step fails, fix it and run
@@ -156,7 +158,7 @@ extensions, Pi's packages and herdr-core. If a step fails, fix it and run
 update doesn't bring in GitHub's `main`. When it says a reboot finishes the
 update, run `sudo reboot`.
 
-To move to a new Ubuntu release, in a Herdr terminal:
+To move to a new Ubuntu release, in a herdr-core terminal like that:
 
 1. Once the fish PPA, Tailscale, Rex and Docker have packages for it, run
    `sudo do-release-upgrade`.

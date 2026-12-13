@@ -17,8 +17,9 @@ The Mac mini, macOS on Apple Silicon. Its config is
 - [Every machine's tools, skills and dotfiles](../conf.d/shared.toml), plus
   mole (`mo`), which cleans up macOS.
 - **From Homebrew:** git, gh, fish, btop and the apps: BetterDisplay, CodexBar,
-  Docker Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Rex, Stats, T3
-  Code, Tailscale and Vorssaint.
+  Docker Desktop, Ghostty, Logi Options+, Rectangle, Rex, Stats, T3 Code,
+  Tailscale and Vorssaint.
+- **From its install script:** herdr-core.
 - **Always on:** it never sleeps, starts up again after a power failure, and
   opens Try Omarchy at login, to start the VM, with BetterDisplay, CodexBar,
   Rectangle, Stats and Tailscale.

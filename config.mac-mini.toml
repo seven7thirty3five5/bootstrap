@@ -4,6 +4,18 @@
 [tools]
 mole = "latest"
 
+# herdr-core comes from its install script, as on the other machines. The
+# script runs first, only if herdr-core is missing, and is downloaded before
+# it runs, since a hook doesn't set pipefail.
+[bootstrap.hooks.pre-packages]
+description = "Install herdr-core from its install script"
+run = '''
+if ! command -v herdr-core >/dev/null; then
+  installer=$(curl -fsSL https://releases.herdr.dev/core/install.sh)
+  sh -c "$installer"
+fi
+'''
+
 # Homebrew holds what doesn't suit mise. gh is a package because git runs it
 # to sign in to GitHub, by a path that has to stay put when gh upgrades. Try
 # Omarchy isn't a cask yet, so docs/mac-mini.md installs it by hand.
@@ -16,7 +28,6 @@ mole = "latest"
 "brew-cask:codexbar" = "latest"
 "brew-cask:docker-desktop" = "latest"
 "brew-cask:ghostty" = "latest"
-"brew-cask:herdr-app" = "latest"
 "brew-cask:logi-options+" = "latest"
 "brew-cask:rectangle" = "latest"
 "brew-cask:rex-app" = "latest"
@@ -64,6 +75,5 @@ run = [
   # Pi's packages. mise updates Pi itself.
   "pi update --extensions",
 
-  # The Herdr app installs herdr-core.
-  "if command -v herdr-core >/dev/null; then herdr-core update; fi",
+  "herdr-core update",
 ]
