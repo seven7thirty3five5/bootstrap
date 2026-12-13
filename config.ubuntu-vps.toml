@@ -27,7 +27,7 @@ if ! command -v herdr-core >/dev/null; then
 fi
 '''
 
-# Ubuntu's fish is too old for the fish config's theme.
+# Ubuntu's fish lags behind, so it comes from the fish project's own PPA.
 [bootstrap.apt.sources.fish]
 ppa = "fish-shell/release-4"
 
