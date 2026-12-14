@@ -8,7 +8,7 @@ and this config only adds to it.
 - [What it gets](#what-it-gets)
 - [Set it up](#set-it-up)
 - [Keep it up to date](#keep-it-up-to-date)
-- [Save an edit, or change the setup](../README.md#save-and-land), as on
+- [Save an edit, or change the setup](../README.md#save-an-edit), as on
   every machine
 - [Check on it](#check-on-it)
 - [Rebuild or retire it](#rebuild-or-retire-it)

@@ -196,13 +196,13 @@ run = [
   "rex skill setup",
 ]
 
-# `save`, in fish, opens a pull request with this repository's edits:
+# `save`, in fish, sends this repository's edits to GitHub's main:
 # save "Name the machine in the prompt". A dotfile in ~ is a link into this
 # repository, so an edit to one is an edit here. Only files Git tracks are
-# committed, so a new file needs `git add` first. `land` merges it, which
-# squashes the branch into one commit on main, so its name doesn't last.
+# committed, so a new file needs `git add` first. The pull request is squashed
+# into one commit on main, so the branch's name doesn't last.
 [tasks.save]
-description = "Commit this repository's edits, and open a pull request with them"
+description = "Commit this repository's edits, and merge them once CI passes"
 dir = "~/.config/mise"
 usage = 'arg "<message>" help="The commit message and pull request title"'
 run = [
@@ -217,15 +217,25 @@ run = [
   'git commit --all --message "$usage_message"',
   "git push --set-upstream origin HEAD",
   "gh pr create --fill",
+
+  # Waits until CI finishes, and prints how it went. gh has this in preview.
+  # If it gives up after ten minutes, `land` finishes the save.
+  '''
+  gh event listen --resource "$(gh pr view --json url --jq .url)" \
+    --event com.github.pull_request.check_suite.status.changed.v1 \
+    --jq .data.conclusion --timeout 10m
+  ''',
+
+  { task = "land" },
 ]
 
-# `land`, in fish, merges the pull request `save` opened once CI passes, and
-# puts this checkout back on main, up to date. Run it too after merging on
-# GitHub's site, which leaves this checkout on the save's branch, where
-# `update` can't pull. If it reports no checks, CI hasn't started yet: run it
-# again. raw gives gh the terminal, for the checks it redraws as it watches.
+# `land`, in fish, finishes a save that stopped after opening its pull
+# request: it merges it if CI passed, and puts this checkout back on main, up
+# to date. Run it too after merging on GitHub's site, which leaves this
+# checkout on the save's branch, where `update` can't pull. raw gives gh the
+# terminal, for the checks it redraws as it watches.
 [tasks.land]
-description = "Merge this repository's open save once CI passes, and return to main"
+description = "Merge this repository's open save if CI passed, and return to main"
 dir = "~/.config/mise"
 raw = true
 run = [

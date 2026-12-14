@@ -8,7 +8,7 @@ on top of [`conf.d/shared.toml`](../conf.d/shared.toml).
 - [Set it up](#set-it-up)
 - [Connect to it](#connect-to-it)
 - [Keep it up to date](#keep-it-up-to-date)
-- [Save an edit, or change the setup](../README.md#save-and-land), as on
+- [Save an edit, or change the setup](../README.md#save-an-edit), as on
   every machine
 - [Check on it](#check-on-it)
 - [Recover it](#recover-it)

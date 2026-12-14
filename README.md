@@ -33,7 +33,7 @@ and run `update` again. Each guide's **Keep it up to date** has what differs
 on its machine.
 
 `update` brings in GitHub's `main` only while `~/.config/mise` is on `main`
-with no edits waiting, so [save and land](#save-and-land) an edit first.
+with no edits waiting, so [save](#save-an-edit) an edit first.
 
 ### Where updates come from
 
@@ -52,22 +52,26 @@ with no edits waiting, so [save and land](#save-and-land) an edit first.
 | herdr-core                 | `herdr-core update`       | `herdr-core update`                     | `herdr-core update`              |
 | This repository, dotfiles  | `mise bootstrap`          | `git pull`, then `mise bootstrap`       | `mise bootstrap`                 |
 
-## Save and land
+## Save an edit
 
 A dotfile in `~` is a link into `~/.config/mise`, so an edit to one is an edit
 to this repository. To send it to GitHub and the other machines, in fish:
 
 1. Run `save` with what changed, such as
-   `save "Name the machine in the prompt"`. It commits the edit on a branch
-   and opens a pull request.
-2. Run `land`. It merges the pull request once CI passes, and puts
-   `~/.config/mise` back on `main`, up to date.
-3. On each other machine, run `update`.
+   `save "Name the machine in the prompt"`. It commits the edit on a branch,
+   opens a pull request, waits for CI, merges it, and puts `~/.config/mise`
+   back on `main`, up to date. It takes about a minute.
+2. On each other machine, run `update`.
 
+- **If `save` stops after opening the pull request**, run `land` to finish
+  it. `save` stops there when CI fails, or when it hears nothing from CI for
+  ten minutes.
+- **If CI fails**, fix the edit, commit and push it with `git` in
+  `~/.config/mise`, which is still on the save's branch, then run `land`.
+- **If `land` reports no checks**, CI hasn't started yet: run it again.
 - **If you merge on GitHub's site**, run `land` afterwards all the same.
   Until then `~/.config/mise` stays on the save's branch, where `update`
   can't pull.
-- **If `land` reports no checks**, CI hasn't started yet: run it again.
 - **A new file** needs `git add` first, in `~/.config/mise`.
 - **Claude Code's, Codex's and fresh's settings files** aren't links, so edit
   theirs in `~/.config/mise/dotfiles/shared/`.
