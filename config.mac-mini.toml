@@ -56,14 +56,16 @@ run = [
   "brew update",
   "brew upgrade --no-ask",
 
-  # mise, this repository, then everything it declares.
-  "mise bootstrap --self-update --update --upgrade --force-dotfiles --prune-dotfiles --yes",
+  "mise self-update --yes",
 
-  "gh extension upgrade --all",
+  # This repository.
+  "git -C '{{ mise_config_dir }}' pull --ff-only",
+
+  # Every tool at its newest version, then the rest of the config, which
+  # upgrades gh's extensions.
+  "mise upgrade --yes",
+  "mise bootstrap --force-dotfiles --prune-dotfiles --yes",
 
   # Pi's packages. mise updates Pi itself.
   "pi update --extensions",
-
-  # The Herdr app installs herdr-core.
-  "if command -v herdr-core >/dev/null; then herdr-core update; fi",
 ]
