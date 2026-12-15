@@ -16,8 +16,8 @@ mise bootstrap --adopt seven7thirty3five5/bootstrap -E <machine> --save-env --fo
 
 Set them up in that order: the VM runs on the Mac, and you log in to the VPS
 from the Mac. Each guide covers setting its machine up, what differs there
-when you update it, and rebuilding it. Updating, saving an edit and changing
-the setup work the same on every machine, as below.
+when you update it, and rebuilding it. Updating and changing the setup work
+the same on every machine, as below.
 
 ## Update
 
@@ -33,7 +33,7 @@ and run `update` again. Each guide's **Keep it up to date** has what differs
 on its machine.
 
 `update` brings in GitHub's `main` only while `~/.config/mise` is on `main`
-with no edits waiting, so [save and land](#save-and-land) an edit first.
+with no edits waiting, so [save](#change-the-setup) an edit first.
 
 ### Where updates come from
 
@@ -52,33 +52,24 @@ with no edits waiting, so [save and land](#save-and-land) an edit first.
 | herdr-core                 | `herdr-core update`       | `herdr-core update`                     | `herdr-core update`              |
 | This repository, dotfiles  | `mise bootstrap`          | `git pull`, then `mise bootstrap`       | `mise bootstrap`                 |
 
-## Save and land
-
-A dotfile in `~` is a link into `~/.config/mise`, so an edit to one is an edit
-to this repository. To send it to GitHub and the other machines, in fish:
-
-1. Run `save` with what changed, such as
-   `save "Name the machine in the prompt"`. It commits the edit on a branch
-   and opens a pull request.
-2. Run `land`. It merges the pull request once CI passes, and puts
-   `~/.config/mise` back on `main`, up to date.
-3. On each other machine, run `update`.
-
-- **If you merge on GitHub's site**, run `land` afterwards all the same.
-  Until then `~/.config/mise` stays on the save's branch, where `update`
-  can't pull.
-- **If `land` reports no checks**, CI hasn't started yet: run it again.
-- **A new file** needs `git add` first, in `~/.config/mise`.
-- **Claude Code's, Codex's and fresh's settings files** aren't links, so edit
-  theirs in `~/.config/mise/dotfiles/shared/`.
-
 ## Change the setup
 
-For more than an edit, use the [bootstrap skill](skills/bootstrap/SKILL.md):
-in a coding agent, run `/bootstrap` with what you want (`$bootstrap` in Codex,
-`/skill:bootstrap` in Pi). It proposes the change, and once you confirm it,
-makes it on a branch and opens a pull request that says how to try it, merge
-it, and finish it on each machine.
+Use the [bootstrap skill](skills/bootstrap/SKILL.md): in a coding agent, run
+`/bootstrap` with what you want (`$bootstrap` in Codex, `/skill:bootstrap` in
+Pi).
+
+- **To change the setup**, say what you want, such as
+  `/bootstrap add ripgrep`. It proposes the change, and once you confirm it,
+  makes it on a branch and opens a pull request that says how to try it,
+  merge it, and finish it on each machine.
+- **To save an edit you made**, such as to a dotfile, run
+  `/bootstrap save my edits`. A dotfile in `~` is a link into
+  `~/.config/mise`, so an edit to one is an edit to this repository, and
+  the skill opens a pull request with it. `/bootstrap land it` merges that
+  once CI passes, and puts `~/.config/mise` back on `main`. Each other
+  machine gets it at its next `update`.
+- **Claude Code's, Codex's and fresh's settings files** aren't links, so edit
+  theirs in `~/.config/mise/dotfiles/shared/`.
 
 ## The tailnet policy
 

@@ -7,7 +7,7 @@ The Mac mini, macOS on Apple Silicon. Its config is
 - [What it gets](#what-it-gets)
 - [Set it up](#set-it-up)
 - [Keep it up to date](#keep-it-up-to-date)
-- [Save an edit, or change the setup](../README.md#save-and-land), as on
+- [Save an edit, or change the setup](../README.md#change-the-setup), as on
   every machine
 - [Check on it](#check-on-it)
 - [Rebuild or retire it](#rebuild-or-retire-it)

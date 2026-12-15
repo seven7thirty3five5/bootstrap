@@ -1,6 +1,6 @@
 ---
 name: bootstrap
-description: Changes the mise bootstrap config at ~/.config/mise that sets up mac-mini, omarchy-vm and ubuntu-vps, from tools, packages and apps to skills, dotfiles, services, the firewall, updates and the machines' guides. Proposes the change and waits for the user to confirm it, then makes it on a branch, checks it and opens a pull request. Only when the user invokes /bootstrap.
+description: Changes the mise bootstrap config at ~/.config/mise that sets up mac-mini, omarchy-vm and ubuntu-vps, from tools, packages and apps to skills, dotfiles, services, the firewall, updates and the machines' guides. Proposes the change and waits for the user to confirm it, then makes it on a branch, checks it and opens a pull request. Also saves edits the user made on a machine, such as to a dotfile, through a pull request, lands one, and brings a machine's checkout up to date. Only when the user invokes /bootstrap.
 argument-hint: "[what to change]"
 disable-model-invocation: true
 ---
@@ -14,6 +14,11 @@ merges it.
 
 If they only ask a question, answer it from the configs and the guides, with
 nothing to branch or open.
+
+If they ask to save edits they made themselves, such as to a dotfile, to land
+a save, or to bring a machine's checkout up to date, follow
+[references/push-and-pull.md](references/push-and-pull.md) instead of
+[Make the change](#make-the-change).
 
 ## The repository
 
@@ -39,9 +44,6 @@ Work there, or in the clone you're in, such as in a cloud session.
 - `skills/` holds the user's own skills, this one included.
 - `main` takes pull requests only. CI's one lint job runs fish's syntax check,
   actionlint, gitleaks, and the configs against mise's schema.
-- `save` and `land`, tasks in `conf.d/shared.toml`, open a pull request with
-  the user's own edits and merge it. They aren't for you: your changes follow
-  the steps below.
 
 ## What the user wants
 
@@ -139,8 +141,10 @@ The code is the spec: write each the way the configs already do.
 ## Make the change
 
 1. **Check the checkout.** Run `git status`. If it isn't on `main`, or has
-   changes, another change may be in progress: ask whether to build on it or
-   start afresh. Otherwise, run `git pull --ff-only`, to read GitHub's latest.
+   changes, another change may be in progress, or the user may have edits of
+   their own waiting: ask whether to build on it, start afresh, or
+   [save their edits](references/push-and-pull.md) first. Otherwise, run
+   `git pull --ff-only`, to read GitHub's latest.
 
 2. **Read first:** the files you'll change, and the guide of each machine the
    change affects.
@@ -228,8 +232,8 @@ request.
   sections.
 - **README.md, the guides and this skill** stay in step with the configs.
   README.md has the machines, the command that sets one up, and what works
-  the same on every machine: updating, saving an edit, and changing the
-  setup. A guide has only what differs on its machine.
+  the same on every machine: updating and changing the setup. A guide has
+  only what differs on its machine.
 - **Prose** is short and plain, wrapped at about 80 columns. Tables may run
   longer.
 - **Commands** are called by name, never by path, and herdr-core as
