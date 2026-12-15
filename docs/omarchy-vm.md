@@ -52,13 +52,7 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 
 ### Finish what mise can't
 
-5. Switch Omarchy to its Catppuccin theme, to match fish's:
-
-   ```sh
-   omarchy-theme-set catppuccin
-   ```
-
-6. Sign in to Tailscale, with Tailscale SSH, and open the link it prints. If it
+5. Sign in to Tailscale, with Tailscale SSH, and open the link it prints. If it
    refuses the tag, add `tag:vm` to the tailnet policy in the Tailscale admin
    console, and run it again.
 
@@ -66,9 +60,9 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
    sudo tailscale up --ssh --advertise-tags=tag:vm
    ```
 
-7. Restart again with `sudo reboot`, so terminals start fish.
+6. Restart again with `sudo reboot`, so terminals start fish.
 
-8. From the Mac, check that you can get in, at the VM's name in
+7. From the Mac, check that you can get in, at the VM's name in
    `tailscale status`:
 
    ```sh
@@ -77,27 +71,27 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 
 ### Sign in
 
-9. Sign in to GitHub. When it asks whether to authenticate Git with your
+8. Sign in to GitHub. When it asks whether to authenticate Git with your
    GitHub credentials, answer **yes**, so git signs in through gh.
 
    ```sh
    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
    ```
 
-10. Set git's name and email from your GitHub account:
+9. Set git's name and email from your GitHub account:
 
-    ```sh
-    git config --global user.name "$(gh api user --jq '.name // .login')"
-    git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
-    ```
+   ```sh
+   git config --global user.name "$(gh api user --jq '.name // .login')"
+   git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+   ```
 
-11. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
+10. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
     (`/login`, then Ctrl-D). In Codex, approve Rex's hook with `/hooks`.
 
 ### Add it to herdr-core
 
-12. On the Mac, add the VM to herdr-core, at the name from step 8, so you can
+11. On the Mac, add the VM to herdr-core, at the name from step 7, so you can
     start terminals and agents on it from the Mac and come back to them:
 
     ```sh

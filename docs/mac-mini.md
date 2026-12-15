@@ -141,5 +141,3 @@ To retire it, run `gh auth logout`, and remove it from the **Machines** page.
 
 - After a power failure, the Mac waits at the login window, and with FileVault
   on, so does Tailscale. Log in to start the login items and the VM.
-- fish's theme colors only the text. Give Ghostty its Catppuccin Mocha theme
-  for the background.

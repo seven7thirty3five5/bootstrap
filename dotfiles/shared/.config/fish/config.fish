@@ -1,9 +1,6 @@
 if status is-interactive
     set -g fish_greeting
 
-    # Catppuccin Mocha (fish 4.4+), even on a light terminal background.
-    fish_config theme choose catppuccin-mocha --color-theme=dark
-
     # From mise, which conf.d/00-env.fish puts on PATH.
     command -q starship; and starship init fish | source
     command -q fzf; and fzf --fish | source

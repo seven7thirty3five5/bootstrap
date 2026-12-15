@@ -217,5 +217,3 @@ delete it at the provider.
   from the VPS alone, and `0.0.0.0` from the whole internet.
 - The Antigravity CLI keeps its sign-in in a desktop keyring. If it doesn't
   stay signed in over SSH, its docs offer a Gemini API key instead.
-- fish's theme colors only the text. Give your terminal its Catppuccin Mocha
-  theme for the background.
