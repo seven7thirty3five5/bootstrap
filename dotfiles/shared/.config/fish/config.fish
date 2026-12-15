@@ -27,8 +27,4 @@ if status is-interactive
     # Runs the machine's update task from ~, so a project's own `update` task
     # can't take its place.
     abbr --add update 'mise -C ~ run update'
-
-    # Opens a pull request with this repository's edits, such as to a
-    # dotfile: save "Name the machine in the prompt". From ~, as update is.
-    abbr --add save 'mise -C ~ run save'
 end

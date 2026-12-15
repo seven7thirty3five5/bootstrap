@@ -8,7 +8,8 @@ on top of [`conf.d/shared.toml`](../conf.d/shared.toml).
 - [Set it up](#set-it-up)
 - [Connect to it](#connect-to-it)
 - [Keep it up to date](#keep-it-up-to-date)
-- [Change it](#change-it)
+- [Save an edit, or change the setup](../README.md#change-the-setup), as on
+  every machine
 - [Check on it](#check-on-it)
 - [Recover it](#recover-it)
 - [Rebuild or retire it](#rebuild-or-retire-it)
@@ -140,21 +141,15 @@ Its services, such as a dev server, are reachable only from the tailnet.
 ## Keep it up to date
 
 Security updates install themselves daily. About once a week, in a Herdr
-terminal, run:
-
-```sh
-update
-```
+terminal, run [`update`](../README.md#update), as on every machine.
 
 Use a Herdr terminal, not a plain `ssh` session: upgrading Tailscale ends SSH
 sessions, but Herdr's terminals keep running.
 
-It updates apt's packages, mise, this repository, every tool and skill, gh's
-extensions, Pi's packages and herdr-core. If a step fails, fix it and run
-`update` again; if apt says dpkg was interrupted, run
-`sudo dpkg --configure -a` first. Finish a change first: on a branch, the
-update doesn't bring in GitHub's `main`. When it says a reboot finishes the
-update, run `sudo reboot`.
+Here it updates apt's packages, mise, this repository, every tool and skill,
+gh's extensions, Pi's packages and herdr-core. If apt says dpkg was
+interrupted, run `sudo dpkg --configure -a`, then `update` again. When it
+says a reboot finishes the update, run `sudo reboot`.
 
 To move to a new Ubuntu release, in a Herdr terminal:
 
@@ -173,23 +168,6 @@ To move to a new Ubuntu release, in a Herdr terminal:
 4. Run `update`.
 
 If a sign-in stops working, run its step from [Sign in](#sign-in) again.
-
-## Change it
-
-Use the [bootstrap skill](../skills/bootstrap/SKILL.md): in a coding agent,
-run `/bootstrap` with what you want (`$bootstrap` in Codex, `/skill:bootstrap`
-in Pi). It proposes the change, and once you confirm it, makes it on a branch
-and opens a pull request that says how to try it here, merge it, and finish it
-on the other machines.
-
-For an edit you made yourself, such as to a dotfile, run `save` in fish with
-what changed: `save "Name the machine in the prompt"`. It commits the edit on
-a branch and opens a pull request. Merge it once CI passes, from
-`~/.config/mise`, which switches it back to `main`:
-`gh pr checks --watch && gh pr merge --squash --delete-branch`. The other
-machines get it at their next `update`. A new file needs `git add` first, in
-`~/.config/mise`. Claude Code's, Codex's and fresh's settings files aren't
-links, so edit theirs in `~/.config/mise/dotfiles/shared/`.
 
 ## Check on it
 
