@@ -31,11 +31,11 @@ if status is-interactive
     # can't take its place.
     abbr --add update 'mise -C ~ run update'
 
-    # Sends this repository's edits, such as to a dotfile, to GitHub's main:
-    # save "Name the machine in the prompt". From ~, as update is.
+    # Opens a pull request with this repository's edits, such as to a
+    # dotfile: save "Name the machine in the prompt". From ~, as update is.
     abbr --add save 'mise -C ~ run save'
 
-    # Finishes a save that stopped after opening its pull request, and puts
-    # this repository back on main. From ~, as update is.
+    # Merges the pull request save opened, once CI passes, and puts this
+    # repository back on main. From ~, as update is.
     abbr --add land 'mise -C ~ run land'
 end
