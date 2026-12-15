@@ -39,18 +39,18 @@ with no edits waiting, so [save](#change-the-setup) an edit first.
 
 `update` runs each of these but the Mac's apps that update themselves.
 
-|                            | `mac-mini`                | `omarchy-vm`                            | `ubuntu-vps`                     |
-| -------------------------- | ------------------------- | --------------------------------------- | -------------------------------- |
-| mise, its tools and skills | mise                      | `omarchy-update`, then mise             | mise                             |
-| System packages            | Homebrew                  | `omarchy-update`                        | apt, and security updates daily  |
-| gh                         | Homebrew                  | `omarchy-update`                        | apt, from GitHub's repository    |
-| gh's extensions            | `gh extension upgrade`    | `gh extension upgrade`                  | `gh extension upgrade`           |
-| Pi's packages              | `pi update --extensions`  | `pi update --extensions`                | `pi update --extensions`         |
-| Tailscale                  | the app itself            | `omarchy-update`                        | apt, from Tailscale's repository |
-| Docker                     | the app itself            | `omarchy-update`                        | apt, from Docker's repository    |
-| Rex                        | the app itself            | `omarchy-update`, from Rex's repository | apt, from Rex's repository       |
-| herdr-core                 | `herdr-core update`       | `herdr-core update`                     | `herdr-core update`              |
-| This repository, dotfiles  | `mise bootstrap`          | `git pull`, then `mise bootstrap`       | `mise bootstrap`                 |
+|                            | `mac-mini`                        | `omarchy-vm`                            | `ubuntu-vps`                      |
+| -------------------------- | --------------------------------- | --------------------------------------- | --------------------------------- |
+| mise, its tools and skills | mise                              | `omarchy-update`, then mise             | mise                              |
+| System packages            | Homebrew                          | `omarchy-update`                        | apt, and security updates daily   |
+| gh                         | Homebrew                          | `omarchy-update`                        | apt, from GitHub's repository     |
+| gh's extensions            | `gh extension install --force`    | `gh extension install --force`          | `gh extension install --force`    |
+| Pi's packages              | `pi update --extensions`          | `pi update --extensions`                | `pi update --extensions`          |
+| Tailscale                  | the app itself                    | `omarchy-update`                        | apt, from Tailscale's repository  |
+| Docker                     | the app itself                    | `omarchy-update`                        | apt, from Docker's repository     |
+| Rex                        | the app itself                    | `omarchy-update`, from Rex's repository | apt, from Rex's repository        |
+| herdr-core                 | the Herdr app                     | `herdr-core update`                     | `herdr-core update`               |
+| This repository, dotfiles  | `git pull`, then `mise bootstrap` | `git pull`, then `mise bootstrap`       | `git pull`, then `mise bootstrap` |
 
 ## Change the setup
 

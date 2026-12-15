@@ -176,17 +176,18 @@ merge.conflictStyle = "zdiff3"
 diff.algorithm = "histogram"
 diff.colorMoved = "plain"
 
-# Adds gh's extensions and Pi's packages that are missing, and sets up Rex's
-# skill. Each command leaves alone what's already there. It's a task, not a
+# Installs or upgrades gh's extensions, adds Pi's packages that are missing,
+# and sets up Rex's skill. Each command is safe to repeat. It's a task, not a
 # hook, because it needs mise's tools on PATH.
 [tasks.bootstrap]
-description = "Add gh's extensions and Pi's packages that are missing, and set up Rex's skill"
+description = "Install or upgrade gh's extensions, add Pi's packages, and set up Rex's skill"
 run = [
 
   # `gh dash` opens a dashboard of your PRs and issues, and `gh stack` splits
-  # a change into stacked PRs.
-  "gh extension install dlvhdr/gh-dash",
-  "gh extension install github/gh-stack",
+  # a change into stacked PRs. --force upgrades one that's already installed,
+  # so every `update` does.
+  "gh extension install --force dlvhdr/gh-dash",
+  "gh extension install --force github/gh-stack",
 
   # Lets Pi search and read the web, with no API key.
   "pi install npm:pi-web-access",
