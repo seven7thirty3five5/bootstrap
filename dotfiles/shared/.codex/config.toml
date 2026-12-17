@@ -4,6 +4,11 @@
 # mise updates Codex.
 check_for_update_on_startup = false
 
-# A reviewer model answers Codex's approval requests in place of you, such as
-# for a command that needs the network, so a worker doesn't wait on you.
+# Codex runs commands with no sandbox: its sandbox keeps them from reaching
+# Herdr and Rex. So a command can change any file you can, and use the network,
+# without asking.
+sandbox_mode = "danger-full-access"
+
+# A reviewer model answers the approval requests Codex still makes in place of
+# you, such as for an app's tool, so a worker doesn't wait on you.
 approvals_reviewer = "auto_review"
