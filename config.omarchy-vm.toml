@@ -57,11 +57,10 @@ run = [
   # This repository, without the pacman refresh `mise bootstrap --update` does.
   "git -C '{{ mise_config_dir }}' pull --ff-only",
 
-  # Every tool at its newest version, then the rest of the config.
+  # Every tool at its newest version, then the rest of the config, which
+  # upgrades gh's extensions.
   "mise upgrade --yes",
   "mise bootstrap --force-dotfiles --prune-dotfiles --yes",
-
-  "gh extension upgrade --all",
 
   # Pi's packages. mise updates Pi itself.
   "pi update --extensions",

@@ -113,10 +113,10 @@ the tailnet.
 
 Run [`update`](../README.md#update) about once a week, as on every machine.
 Here it updates Homebrew and its apps, then mise, this repository, every tool
-and skill, gh's extensions, Pi's packages and herdr-core.
+and skill, gh's extensions and Pi's packages.
 
-macOS updates come from System Settings. Tailscale, Docker Desktop, Rex and
-Try Omarchy update themselves.
+macOS updates come from System Settings. Tailscale, Docker Desktop, Rex, Try
+Omarchy and Herdr update themselves, and Herdr updates herdr-core.
 
 If a sign-in stops working, run its step from [Sign in](#sign-in) again.
 Tailscale signs the Mac out after 180 days, unless you choose **Disable key
