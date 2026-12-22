@@ -77,6 +77,15 @@ lazygit = "latest"
 # the folder you were in, while Q leaves it where it was.
 yazi = "latest"
 
+# Linters and formatters, for the agents and for any project that doesn't pin
+# its own: biome for JavaScript, TypeScript, JSON and CSS, ruff for Python,
+# and shellcheck and shfmt for shell scripts. A version in a project's own
+# mise.toml takes over inside that project.
+biome = "latest"
+ruff = "latest"
+shellcheck = "latest"
+shfmt = "latest"
+
 # The editor (EDITOR), from its GitHub releases: `e` opens it. Ctrl+P opens
 # its command palette, which lists every command with its keys.
 "github:sinelaw/fresh" = "latest"
