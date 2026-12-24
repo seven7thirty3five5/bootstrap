@@ -5,7 +5,7 @@ agent-statusline claude   Claude Code's statusLine command: JSON in, line out
 agent-statusline agy      agy's statusLine command, which works the same way
 agent-statusline codex    Codex's status line provider, an MCP server on stdio
 
-Each from_* function reads one app's data into the same fields, and fields()
+Each from_* function reads one app's data into the same fields, and columns()
 alone decides what the line shows.
 """
 
@@ -18,7 +18,8 @@ import time
 import unicodedata
 from datetime import datetime
 
-GAP = 2
+GAP = 1
+
 # Claude Code recolors plain text, so that has a color of its own here too: a
 # gray that reads on light and dark themes.
 GRAY = "#8a8a8a"
@@ -56,13 +57,13 @@ def from_claude(data):
             )
             for label, key in (("5h", "five_hour"), ("7d", "seven_day"))
         ],
-        "cost": dig(data, "cost", "total_cost_usd"),
     }
 
 
 def from_agy(data):
     model = dig(data, "model", "display_name") or ""
     effort = dig(data, "model", "effort")
+
     # agy repeats the effort in the name: "Gemini Neon (High)".
     if effort:
         model = re.sub(r" \([^)]*\)$", "", model)
@@ -86,7 +87,6 @@ def from_agy(data):
         "cwd": dig(data, "workspace", "current_dir"),
         "context": dig(data, "context_window", "used_percentage"),
         "limits": limits,
-        "cost": dig(data, "cost", "total_usd"),
     }
 
 
@@ -94,20 +94,23 @@ def from_codex(data):
     thread = data.get("thread")
     plans = dig(data, "account", "rate_limits") or [{}]
     plan = next((p for p in plans if p.get("limit_id") == "codex"), plans[0])
-    limits = []
-    for window in (plan.get("primary_limit"), plan.get("secondary_limit")):
-        minutes = dig(window, "window_minutes")
-        if minutes:
-            days, rest = divmod(minutes, 1440)
-            label = f"{minutes // 60}h" if rest else f"{days}d"
-            limits.append((label, window.get("used_percent"), window.get("resets_at")))
+    windows = {
+        dig(window, "window_minutes"): window
+        for window in (plan.get("primary_limit"), plan.get("secondary_limit"))
+    }
     return {
         "model": dig(thread, "model", "display_name"),
         "effort": dig(thread, "model", "reasoning_level"),
         "cwd": dig(thread, "workspace", "cwd"),
         "context": dig(thread, "usage", "context", "used_percentage"),
-        "limits": limits,
-        "cost": dig(thread, "usage", "cost", "total_cost_usd"),
+        "limits": [
+            (
+                label,
+                dig(windows, minutes, "used_percent"),
+                dig(windows, minutes, "resets_at"),
+            )
+            for label, minutes in (("5h", 5 * 60), ("7d", 7 * 24 * 60))
+        ],
     }
 
 
@@ -129,8 +132,8 @@ def git_branch(cwd):
     return None
 
 
-def level(value, warn, high):
-    return "red" if value >= high else "yellow" if value >= warn else "green"
+def level(used):
+    return "red" if used >= 80 else "yellow" if used >= 60 else "green"
 
 
 def clock(timestamp):
@@ -141,36 +144,42 @@ def clock(timestamp):
     return at.strftime("%a")
 
 
-def fields(info):
-    """The fields from left to right, each a list of (text, color) pieces."""
-    model = " ".join(filter(None, ("🤖", info["model"], info["effort"])))
-    first = [(model, "blue")]
-    branch = git_branch(info["cwd"])
-    if branch:
-        first += [(" on ", GRAY), (f"\ue0a0 {branch}", "magenta")]
+def columns(info):
+    """The columns from left to right, each a list of (text, color) pieces.
+
+    Each has a set width, so that the lines of different apps line up. Only the
+    branch can be of any length, so it goes last.
+    """
+    model = " ".join(filter(None, (info["model"], info["effort"])))
 
     # The gauge and the colors are the ones starship draws for Claude Code.
     context = round(info["context"] or 0)
     full, rest = divmod(min(context, 100), 20)
     gauge = ("█" * full + "▒" * (rest >= 5)).ljust(5, "░")
-    line = [first, [(f"{gauge} {context}%", level(context, 60, 80))]]
+    line = [
+        [(f"🤖 {model:<24.24}", "blue")],
+        [(f"{gauge} {context:3}%", level(context))],
+    ]
 
+    # The apps may not know the limits yet: Claude Code needs a first reply.
     for label, used, resets in info["limits"]:
-        if used is not None:
-            limit = [(f"{label} {used:.0f}%", level(used, 60, 80))]
-            if resets and resets > time.time():
-                limit.append((f" → {clock(resets)}", GRAY))
-            line.append(limit)
+        share = "–" if used is None else f"{used:.0f}%"
+        color = GRAY if used is None else level(used)
+        when = f" → {clock(resets)}" if resets and resets > time.time() else ""
+        line.append([(f"{label} {share:>4}", color), (f"{when:<10}", GRAY)])
 
-    if info["cost"]:
-        line.append([(f"💰 ${info['cost']:.2f}", level(info["cost"], 1, 5))])
+    branch = git_branch(info["cwd"])
+    if branch:
+        line.append([(f"\ue0a0 {branch}", "magenta")])
+    for column in line[:-1]:
+        column.append((" │", GRAY))
     return line
 
 
 def line_for(read, data):
     """The line, or what went wrong in its place, so a failure shows."""
     try:
-        return fields(read(data))
+        return columns(read(data))
     except Exception as error:  # noqa: BLE001
         return [[(f"agent-statusline: {error!r}", "red")]]
 
@@ -179,16 +188,16 @@ def line_for(read, data):
 
 
 def to_ansi(line, width, indent=""):
-    """Colored text that starts another row where a field doesn't fit."""
+    """Colored text that starts another row where a column doesn't fit."""
     rows = []
     room = 0
-    for field in line:
+    for column in line:
         cells = sum(
             2 if unicodedata.east_asian_width(char) in "WF" else 1
-            for text, _ in field
+            for text, _ in column
             for char in text
         )
-        text = "".join(f"\x1b[{ANSI[color]}m{text}\x1b[0m" for text, color in field)
+        text = "".join(f"\x1b[{ANSI[color]}m{text}\x1b[0m" for text, color in column)
         if rows and cells + GAP <= room:
             rows[-1] += " " * GAP + text
             room -= cells + GAP
@@ -199,7 +208,7 @@ def to_ansi(line, width, indent=""):
 
 
 def to_codex(line):
-    """The same fields as Codex's UI tree, which Codex wraps itself."""
+    """The same columns as Codex's UI tree, which Codex wraps itself."""
     return {
         "type": "row",
         "props": {"gap": GAP, "rowGap": 0, "wrap": "wrap"},
@@ -216,10 +225,10 @@ def to_codex(line):
                         },
                         "children": [text],
                     }
-                    for text, color in field
+                    for text, color in column
                 ],
             }
-            for field in line
+            for column in line
         ],
     }
 
@@ -270,6 +279,7 @@ def answer(method, params):
 def serve():
     for message in sys.stdin:
         request = json.loads(message)
+
         # Notifications have no id and get no reply.
         if "id" not in request:
             continue
