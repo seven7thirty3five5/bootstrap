@@ -168,8 +168,8 @@ manifest = "git"
 [dotfile_groups.shared.entries]
 "~/.claude/settings.json/shared" = { merge = true }
 "~/.codex/config.toml/shared" = { merge = true }
-"~/.config/fresh/config.json/shared" = { merge = true, format = "jsonc" }
 "~/.gemini/antigravity-cli/settings.json/shared" = { merge = true }
+"~/.config/fresh/config.json/shared" = { merge = true, format = "jsonc" }
 
 # fish comes from each machine's package manager. In fish, alt-e opens the
 # command line in your editor, alt-s puts sudo in front of it, alt-h opens its
