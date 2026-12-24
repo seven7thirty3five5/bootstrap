@@ -98,8 +98,11 @@ def from_codex(data):
         dig(window, "window_minutes"): window
         for window in (plan.get("primary_limit"), plan.get("secondary_limit"))
     }
+
+    # Codex puts a hyphen after the number in most names: "GPT-6.3-Astra".
+    model = dig(thread, "model", "display_name") or ""
     return {
-        "model": dig(thread, "model", "display_name"),
+        "model": re.sub(r"(?<=\d)-(?=[A-Z])", " ", model),
         "effort": dig(thread, "model", "reasoning_level"),
         "cwd": dig(thread, "workspace", "cwd"),
         "context": dig(thread, "usage", "context", "used_percentage"),
@@ -143,6 +146,13 @@ def place(cwd):
     return " ".join(folder + [f"\ue0a0 {name}" for name in branch])
 
 
+def titled(model, effort):
+    """A model and its reasoning level: "GPT-6.3 Astra (Low)"."""
+    if effort:
+        effort = "(XHigh)" if effort == "xhigh" else f"({effort.capitalize()})"
+    return " ".join(filter(None, (model, effort)))
+
+
 def level(used):
     return "red" if used >= 80 else "yellow" if used >= 60 else "green"
 
@@ -161,14 +171,14 @@ def columns(info):
     Each has a set width, so that the lines of different apps line up. Only the
     folder and the branch can be of any length, so they go last.
     """
-    model = " ".join(filter(None, (info["model"], info["effort"])))
+    model = titled(info["model"], info["effort"])
 
     # The gauge and the colors are the ones starship draws for Claude Code.
     context = round(info["context"] or 0)
     full, rest = divmod(min(context, 100), 20)
     gauge = ("█" * full + "▒" * (rest >= 5)).ljust(5, "░")
     line = [
-        [(f"🤖 {model:<24.24}", "blue")],
+        [(f"🤖 {model:<26.26}", "blue")],
         [(f"{gauge} {context:3}%", level(context))],
     ]
 
@@ -217,7 +227,7 @@ def to_ansi(line, width, indent=""):
 
 def to_codex(line):
     """The same columns as Codex's UI tree, which Codex wraps itself."""
-    return {
+    row = {
         "type": "row",
         "props": {"gap": GAP, "rowGap": 0, "wrap": "wrap"},
         "children": [
@@ -239,6 +249,11 @@ def to_codex(line):
             for column in line
         ],
     }
+
+    # Codex gives the line 2 cells more than the others do. A gap and a space
+    # after it take them up, so all three wrap at the same widths.
+    space = {"type": "text", "props": {"preserveWhitespace": True}, "children": [" "]}
+    return {"type": "row", "props": {"gap": GAP}, "children": [row, space]}
 
 
 # Codex's provider. Its create-statusline skill describes the protocol.
