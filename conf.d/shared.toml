@@ -165,8 +165,14 @@ run = [
   "gh extension install --force dlvhdr/gh-dash",
   "gh extension install --force github/gh-stack",
 
-  # Lets Pi search and read the web, with no API key.
+  # For Pi: pi-web-access searches and reads the web, with no API key,
+  # rpiv-ask-user-question asks you questions with options to pick from,
+  # rpiv-todo keeps a to-do list on screen, and glimpseui opens windows, such
+  # as a form or a chart, though not on the VPS, which has no screen.
   "pi install npm:pi-web-access",
+  "pi install npm:@juicesharp/rpiv-ask-user-question",
+  "pi install npm:@juicesharp/rpiv-todo",
+  "pi install npm:glimpseui",
 
   # Your skills, for Pi alone: Claude Code, Codex and Antigravity run stock.
   # The second is /skill:bootstrap, which has Pi change this repository. Both
