@@ -1,7 +1,6 @@
 ---
 name: bootstrap
-description: Changes the mise bootstrap config at ~/.config/mise that sets up mac-mini, omarchy-vm and ubuntu-vps, from tools, packages and apps to skills, dotfiles, services, the firewall, updates and the machines' guides. Proposes the change and waits for the user to confirm it, then makes it on a branch, checks it and opens a pull request. Also saves edits the user made on a machine, such as to a dotfile, through a pull request, lands one, and brings a machine's checkout up to date. Only when the user invokes /bootstrap.
-argument-hint: "[what to change]"
+description: Changes the mise bootstrap config at ~/.config/mise that sets up mac-mini, omarchy-vm and ubuntu-vps, from tools, packages and apps to skills, dotfiles, services, the firewall, updates and the machines' guides. Proposes the change and waits for the user to confirm it, then makes it on a branch, checks it and opens a pull request. Also saves edits the user made on a machine, such as to a dotfile, through a pull request, lands one, and brings a machine's checkout up to date. Only when the user invokes /skill:bootstrap.
 disable-model-invocation: true
 ---
 
@@ -41,7 +40,9 @@ Work there, or in the clone you're in, such as in a cloud session.
   sets only the keys of the file at the same path there.
 - `docs/<machine>.md` is each machine's guide, with numbered steps for what
   mise can't do. README.md is the overview.
-- `skills/` holds the user's own skills, this one included.
+- `skills/bootstrap/` is this skill. The user's other skills are in
+  [seven7thirty3five5/skills](https://github.com/seven7thirty3five5/skills).
+  Pi installs both repositories as packages.
 - `main` takes pull requests only. CI's one lint job runs fish's syntax check,
   actionlint, gitleaks, and the configs against mise's schema.
 
@@ -67,8 +68,10 @@ uniform as you found them.
   dotfiles, and the configs and guides use the same patterns, names and order.
   A machine differs only where it has to, and its comment says why.
 - **One source, linked.** Where several apps need the same file, one copy is
-  the source and the others link to it, as with `~/.agents/AGENTS.md` and
-  `~/.agents/skills`.
+  the source and the others link to it, as with `~/.agents/AGENTS.md`.
+- **Skills for Pi alone.** Skills reach Pi as Pi packages. Claude Code, Codex
+  and Antigravity run stock, so give them no skill, plugin or hook, and put
+  nothing in `~/.agents/skills`, which the last two also read.
 - **The repository is the source of truth.** Every `mise bootstrap` in the
   configs and guides has `--force-dotfiles`, so a run replaces whatever is
   where a dotfile goes.
@@ -128,11 +131,11 @@ uniform as you found them.
 | A command-line tool | `[tools]`, with `os = [...]` if only some platforms can install it |
 | What doesn't suit mise, such as fish, git, gh or a desktop app | `[bootstrap.packages]`: `brew:`, `brew-cask:`, `pacman:` or `apt:` |
 | An app the system lacks or keeps old | its maker's install script, in the machine's `pre-packages` hook, or its apt repository, in `[bootstrap.apt.sources]` |
-| A skill | `[skills.<name>]`, and the user's own in `skills/<name>/` |
+| A skill | the user's own, in [seven7thirty3five5/skills](https://github.com/seven7thirty3five5/skills); another's, as a Pi package |
 | A dotfile | its file in `dotfiles/shared/`, the same on every machine |
 | A setting in a file its app also writes | its key in its file in `dotfiles/shared/`, merged by an entry in `[dotfile_groups.shared.entries]` |
 | A key or command of a tool that isn't obvious | a comment beside the tool where the config lists it |
-| gh's extensions, Pi's packages, Rex's skill | a line in the `bootstrap` task |
+| gh's extensions, Pi's packages | a line in the `bootstrap` task |
 | An update, or a chore to repeat, such as a cleanup | one line in the machine's `update` task, not a timer or a service |
 | What the user does by hand | a numbered step in the machine's guide |
 
@@ -197,18 +200,16 @@ tracks.
   root, with throwaway mise directories and home:
 
   ```sh
-  t=$(mktemp -d) && mkdir -p "$t/home/.agents/skills" &&
+  t=$(mktemp -d) && mkdir "$t/home" &&
     env HOME="$t/home" MISE_CONFIG_DIR="$PWD" MISE_STATE_DIR="$t/state" \
       MISE_DATA_DIR="$t/data" MISE_CACHE_DIR="$t/cache" \
       mise -C "$t" bootstrap -E mac-mini --dry-run
   ```
 
-  A dry run makes no folders, so the home starts with `~/.agents/skills`,
-  which a dotfile links to. On macOS, omarchy-vm's config skips its
-  Linux-only parts, but ubuntu-vps's stops at its `docker` group: dry-run
-  that one on Linux. On the machine the change is for,
-  `mise bootstrap --force-dotfiles --dry-run` in the checkout also shows just
-  what applying it will change.
+  On macOS, omarchy-vm's config skips its Linux-only parts, but ubuntu-vps's
+  stops at its `docker` group: dry-run that one on Linux. On the machine the
+  change is for, `mise bootstrap --force-dotfiles --dry-run` in the checkout
+  also shows just what applying it will change.
 - **By eye:** the comment rule, the 80-column wrap, the guides' step numbers
   and links, and that nothing private got in.
 
@@ -241,8 +242,8 @@ request.
 
 ## mise moves fast
 
-mise releases often, and its bootstrap, dotfiles and skills features are new
-and still changing, so don't write a key, flag or command from memory. Find
+mise releases often, and its bootstrap and dotfiles features are new and
+still changing, so don't write a key, flag or command from memory. Find
 its page through https://mise.jdx.dev/llms.txt, which lists every page of
 mise's docs with what it covers, and check what the installed mise says:
 `mise --version`, and `mise help <command>`, such as `mise help bootstrap`.

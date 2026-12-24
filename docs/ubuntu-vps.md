@@ -109,8 +109,7 @@ Mac.
 
    - **Claude Code:** `claude auth login`.
    - **Codex:** turn on device code sign-in in ChatGPT's security settings,
-     then run `codex login --device-auth`. In Codex, approve Rex's hook with
-     `/hooks`.
+     then run `codex login --device-auth`.
    - **Antigravity:** run `agy`, choose Google OAuth, paste back the code,
      then type `/exit`.
    - **Pi:** run `pi` and type `/login`. Paste back the code, or the address
@@ -146,8 +145,8 @@ terminal, run [`update`](../README.md#update), as on every machine.
 Use a Herdr terminal, not a plain `ssh` session: upgrading Tailscale ends SSH
 sessions, but Herdr's terminals keep running.
 
-Here it updates apt's packages, mise, this repository, every tool and skill,
-gh's extensions, Pi's packages and herdr-core. If apt says dpkg was
+Here it updates apt's packages, mise, this repository, every tool, gh's
+extensions, Pi's packages and skills, and herdr-core. If apt says dpkg was
 interrupted, run `sudo dpkg --configure -a`, then `update` again. When it
 says a reboot finishes the update, run `sudo reboot`.
 

@@ -87,7 +87,7 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 
 10. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
-    (`/login`, then Ctrl-D). In Codex, approve Rex's hook with `/hooks`.
+    (`/login`, then Ctrl-D).
 
 ### Add it to herdr-core
 
@@ -105,9 +105,8 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 
 Run [`update`](../README.md#update) about once a week, as on every machine.
 Here it runs `omarchy-update`, which upgrades the whole system after taking a
-snapshot, then updates this repository, every tool and skill, gh's
-extensions, Pi's packages and herdr-core. If it upgraded `linux`, restart the
-VM.
+snapshot, then updates this repository, every tool, gh's extensions, Pi's
+packages and skills, and herdr-core. If it upgraded `linux`, restart the VM.
 
 **Never upgrade only some packages**, which Arch doesn't support: don't run
 `mise bootstrap --update` or `--upgrade`, or `sudo pacman -Sy <package>`.

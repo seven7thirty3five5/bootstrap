@@ -3,25 +3,22 @@
 # `mise bootstrap --force-dotfiles`.
 # Docs: https://mise.jdx.dev/bootstrap.html
 
-# A mise older than `hard` stops; one older than `soft` warns and skips what it
-# doesn't know, such as [skills]. Omarchy's mise lags behind, so `hard` stays
-# low.
-min_version = { hard = "2026.11.16", soft = "2026.12.4" }
+# A mise older than this stops. Omarchy's mise lags behind, so it stays low.
+min_version = "2026.11.16"
 
 [settings]
 
 # Dotfiles live in this repository's dotfiles/ directory.
 dotfiles.root = "{{ mise_config_dir }}/dotfiles"
 
-# [skills] needs it.
-experimental = true
-
 # Repos' mise configs inside ~/worktrees, where agents' worktrees go, load
 # without `mise trust`, so agents there don't stop at "not trusted".
 trusted_config_paths = ["~/worktrees"]
 
-# Keep the skills' links current on every install and upgrade, and drop links
-# to skills that are gone.
+# Link mise's own skill, and any a tool ships, into Pi's folder alone, since
+# the other agents run stock. Keep the links current on every install and
+# upgrade, and drop links to skills that are gone.
+skills.dir = "~/.pi/agent/skills"
 skills.auto_sync = true
 skills.prune = true
 
@@ -114,25 +111,9 @@ NPM_CONFIG_UPDATE_NOTIFIER = "false"
 PNPM_CONFIG_UPDATE_NOTIFIER = "false"
 PIP_DISABLE_PIP_VERSION_CHECK = "1"
 
-# The agents' skills, linked into ~/.agents/skills.
-[skills.herdr-core]
-source = "github:herdrdev/herdr-core"
-
-# /bootstrap has an agent change this repository. mise fetches it from
-# skills/bootstrap on GitHub's main, so a merged change reaches the agents at
-# the next update.
-[skills.bootstrap]
-source = "github:seven7thirty3five5/bootstrap"
-
-# One skills folder for every agent: Claude Code's links to the one the others
-# read.
-[bootstrap.directories."~/.agents/skills"]
-
-[dotfiles]
-"~/.claude/skills" = "~/.agents/skills"
-
 # One AGENTS.md for every agent: each one's global file links to
 # ~/.agents/AGENTS.md, which `depends` has mise link first.
+[dotfiles]
 "~/.claude/CLAUDE.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 "~/.codex/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 "~/.gemini/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
@@ -171,11 +152,11 @@ merge.conflictStyle = "zdiff3"
 diff.algorithm = "histogram"
 diff.colorMoved = "plain"
 
-# Installs or upgrades gh's extensions, adds Pi's packages that are missing,
-# and sets up Rex's skill. Each command is safe to repeat. It's a task, not a
-# hook, because it needs mise's tools on PATH.
+# Installs or upgrades gh's extensions, and adds Pi's packages that are
+# missing. Each command is safe to repeat. It's a task, not a hook, because it
+# needs mise's tools on PATH.
 [tasks.bootstrap]
-description = "Install or upgrade gh's extensions, add Pi's packages, and set up Rex's skill"
+description = "Install or upgrade gh's extensions, and add Pi's packages"
 run = [
 
   # `gh dash` opens a dashboard of your PRs and issues, and `gh stack` splits
@@ -187,7 +168,10 @@ run = [
   # Lets Pi search and read the web, with no API key.
   "pi install npm:pi-web-access",
 
-  # Rex's skill, in ~/.agents/skills, and the hook that tells Claude Code and
-  # Codex which Rex session they're in. Every run brings both up to date.
-  "rex skill setup",
+  # Your skills, for Pi alone: Claude Code, Codex and Antigravity run stock.
+  # The second is /skill:bootstrap, which has Pi change this repository. Both
+  # come from GitHub's main, so a merged change reaches Pi at the next
+  # `update`.
+  "pi install git:github.com/seven7thirty3five5/skills",
+  "pi install git:github.com/seven7thirty3five5/bootstrap",
 ]

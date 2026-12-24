@@ -27,8 +27,8 @@ About once a week, in fish, run:
 update
 ```
 
-It updates the system's packages, mise, this repository, every tool and
-skill, gh's extensions, Pi's packages and herdr-core. If a step fails, fix it
+It updates the system's packages, mise, this repository, every tool, gh's
+extensions, Pi's packages and skills, and herdr-core. If a step fails, fix it
 and run `update` again. Each guide's **Keep it up to date** has what differs
 on its machine.
 
@@ -41,11 +41,11 @@ with no edits waiting, so [save](#change-the-setup) an edit first.
 
 |                            | `mac-mini`                        | `omarchy-vm`                            | `ubuntu-vps`                      |
 | -------------------------- | --------------------------------- | --------------------------------------- | --------------------------------- |
-| mise, its tools and skills | mise                              | `omarchy-update`, then mise             | mise                              |
+| mise and its tools         | mise                              | `omarchy-update`, then mise             | mise                              |
 | System packages            | Homebrew                          | `omarchy-update`                        | apt, and security updates daily   |
 | gh                         | Homebrew                          | `omarchy-update`                        | apt, from GitHub's repository     |
 | gh's extensions            | `gh extension install --force`    | `gh extension install --force`          | `gh extension install --force`    |
-| Pi's packages              | `pi update --extensions`          | `pi update --extensions`                | `pi update --extensions`          |
+| Pi's packages and skills   | `pi update --extensions`          | `pi update --extensions`                | `pi update --extensions`          |
 | Tailscale                  | the app itself                    | `omarchy-update`                        | apt, from Tailscale's repository  |
 | Docker                     | the app itself                    | `omarchy-update`                        | apt, from Docker's repository     |
 | Rex                        | the app itself                    | `omarchy-update`, from Rex's repository | apt, from Rex's repository        |
@@ -54,19 +54,18 @@ with no edits waiting, so [save](#change-the-setup) an edit first.
 
 ## Change the setup
 
-Use the [bootstrap skill](skills/bootstrap/SKILL.md): in a coding agent, run
-`/bootstrap` with what you want (`$bootstrap` in Codex, `/skill:bootstrap` in
-Pi).
+Use the [bootstrap skill](skills/bootstrap/SKILL.md): in Pi, the one agent
+with your skills, run `/skill:bootstrap` with what you want.
 
 - **To change the setup**, say what you want, such as
-  `/bootstrap add ripgrep`. It proposes the change, and once you confirm it,
-  makes it on a branch and opens a pull request that says how to try it,
+  `/skill:bootstrap add ripgrep`. It proposes the change, and once you confirm
+  it, makes it on a branch and opens a pull request that says how to try it,
   merge it, and finish it on each machine.
 - **To save an edit you made**, such as to a dotfile, run
-  `/bootstrap save my edits`. A dotfile in `~` is a link into
+  `/skill:bootstrap save my edits`. A dotfile in `~` is a link into
   `~/.config/mise`, so an edit to one is an edit to this repository, and
-  the skill opens a pull request with it. `/bootstrap land it` merges that
-  once CI passes, and puts `~/.config/mise` back on `main`. Each other
+  the skill opens a pull request with it. `/skill:bootstrap land it` merges
+  that once CI passes, and puts `~/.config/mise` back on `main`. Each other
   machine gets it at its next `update`.
 - **Claude Code's, Codex's and fresh's settings files** aren't links, so edit
   theirs in `~/.config/mise/dotfiles/shared/`.

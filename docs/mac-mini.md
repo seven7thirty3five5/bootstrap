@@ -33,7 +33,7 @@ In Terminal, as yourself.
 ### Run mise
 
 1. Install Homebrew, and run the **Next steps** it prints, which put it on
-   `PATH` in this Terminal: step 4 runs gh and Rex from it.
+   `PATH` in this Terminal: step 4 runs gh from it.
 
    ```sh
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -67,40 +67,43 @@ In Terminal, as yourself.
 6. Open Docker Desktop and accept its terms. `docker` works only while it's
    running.
 
-7. Open T3 Code, and in **Settings → Worktrees**, set **Worktree location** to
+7. Open Rex, and don't install the agent skill its setup offers: it gives
+   Claude Code and Codex a skill and a hook, and they run stock.
+
+8. Open T3 Code, and in **Settings → Worktrees**, set **Worktree location** to
    `~/worktrees`, where repos' mise configs load without `mise trust`.
 
-8. Log out and back in, so terminals start fish. Quit Try Omarchy until
+9. Log out and back in, so terminals start fish. Quit Try Omarchy until
    [omarchy-vm](omarchy-vm.md) is set up.
 
 ### Sign in
 
-9. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **yes**, so git signs in through gh.
+10. Sign in to GitHub. When it asks whether to authenticate Git with your
+    GitHub credentials, answer **yes**, so git signs in through gh.
 
-   ```sh
-   gh auth login --hostname github.com --git-protocol https --web --scopes workflow
-   ```
+    ```sh
+    gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+    ```
 
-10. Set git's name and email from your GitHub account:
+11. Set git's name and email from your GitHub account:
 
     ```sh
     git config --global user.name "$(gh api user --jq '.name // .login')"
     git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
     ```
 
-11. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
+12. Sign in to the coding agents: `claude auth login`, `codex login`, `agy`
     (choose Google OAuth, paste back the code, then `/exit`) and `pi`
-    (`/login`, then Ctrl-D). In Codex, approve Rex's hook with `/hooks`.
+    (`/login`, then Ctrl-D).
 
 ### Let your phone in
 
 The Tailscale app can't serve Tailscale SSH, so your phone uses plain SSH over
 the tailnet.
 
-12. Turn on **Remote Login**, in System Settings → General → Sharing.
+13. Turn on **Remote Login**, in System Settings → General → Sharing.
 
-13. Make a key in your phone's SSH app, copy its public key to the Mac, and
+14. Make a key in your phone's SSH app, copy its public key to the Mac, and
     add it:
 
     ```sh
@@ -112,8 +115,8 @@ the tailnet.
 ## Keep it up to date
 
 Run [`update`](../README.md#update) about once a week, as on every machine.
-Here it updates Homebrew and its apps, then mise, this repository, every tool
-and skill, gh's extensions and Pi's packages.
+Here it updates Homebrew and its apps, then mise, this repository, every tool,
+gh's extensions, and Pi's packages and skills.
 
 macOS updates come from System Settings. Tailscale, Docker Desktop, Rex, Try
 Omarchy and Herdr update themselves, and Herdr updates herdr-core.
