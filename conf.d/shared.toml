@@ -112,7 +112,8 @@ hunk = "latest"
 
 # Antigravity's CLI would update itself inside mise's install folder, so its
 # updater is off and mise updates it. Claude Code already leaves a mise
-# install to mise.
+# install to mise, but shows a notice about each new version, so its settings
+# turn its updater off too. Its plugins still update.
 [env]
 AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 

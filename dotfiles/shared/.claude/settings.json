@@ -7,6 +7,18 @@
   "tui": "fullscreen",
   "viewMode": "focus",
   "spinnerTipsEnabled": false,
+  "spinnerVerbs": {
+    "mode": "replace",
+    "verbs": ["Working"]
+  },
+  "showTurnDuration": false,
+  "promptSuggestionEnabled": false,
+  "awaySummaryEnabled": false,
+  "feedbackSurveyRate": 0,
+  "env": {
+    "DISABLE_AUTOUPDATER": "1",
+    "FORCE_AUTOUPDATE_PLUGINS": "1"
+  },
   "attribution": {
     "commit": "",
     "pr": ""

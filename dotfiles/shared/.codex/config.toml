@@ -18,9 +18,15 @@ approvals_reviewer = "auto_review"
 [tui]
 status_line_provider = { server = "agent-statusline", tool = "statusline" }
 
-# No tips. The rest is quiet by default: thinking stays hidden, and a finished
-# turn's tool calls collapse.
+# No tips or recaps. The rest is quiet by default: thinking stays hidden, and a
+# finished turn's tool calls collapse.
 show_tooltips = false
+auto_recap = false
+
+# Near a usage limit, Codex would ask whether to switch to a cheaper model. This
+# turns that off, so a worker isn't left waiting on an answer.
+[notice]
+hide_rate_limit_model_nudge = true
 
 [mcp_servers.agent-statusline]
 command = "agent-statusline"

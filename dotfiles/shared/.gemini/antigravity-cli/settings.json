@@ -4,6 +4,8 @@
     "command": "agent-statusline agy"
   },
   "usageIndicators": ["quota", "reset"],
+  "altScreenMode": "always",
   "verbosity": "low",
-  "showTips": false
+  "showTips": false,
+  "showFeedbackSurvey": false
 }
