@@ -9,9 +9,6 @@ if status is-interactive
     command -q atuin; and atuin init fish | source
     command -q zoxide; and zoxide init fish | source
 
-    # Lets `wt switch` change this shell's directory.
-    command -q wt; and wt config shell init fish | source
-
     # eza in place of ls: ls lists folders first, ll is the long view with a
     # git column, la is ll with dotfiles, and lt is a two-level tree. Icons
     # show only in a terminal.

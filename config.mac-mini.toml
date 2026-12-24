@@ -66,6 +66,6 @@ run = [
   "mise upgrade --yes",
   "mise bootstrap --force-dotfiles --prune-dotfiles --yes",
 
-  # Pi's packages. mise updates Pi itself.
+  # Pi's packages, your skills among them. mise updates Pi itself.
   "pi update --extensions",
 ]
