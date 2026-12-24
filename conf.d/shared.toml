@@ -93,7 +93,9 @@ shfmt = "latest"
 # Coding agents (antigravity-cli is `agy`). In Claude Code, shift-tab
 # switches the permission mode, ! runs a shell command, and /resume picks up
 # an earlier session; `atuin resume` finds any agent's. The first three show
-# the same status line, drawn by dotfiles/shared/.local/bin/agent-statusline.
+# the same status line, drawn by dotfiles/shared/.local/bin/agent-statusline,
+# and little else but their replies: ctrl-o shows the rest in Claude Code and
+# Antigravity.
 claude = "latest"
 codex = "latest"
 antigravity-cli = "latest"

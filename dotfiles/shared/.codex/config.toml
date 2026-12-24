@@ -18,6 +18,10 @@ approvals_reviewer = "auto_review"
 [tui]
 status_line_provider = { server = "agent-statusline", tool = "statusline" }
 
+# No tips. The rest is quiet by default: thinking stays hidden, and a finished
+# turn's tool calls collapse.
+show_tooltips = false
+
 [mcp_servers.agent-statusline]
 command = "agent-statusline"
 args = ["codex"]

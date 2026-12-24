@@ -3,5 +3,7 @@
     "type": "command",
     "command": "agent-statusline agy"
   },
-  "usageIndicators": ["quota", "reset"]
+  "usageIndicators": ["quota", "reset"],
+  "verbosity": "low",
+  "showTips": false
 }

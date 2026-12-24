@@ -4,6 +4,9 @@
     "type": "command",
     "command": "agent-statusline claude"
   },
+  "tui": "fullscreen",
+  "viewMode": "focus",
+  "spinnerTipsEnabled": false,
   "attribution": {
     "commit": "",
     "pr": ""
