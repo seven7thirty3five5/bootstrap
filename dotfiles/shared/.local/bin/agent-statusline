@@ -117,19 +117,30 @@ def from_codex(data):
 # What the line shows.
 
 
-def git_branch(cwd):
-    """The branch, or the commit when none is checked out."""
-    for command in (["symbolic-ref", "--short", "-q"], ["rev-parse", "--short"]):
-        git = subprocess.run(
-            ["git", "-C", cwd or ".", *command, "HEAD"],
-            capture_output=True,
-            check=False,
-            text=True,
-            timeout=2,
-        )
-        if git.returncode == 0:
-            return git.stdout.strip()
-    return None
+def git(cwd, *command):
+    """The lines a git command prints there, or none if it fails."""
+    result = subprocess.run(
+        ["git", "-C", cwd, *command],
+        capture_output=True,
+        check=False,
+        text=True,
+        timeout=2,
+    )
+    return result.stdout.splitlines() if result.returncode == 0 else []
+
+
+def place(cwd):
+    """The project's folder and the branch, or only the branch in a worktree."""
+    # The branch, or the commit when none is checked out.
+    branch = git(cwd, "symbolic-ref", "--short", "-q", "HEAD")
+    branch = branch or git(cwd, "rev-parse", "--short", "HEAD")
+
+    # A worktree has a git folder of its own beside the one it shares.
+    paths = ("--git-dir", "--git-common-dir", "--show-toplevel")
+    found = git(cwd, "rev-parse", "--path-format=absolute", *paths)
+    own, shared, top = found or (None, None, os.path.abspath(cwd))
+    folder = [os.path.basename(top) or top] if own == shared else []
+    return " ".join(folder + [f"\ue0a0 {name}" for name in branch])
 
 
 def level(used):
@@ -148,7 +159,7 @@ def columns(info):
     """The columns from left to right, each a list of (text, color) pieces.
 
     Each has a set width, so that the lines of different apps line up. Only the
-    branch can be of any length, so it goes last.
+    folder and the branch can be of any length, so they go last.
     """
     model = " ".join(filter(None, (info["model"], info["effort"])))
 
@@ -168,12 +179,9 @@ def columns(info):
         when = f" → {clock(resets)}" if resets and resets > time.time() else ""
         line.append([(f"{label} {share:>4}", color), (f"{when:<10}", GRAY)])
 
-    branch = git_branch(info["cwd"])
-    if branch:
-        line.append([(f"\ue0a0 {branch}", "magenta")])
-    for column in line[:-1]:
+    for column in line:
         column.append((" │", GRAY))
-    return line
+    return [*line, [(place(info["cwd"] or "."), "magenta")]]
 
 
 def line_for(read, data):
