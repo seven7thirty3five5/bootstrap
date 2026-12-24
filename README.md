@@ -67,8 +67,8 @@ with your skills, run `/skill:bootstrap` with what you want.
   the skill opens a pull request with it. `/skill:bootstrap land it` merges
   that once CI passes, and puts `~/.config/mise` back on `main`. Each other
   machine gets it at its next `update`.
-- **Claude Code's, Codex's and fresh's settings files** aren't links, so edit
-  theirs in `~/.config/mise/dotfiles/shared/`.
+- **Claude Code's, Codex's, Antigravity's and fresh's settings files** aren't
+  links, so edit theirs in `~/.config/mise/dotfiles/shared/`.
 
 ## The tailnet policy
 
