@@ -68,7 +68,7 @@ In Terminal, as yourself.
    running.
 
 7. Open T3 Code, and in **Settings → Worktrees**, set **Worktree location** to
-   `~/worktrees`, where worktrunk keeps its worktrees too.
+   `~/worktrees`, where repos' mise configs load without `mise trust`.
 
 8. Log out and back in, so terminals start fish. Quit Try Omarchy until
    [omarchy-vm](omarchy-vm.md) is set up.

@@ -221,8 +221,8 @@ request.
   above each, except on a file's first line. They say what a part does and
   the quirk that bites, in a sentence or two.
 - **Configs** keep their order, roughly the order a run applies things, with
-  the update task last. Related entries share a commented block, as worktrunk
-  and hunk do.
+  the update task last. Related entries share a commented block, as the
+  linters do.
 - **Update tasks** run the system's packages first, then mise and this
   repository, then what they install. Leave a blank line between different
   programs' commands, and none between one program's, such as `brew update`

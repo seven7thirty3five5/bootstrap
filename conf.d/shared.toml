@@ -16,8 +16,8 @@ dotfiles.root = "{{ mise_config_dir }}/dotfiles"
 # [skills] needs it.
 experimental = true
 
-# Repos' mise configs inside worktrunk's worktrees load without `mise trust`,
-# so agents there don't stop at "not trusted".
+# Repos' mise configs inside ~/worktrees, where agents' worktrees go, load
+# without `mise trust`, so agents there don't stop at "not trusted".
 trusted_config_paths = ["~/worktrees"]
 
 # Keep the skills' links current on every install and upgrade, and drop links
@@ -98,15 +98,6 @@ codex = "latest"
 antigravity-cli = "latest"
 pi = "latest"
 
-# For working with the agents. worktrunk (`wt`) gives each task its own Git
-# worktree in ~/worktrees: `wt switch --create <branch>` makes one and moves
-# you into it, `wt list` lists them, and `wt merge` squashes one into main and
-# removes it. hunk reviews their changes: `hunk diff` for uncommitted work,
-# `hunk show` for the last commit, and in either, a hides or shows the notes
-# agents left.
-worktrunk = "latest"
-hunk = "latest"
-
 # Antigravity's CLI would update itself inside mise's install folder, so its
 # updater is off and mise updates it. Claude Code already leaves a mise
 # install to mise.
@@ -123,14 +114,9 @@ NPM_CONFIG_UPDATE_NOTIFIER = "false"
 PNPM_CONFIG_UPDATE_NOTIFIER = "false"
 PIP_DISABLE_PIP_VERSION_CHECK = "1"
 
-# The agents' skills, linked into ~/.agents/skills. worktrunk's come with it.
+# The agents' skills, linked into ~/.agents/skills.
 [skills.herdr-core]
 source = "github:herdrdev/herdr-core"
-
-# hunk's review skill, through which agents leave notes in a hunk review.
-[skills.hunk-review]
-source = "github:modem-dev/hunk"
-path = "packages/hunk/skills/hunk-review"
 
 # /bootstrap has an agent change this repository. mise fetches it from
 # skills/bootstrap on GitHub's main, so a merged change reaches the agents at
