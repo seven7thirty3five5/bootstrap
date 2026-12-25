@@ -1,5 +1,6 @@
 // Compacts a long session at the same size with any model, and keeps the
-// skills you start in it through every compaction.
+// skills it uses through every compaction.
+import { readFileSync } from "node:fs";
 import {
 	type ExtensionAPI,
 	parseSkillBlock,
@@ -10,36 +11,47 @@ import {
 // Pi's own limit.
 const COMPACT_ABOVE = 260_000;
 
-const STARTED_SKILLS = `The user started these skills in this session. Follow
-each one until its work is done. When one leads you to another skill, reread
-that one's SKILL.md after a compaction.`;
+const SKILLS_IN_USE = `These skills were in use before the last compaction. This
+isn't a new request: keep following each one until its work is done.`;
 
 export default function (pi: ExtensionAPI) {
 	pi.on("agent_settled", (_event, ctx) => {
 		if ((ctx.getContextUsage()?.tokens ?? 0) > COMPACT_ABOVE) ctx.compact();
 	});
 
-	// A compaction cuts a skill down to a few lines of summary, but keeps the
-	// system prompt. So the skills you start go there too, and right away, since
-	// Pi can also compact in the middle of a run.
-	pi.on("before_agent_start", (event, ctx) => {
-		const skills = new Map<string, string>();
-		const keep = (prompt: string) => {
-			const skill = parseSkillBlock(prompt);
-			if (skill) skills.set(skill.location, skill.content);
-		};
+	// A compaction cuts a skill down to a few lines of summary. So each one used
+	// before it, started by you or opened by Pi, is sent again in full.
+	pi.on("session_compact", ({ compactionEntry }, ctx) => {
+		const used = new Set<unknown>();
 		for (const entry of ctx.sessionManager.getBranch()) {
-			if (entry.type !== "message" || entry.message.role !== "user") continue;
-			const { content } = entry.message;
-			if (typeof content === "string") keep(content);
-			else
-				for (const part of content) if (part.type === "text") keep(part.text);
+			if (entry.id === compactionEntry.firstKeptEntryId) break;
+			if (entry.type !== "message") continue;
+			const { message } = entry;
+			if (message.role === "user") {
+				const text =
+					typeof message.content === "string"
+						? message.content
+						: message.content
+								.map((it) => ("text" in it ? it.text : ""))
+								.join("");
+				used.add(parseSkillBlock(text)?.location);
+			} else if (message.role === "assistant")
+				for (const it of message.content)
+					if (it.type === "toolCall" && it.name === "read")
+						used.add(it.arguments.path);
 		}
-		if (event.messageType === "user") keep(event.prompt);
-		if (skills.size === 0) return;
-		event.systemPromptOptions.sections.started_skills = [
-			STARTED_SKILLS,
-			...[...skills].map(([location, content]) => `${location}\n\n${content}`),
-		].join("\n\n");
+		const skills = pi
+			.getCommands()
+			.filter((it) => it.source === "skill" && used.has(it.sourceInfo.path))
+			.map(
+				({ sourceInfo: { path } }) =>
+					`${path}\n\n${readFileSync(path, "utf8")}`,
+			);
+		if (skills.length === 0) return;
+		pi.sendMessage({
+			customType: "skills-in-use",
+			content: [SKILLS_IN_USE, ...skills].join("\n\n"),
+			display: false,
+		});
 	});
 }

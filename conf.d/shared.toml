@@ -93,7 +93,7 @@ shfmt = "latest"
 # the same status line, drawn by dotfiles/shared/.local/bin/agent-statusline,
 # and little else but their replies: ctrl-o shows the rest in Claude Code and
 # Antigravity. Pi's long-sessions.ts, in dotfiles/shared/.pi/agent/extensions/,
-# compacts a session at 260,000 tokens and keeps the skills you start in it.
+# compacts a session at 260,000 tokens and keeps the skills used in it.
 claude = "latest"
 codex = "latest"
 antigravity-cli = "latest"
