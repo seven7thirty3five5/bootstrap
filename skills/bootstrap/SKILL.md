@@ -68,10 +68,12 @@ uniform as you found them.
   dotfiles, and the configs and guides use the same patterns, names and order.
   A machine differs only where it has to, and its comment says why.
 - **One source, linked.** Where several apps need the same file, one copy is
-  the source and the others link to it, as with `~/.agents/AGENTS.md`.
-- **Skills for Pi alone.** Skills reach Pi as Pi packages. Claude Code, Codex
-  and Antigravity run stock, so give them no skill, plugin or hook, and put
-  nothing in `~/.agents/skills`, which the last two also read.
+  the source and the others link to it.
+- **Skills and AGENTS.md for Pi alone.** Skills reach Pi as Pi packages, and
+  the user's global instructions are its `~/.pi/agent/AGENTS.md`. Claude Code,
+  Codex and Antigravity run stock, so give them no skill, plugin, hook or
+  global instructions, and put nothing in `~/.agents/skills`, which the last
+  two also read.
 - **The repository is the source of truth.** Every `mise bootstrap` in the
   configs and guides has `--force-dotfiles`, so a run replaces whatever is
   where a dotfile goes.

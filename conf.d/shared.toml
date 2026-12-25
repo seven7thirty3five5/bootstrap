@@ -115,14 +115,6 @@ NPM_CONFIG_UPDATE_NOTIFIER = "false"
 PNPM_CONFIG_UPDATE_NOTIFIER = "false"
 PIP_DISABLE_PIP_VERSION_CHECK = "1"
 
-# One AGENTS.md for every agent: each one's global file links to
-# ~/.agents/AGENTS.md, which `depends` has mise link first.
-[dotfiles]
-"~/.claude/CLAUDE.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
-"~/.codex/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
-"~/.gemini/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
-"~/.pi/agent/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
-
 # Each file in dotfiles/shared/ that Git tracks, linked into ~ at the same
 # path, except the four below.
 [dotfile_groups.shared]
