@@ -127,8 +127,7 @@ expiry** for it on the Tailscale admin console's **Machines** page.
 
 ## Check on it
 
-- `mise bootstrap --force-dotfiles --dry-run` shows what a run would still
-  change.
+- `mise bootstrap --dry-run` shows what a run would still change.
 - `mise doctor` and `brew doctor` run their own checks.
 
 ## Rebuild or retire it

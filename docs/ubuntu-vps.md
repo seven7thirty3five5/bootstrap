@@ -154,8 +154,8 @@ To move to a new Ubuntu release, in a Herdr terminal:
 
 1. Once the fish PPA, Tailscale, Rex and Docker have packages for it, run
    `sudo do-release-upgrade`.
-2. Run `mise bootstrap --force-dotfiles`, which turns the fish PPA and
-   GitHub's repository back on.
+2. Run `mise bootstrap`, which turns the fish PPA and GitHub's repository
+   back on.
 3. Run the install scripts again, which turn their repositories back on:
 
    ```sh
@@ -170,8 +170,7 @@ If a sign-in stops working, run its step from [Sign in](#sign-in) again.
 
 ## Check on it
 
-- `mise bootstrap --force-dotfiles --dry-run` shows what a run would still
-  change.
+- `mise bootstrap --dry-run` shows what a run would still change.
 - `mise doctor` runs mise's own checks.
 - `tailscale status` shows the tailnet, and `sudo ufw status verbose` the
   firewall.
