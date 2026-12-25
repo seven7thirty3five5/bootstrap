@@ -36,7 +36,7 @@ Work there, or in the clone you're in, such as in a cloud session.
 - The dotfiles in `~` are links into `dotfiles/shared/`, so an edit there
   changes the machine at once. Only files Git tracks are linked
   (`manifest = "git"`). Settings files their apps also write, Claude Code's,
-  Codex's, Antigravity's and fresh's, aren't linked: a merge entry of the
+  Codex's, Antigravity's, Pi's and fresh's, aren't linked: a merge entry of the
   `shared` group sets only the keys of the file at the same path there.
 - `docs/<machine>.md` is each machine's guide, with numbered steps for what
   mise can't do. README.md is the overview.

@@ -1,0 +1,9 @@
+{
+  "compaction": {
+    "modelOverrides": {
+      "openai-codex/gpt-6.2-sol": {
+        "reserveTokens": 240000
+      }
+    }
+  }
+}
