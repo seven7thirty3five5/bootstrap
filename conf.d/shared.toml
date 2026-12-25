@@ -115,6 +115,10 @@ NPM_CONFIG_UPDATE_NOTIFIER = "false"
 PNPM_CONFIG_UPDATE_NOTIFIER = "false"
 PIP_DISABLE_PIP_VERSION_CHECK = "1"
 
+# Lavish stops waiting for your feedback 10 seconds after its page
+# disconnects, which a phone's does when it locks. "0" turns that off.
+LAVISH_AXI_DISCONNECT_GRACE_MS = "0"
+
 # Each file in dotfiles/shared/ that Git tracks, linked into ~ at the same
 # path, except the four below.
 [dotfile_groups.shared]
@@ -165,10 +169,15 @@ run = [
   # For Pi: pi-web-access searches and reads the web, with no API key,
   # rpiv-ask-user-question asks you questions with options to pick from,
   # rpiv-todo keeps a to-do list on screen, and glimpseui opens windows, such
-  # as a form or a chart, though not on the VPS, which has no screen.
+  # as a form or a chart, though not on the VPS, which has no screen. /context
+  # shows what fills the context, and `/btw <question>` asks about the session
+  # while Pi works, without adding to it. pi-lean-btw, behind /btw, is new and
+  # little used, so it's pinned to a version whose code was read.
   "pi install npm:pi-web-access",
   "pi install npm:@juicesharp/rpiv-ask-user-question",
   "pi install npm:@juicesharp/rpiv-todo",
+  "pi install npm:pi-context-view",
+  "pi install npm:pi-lean-btw@0.1.3",
   "pi install npm:glimpseui",
 
   # Your skills, for Pi alone: Claude Code, Codex and Antigravity run stock.
@@ -177,4 +186,10 @@ run = [
   # `update`.
   "pi install git:github.com/seven7thirty3five5/skills",
   "pi install git:github.com/seven7thirty3five5/bootstrap",
+
+  # Lavish's skill, also for Pi: it makes a plan, a comparison or a form a page
+  # you mark up in the browser, and Pi waits for your feedback, or for Esc.
+  # `/skill:lavish` asks for one. Its link opens on every device in your
+  # tailnet, with no login, so keep the tailnet to devices you trust.
+  "pi install npm:lavish-axi",
 ]
