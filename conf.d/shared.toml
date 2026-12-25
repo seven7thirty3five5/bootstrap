@@ -115,13 +115,16 @@ NPM_CONFIG_UPDATE_NOTIFIER = "false"
 PNPM_CONFIG_UPDATE_NOTIFIER = "false"
 PIP_DISABLE_PIP_VERSION_CHECK = "1"
 
-# One AGENTS.md for every agent: each one's global file links to
+# Your global instructions, for Pi alone: its AGENTS.md links to
 # ~/.agents/AGENTS.md, which `depends` has mise link first.
 [dotfiles]
-"~/.claude/CLAUDE.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
-"~/.codex/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
-"~/.gemini/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
 "~/.pi/agent/AGENTS.md" = { source = "~/.agents/AGENTS.md", depends = ["shared"] }
+
+# The other agents run stock. These remove the links they used to have to it,
+# and can go once every machine has updated.
+"~/.claude/CLAUDE.md" = { mode = "absent" }
+"~/.codex/AGENTS.md" = { mode = "absent" }
+"~/.gemini/AGENTS.md" = { mode = "absent" }
 
 # Each file in dotfiles/shared/ that Git tracks, linked into ~ at the same
 # path, except the four below.
