@@ -1,11 +1,16 @@
 // Draws each tool call as one line, and nothing where thinking is hidden, so
 // the replies stand out. ctrl-o opens every call, and a click opens one. A call
 // that fails stays open.
-import type { ExtensionAPI, Theme } from "@earendil-works/pi-coding-agent";
+import {
+	type ExtensionAPI,
+	getMarkdownTheme,
+	type Theme,
+} from "@earendil-works/pi-coding-agent";
 import {
 	Box,
 	type Component,
 	Container,
+	Markdown,
 	stripTerminalSequences,
 	Text,
 	TruncatedText,
@@ -79,8 +84,14 @@ export default function (pi: ExtensionAPI) {
 					...context,
 					lastComponent: state.quietResult,
 				});
-				return options.expanded || context.isError
-					? block(state.quietResult, theme, context)
+				if (options.expanded || context.isError)
+					return block(state.quietResult, theme, context);
+				// The link to a page Lavish opens, for opening it on your phone.
+				const link =
+					/lavish-axi/.test(context.args?.command) &&
+					JSON.stringify(result.content).match(/http:[^\s"\\]+\/session\/\w+/);
+				return link
+					? new Markdown(link[0], context.outputPad, 0, getMarkdownTheme())
 					: new Container();
 			},
 		};
