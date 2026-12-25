@@ -60,7 +60,7 @@ run = [
   # Every tool at its newest version, then the rest of the config, which
   # upgrades gh's extensions.
   "mise upgrade --yes",
-  "mise bootstrap --force-dotfiles --prune-dotfiles --yes",
+  "mise bootstrap --prune-dotfiles --yes",
 
   # Pi's packages, your skills among them. mise updates Pi itself.
   "pi update --extensions",

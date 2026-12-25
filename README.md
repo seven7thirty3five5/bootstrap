@@ -35,6 +35,10 @@ on its machine.
 `update` brings in GitHub's `main` only while `~/.config/mise` is on `main`
 with no edits waiting, so [save](#change-the-setup) an edit first.
 
+If a file is already where a dotfile's link goes, `update` stops and names it
+rather than replace it. Keep what you want from the file, delete it, and run
+`update` again.
+
 ### Where updates come from
 
 `update` runs each of these but the Mac's apps that update themselves.

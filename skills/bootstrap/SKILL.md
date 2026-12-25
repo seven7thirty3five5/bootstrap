@@ -74,9 +74,11 @@ uniform as you found them.
   Codex and Antigravity run stock, so give them no skill, plugin, hook or
   global instructions, and put nothing in `~/.agents/skills`, which the last
   two also read.
-- **The repository is the source of truth.** Every `mise bootstrap` in the
-  configs and guides has `--force-dotfiles`, so a run replaces whatever is
-  where a dotfile goes.
+- **The repository is the source of truth**, but only setup overwrites. The
+  command that sets a machine up has `--force-dotfiles`, which replaces any
+  file where a dotfile goes, since a new machine comes with its own. No other
+  `mise bootstrap` has it: a run stops and names the file, so the user
+  decides what to keep from it.
 - **The latest versions.** Tools come from mise, at `"latest"`. The system's
   package manager holds only what doesn't suit mise, such as fish, git, gh
   and desktop apps, and an app the system keeps old comes from its maker's
@@ -210,8 +212,8 @@ tracks.
 
   On macOS, omarchy-vm's config skips its Linux-only parts, but ubuntu-vps's
   stops at its `docker` group: dry-run that one on Linux. On the machine the
-  change is for, `mise bootstrap --force-dotfiles --dry-run` in the checkout
-  also shows just what applying it will change.
+  change is for, `mise bootstrap --dry-run` in the checkout also shows just
+  what applying it will change.
 - **By eye:** the comment rule, the 80-column wrap, the guides' step numbers
   and links, and that nothing private got in.
 
@@ -270,8 +272,9 @@ once CI passes". The body:
 
 ## Applying it
 
-- **Try it** on <machine>, before merging: `mise bootstrap --force-dotfiles`
-  in a checkout on this branch, after any step it needs first.
+- **Try it** on <machine>, before merging: `mise bootstrap` in a checkout on
+  this branch, after any step it needs first, such as deleting the file a new
+  dotfile was copied from.
 - **Merge it** once CI passes, from that checkout, which switches it back to
   `main`: `gh pr checks --watch && gh pr merge --squash --delete-branch`.
 - **Finish it**: the other machines get it at their next `update`. By hand:
