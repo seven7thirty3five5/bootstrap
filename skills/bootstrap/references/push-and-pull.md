@@ -13,7 +13,7 @@ to land it.
 
 - A dotfile in `~` is a link into `dotfiles/shared/`, so editing one edits
   the checkout.
-- Claude Code's, Codex's, Antigravity's, Pi's and fresh's settings files aren't
+- Claude Code's, Codex's, Antigravity's and fresh's settings files aren't
   links, so an edit to one in `~` never reaches the checkout. For every machine
   to get it, the key goes in the file at the same path in `dotfiles/shared/`.
 - `update` brings in GitHub's `main` only while the checkout is on `main`

@@ -14,9 +14,3 @@ Keep replies short, with only the important information:
 - No headings or tables, and a list only for separate things I need to act on.
 - Don't comment on each step while you work.
 - When I ask for more, give the full detail.
-
-## Skills
-
-After a compaction, find the `SKILL.md` of the skill you're following under
-`~/.pi/agent/git/github.com/seven7thirty3five5`, and reread it in full before
-you go on.
