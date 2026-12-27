@@ -92,7 +92,7 @@ shfmt = "latest"
 # Coding agents (antigravity-cli is `agy`). In Claude Code, shift-tab
 # switches the permission mode, ! runs a shell command, and /resume picks up
 # an earlier session; `atuin resume` finds any agent's. The first three show
-# the same status line, drawn by dotfiles/shared/.local/bin/agent-statusline,
+# Pi's status line too, drawn by dotfiles/shared/.local/bin/agent-statusline,
 # and little else but their replies: ctrl-o shows the rest in Claude Code and
 # Antigravity.
 claude = "latest"
@@ -163,6 +163,12 @@ run = [
   # so every `update` does.
   "gh extension install --force dlvhdr/gh-dash",
   "gh extension install --force github/gh-stack",
+
+  # pi-claude-code, by Pi's makers, lets Pi run on your Claude plan, for when
+  # ChatGPT's is used up: pick a Claude model in /model. It goes through Claude
+  # Code and its sign-in, but uses up the 5-hour limit faster than Claude Code
+  # does. It's experimental, and Anthropic may yet bill it apart from the plan.
+  "pi install git:github.com/earendil-works/pi-claude-code",
 
   # For Pi: pi-web-access searches and reads the web, with no API key,
   # rpiv-ask-user-question asks you questions with options to pick from,

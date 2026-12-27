@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""The same status line for Claude Code, Antigravity's agy and Codex.
+"""The same status line for Claude Code, Antigravity's agy, Codex and Pi.
 
 agent-statusline claude   Claude Code's statusLine command: JSON in, line out
 agent-statusline agy      agy's statusLine command, which works the same way
 agent-statusline codex    Codex's status line provider, an MCP server on stdio
+agent-statusline pi JSON  run by Pi's extension, status-line.ts
 
 Each from_* function reads one app's data into the same fields, and columns()
 alone decides what the line shows.
@@ -90,14 +91,24 @@ def from_agy(data):
     }
 
 
+def chatgpt_limits(windows, resets):
+    """ChatGPT's limits, which only their length tells apart."""
+    by_length = {dig(window, "window_minutes"): window for window in windows}
+    return [
+        (
+            label,
+            dig(by_length, minutes, "used_percent"),
+            dig(by_length, minutes, resets),
+        )
+        for label, minutes in (("5h", 5 * 60), ("7d", 7 * 24 * 60))
+    ]
+
+
 def from_codex(data):
     thread = data.get("thread")
     plans = dig(data, "account", "rate_limits") or [{}]
     plan = next((p for p in plans if p.get("limit_id") == "codex"), plans[0])
-    windows = {
-        dig(window, "window_minutes"): window
-        for window in (plan.get("primary_limit"), plan.get("secondary_limit"))
-    }
+    windows = (plan.get("primary_limit"), plan.get("secondary_limit"))
 
     # Codex puts a hyphen after the number in most names: "GPT-6.3-Astra".
     model = dig(thread, "model", "display_name") or ""
@@ -106,14 +117,18 @@ def from_codex(data):
         "effort": dig(thread, "model", "reasoning_level"),
         "cwd": dig(thread, "workspace", "cwd"),
         "context": dig(thread, "usage", "context", "used_percentage"),
-        "limits": [
-            (
-                label,
-                dig(windows, minutes, "used_percent"),
-                dig(windows, minutes, "resets_at"),
-            )
-            for label, minutes in (("5h", 5 * 60), ("7d", 7 * 24 * 60))
-        ],
+        "limits": chatgpt_limits(windows, "resets_at"),
+    }
+
+
+def from_pi(data):
+    windows = [dig(data, "limits", name) for name in ("primary", "secondary")]
+    return {
+        "model": dig(data, "model"),
+        "effort": dig(data, "effort"),
+        "cwd": dig(data, "cwd"),
+        "context": dig(data, "context"),
+        "limits": chatgpt_limits(windows, "reset_at"),
     }
 
 
@@ -250,8 +265,8 @@ def to_codex(line):
         ],
     }
 
-    # Codex gives the line 2 cells more than the others do. A gap and a space
-    # after it take them up, so all three wrap at the same widths.
+    # Codex gives the line 2 cells more than Claude Code and agy do. A gap and a
+    # space after it take them up, so all three wrap at the same widths.
     space = {"type": "text", "props": {"preserveWhitespace": True}, "children": [" "]}
     return {"type": "row", "props": {"gap": GAP}, "children": [row, space]}
 
@@ -316,7 +331,7 @@ def serve():
 
 
 def main():
-    app = sys.argv[1] if len(sys.argv) == 2 else None
+    app = sys.argv[1] if len(sys.argv) > 1 else None
     if app == "codex":
         serve()
     elif app == "claude":
@@ -327,6 +342,9 @@ def main():
         data = json.load(sys.stdin)
         width = (dig(data, "terminal_width") or 80) - 4
         print(to_ansi(line_for(from_agy, data), width, indent="  "))
+    elif app == "pi":
+        data = json.loads(sys.argv[2])
+        print(to_ansi(line_for(from_pi, data), data["width"]))
     else:
         sys.exit(__doc__)
 
