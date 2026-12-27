@@ -166,13 +166,13 @@ run = [
   # rpiv-ask-user-question asks you questions with options to pick from,
   # rpiv-todo keeps a to-do list on screen, and glimpseui opens windows, such
   # as a form or a chart, though not on the VPS, which has no screen. /context
-  # shows what fills the context, and /btw opens a side chat while Pi works,
-  # which stays out of the session. It can change files; /btw:ask only reads.
+  # shows what fills the context, and `/btw <question>` asks about the session
+  # while Pi works, without adding to it.
   "pi install npm:pi-web-access",
   "pi install npm:@juicesharp/rpiv-ask-user-question",
   "pi install npm:@juicesharp/rpiv-todo",
   "pi install npm:pi-context-view",
-  "pi install npm:pi-btw",
+  "pi install npm:@juicesharp/rpiv-btw",
   "pi install npm:glimpseui",
 
   # Your skills, for Pi alone: Claude Code, Codex and Antigravity run stock.
