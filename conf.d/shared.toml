@@ -11,9 +11,11 @@ min_version = "2026.11.16"
 # Dotfiles live in this repository's dotfiles/ directory.
 dotfiles.root = "{{ mise_config_dir }}/dotfiles"
 
-# Repos' mise configs inside ~/worktrees, where agents' worktrees go, load
-# without `mise trust`, so agents there don't stop at "not trusted".
-trusted_config_paths = ["~/worktrees"]
+# Repos' mise configs inside ~/agents/worktrees, where agents' worktrees go,
+# load without `mise trust`, so agents there don't stop at "not trusted". Not
+# all of ~/agents: ~/agents/references holds clones of other people's projects,
+# whose configs could then run commands.
+trusted_config_paths = ["~/agents/worktrees"]
 
 # Link mise's own skill, and any a tool ships, into Pi's folder alone, since
 # the other agents run stock. Keep the links current on every install and

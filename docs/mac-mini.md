@@ -71,7 +71,7 @@ In Terminal, as yourself.
    Claude Code and Codex a skill and a hook, and they run stock.
 
 8. Open T3 Code, and in **Settings → Worktrees**, set **Worktree location** to
-   `~/worktrees`, where repos' mise configs load without `mise trust`.
+   `~/agents/worktrees`, where repos' mise configs load without `mise trust`.
 
 9. Log out and back in, so terminals start fish. Quit Try Omarchy until
    [omarchy-vm](omarchy-vm.md) is set up.
