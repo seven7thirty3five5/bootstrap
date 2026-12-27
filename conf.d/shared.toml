@@ -165,8 +165,6 @@ run = [
   "gh extension install --force github/gh-stack",
 
   # For Pi: pi-web-access searches and reads the web, with no API key,
-  # pi-background lets you talk to Pi while a long command runs, such as a wait
-  # for its agents, and wakes Pi when it ends (`/bg` lists what's running),
   # rpiv-ask-user-question asks you questions with options to pick from,
   # rpiv-todo keeps a to-do list on screen, and glimpseui opens windows, such
   # as a form or a chart, though not on the VPS, which has no screen.
