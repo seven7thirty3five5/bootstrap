@@ -2,7 +2,7 @@
 // skills it uses through every compaction.
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import {
 	type ExtensionAPI,
 	parseSkillBlock,
@@ -17,23 +17,17 @@ const SKILLS_IN_USE = `These skill files were in use before the last compaction.
 This isn't a new request: keep following each skill until its work is done.`;
 
 export default function (pi: ExtensionAPI) {
-	// Something can wake Pi during a compaction, such as a background command that
-	// ends. A second compaction would then cancel the first and start over.
-	let compacting = false;
-	const done = () => {
-		compacting = false;
-	};
-	pi.on("agent_settled", (_event, ctx) => {
-		if (compacting) return;
-		if ((ctx.getContextUsage()?.tokens ?? 0) <= COMPACT_ABOVE) return;
-		compacting = true;
-		ctx.compact({ onComplete: done, onError: done });
+	// Not after Esc, nor while a compaction runs: another would cancel it.
+	pi.on("agent_settled", ({ aborted }, ctx) => {
+		if (aborted || !ctx.isIdle()) return;
+		if ((ctx.getContextUsage()?.tokens ?? 0) > COMPACT_ABOVE) ctx.compact();
 	});
 
 	// A compaction cuts a skill down to a few lines of summary. So right after the
 	// summary, every request has the full text of each skill used before it,
 	// started by you or opened by Pi, and of the pages Pi read from its folder.
-	pi.on("context", ({ messages }, ctx) => {
+	// Changing the messages in `context` instead would cost cached tokens.
+	pi.on("context_with_system", ({ messages }, ctx) => {
 		const summary = messages.findLastIndex(
 			(it) => it.role === "compactionSummary",
 		);
@@ -60,14 +54,14 @@ export default function (pi: ExtensionAPI) {
 						used.add(resolve(ctx.cwd, path.replace(/^~(?=\/)/, homedir())));
 					}
 		}
-		const folders = pi
+		const skills = pi
 			.getCommands()
 			.filter((it) => it.source === "skill")
-			.map((it) => `${dirname(it.sourceInfo.path)}/`);
+			.map((it) => it.sourceInfo.path.replace(/SKILL\.md$/, ""));
 		const files = [...used].filter(
 			(path) =>
 				path.endsWith(".md") &&
-				folders.some((folder) => path.startsWith(folder)) &&
+				skills.some((skill) => path.startsWith(skill)) &&
 				existsSync(path),
 		);
 		if (files.length === 0) return;
