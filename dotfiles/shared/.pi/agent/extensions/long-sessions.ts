@@ -1,7 +1,8 @@
 // Compacts a long session at the same size with any model, and keeps the
 // skills it uses through every compaction.
 import { existsSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { homedir } from "node:os";
+import { dirname, resolve } from "node:path";
 import {
 	type ExtensionAPI,
 	parseSkillBlock,
@@ -16,8 +17,17 @@ const SKILLS_IN_USE = `These skill files were in use before the last compaction.
 This isn't a new request: keep following each skill until its work is done.`;
 
 export default function (pi: ExtensionAPI) {
+	// Something can wake Pi during a compaction, such as a background command that
+	// ends. A second compaction would then cancel the first and start over.
+	let compacting = false;
+	const done = () => {
+		compacting = false;
+	};
 	pi.on("agent_settled", (_event, ctx) => {
-		if ((ctx.getContextUsage()?.tokens ?? 0) > COMPACT_ABOVE) ctx.compact();
+		if (compacting) return;
+		if ((ctx.getContextUsage()?.tokens ?? 0) <= COMPACT_ABOVE) return;
+		compacting = true;
+		ctx.compact({ onComplete: done, onError: done });
 	});
 
 	// A compaction cuts a skill down to a few lines of summary. So right after the
@@ -45,8 +55,10 @@ export default function (pi: ExtensionAPI) {
 				used.add(parseSkillBlock(text)?.location ?? "");
 			} else if (message.role === "assistant")
 				for (const it of message.content)
-					if (it.type === "toolCall" && it.name === "read")
-						used.add(String(it.arguments.path));
+					if (it.type === "toolCall" && it.name === "read") {
+						const path = String(it.arguments.path);
+						used.add(resolve(ctx.cwd, path.replace(/^~(?=\/)/, homedir())));
+					}
 		}
 		const folders = pi
 			.getCommands()
