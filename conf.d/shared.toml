@@ -179,9 +179,7 @@ run = [
   # When your plan's usage limit stops a run, pi-autoresume waits in the open
   # session for the reset, then has Pi carry on; a message of yours cancels
   # that. But a one-off `pi -p` that hits the limit now ends without an error.
-  # It's new and little used, so it's pinned to a version whose code was read,
-  # and `update` leaves it there.
-  "pi install npm:@cthulberg/pi-autoresume@0.2.1",
+  "pi install npm:@cthulberg/pi-autoresume",
 
   # Your skills, for Pi alone: Claude Code, Codex and Antigravity run stock.
   # The second is /skill:bootstrap, which has Pi change this repository. Both
