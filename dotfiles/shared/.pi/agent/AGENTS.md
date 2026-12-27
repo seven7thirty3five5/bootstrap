@@ -14,3 +14,6 @@ Keep replies short, with only the important information:
 - No headings or tables, and a list only for separate things I need to act on.
 - Don't comment on each step while you work.
 - When I ask for more, give the full detail.
+
+When I correct you on something that will come up again, offer to add it to the
+project's `AGENTS.md`, or to this file if it holds everywhere.
