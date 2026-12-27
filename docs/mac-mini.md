@@ -98,19 +98,22 @@ In Terminal, as yourself.
 
 ### Let your phone in
 
-The Tailscale app can't serve Tailscale SSH, so your phone uses plain SSH over
-the tailnet.
+Herdr and Rex each have a free phone app, for the agents you run in it:
+[Herdr's](https://herdr.dev/mobile/) for iPhone and Android, and
+[Rex's](https://apps.apple.com/us/app/rex-by-superlogical/id6813649254) for
+iPhone. The Tailscale app can't serve Tailscale SSH, so they use plain SSH
+over the tailnet.
 
 13. Turn on **Remote Login**, in System Settings → General → Sharing.
 
-14. Make a key in your phone's SSH app, copy its public key to the Mac, and
-    add it:
+14. Install the apps. Each makes a key of its own: copy its public key to the
+    Mac, and add it:
 
     ```sh
     mkdir -p ~/.ssh && echo '<public key>' >> ~/.ssh/authorized_keys
     ```
 
-    Then connect from the app to your user, at the Mac's tailnet name.
+    Then connect from each app to your user, at the Mac's tailnet name.
 
 ## Keep it up to date
 
@@ -135,7 +138,7 @@ expiry** for it on the Tailscale admin console's **Machines** page.
 
 To rebuild it, check that `git -C ~/.config/mise status` shows `main` with
 nothing to commit, remove the old Mac from the Tailscale admin console's
-**Machines** page, make your phone's SSH app forget the Mac's old key, and
+**Machines** page, make the apps on your phone forget the Mac's old key, and
 follow [Set it up](#set-it-up).
 
 To retire it, run `gh auth logout`, and remove it from the **Machines** page.
