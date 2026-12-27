@@ -162,28 +162,15 @@ run = [
   "gh extension install --force dlvhdr/gh-dash",
   "gh extension install --force github/gh-stack",
 
-  # For Pi: pi-web-access searches and reads the web, with no API key,
-  # rpiv-ask-user-question asks you questions with options to pick from,
-  # rpiv-todo keeps a to-do list on screen, and glimpseui opens windows, such
-  # as a form or a chart, though not on the VPS, which has no screen. /context
-  # shows what fills the context, and `/btw <question>` asks about the session
-  # while Pi works, without adding to it.
   "pi install npm:pi-web-access",
   "pi install npm:@juicesharp/rpiv-ask-user-question",
   "pi install npm:@juicesharp/rpiv-todo",
-  "pi install npm:pi-context-view",
   "pi install npm:@juicesharp/rpiv-btw",
-  "pi install npm:glimpseui",
-
-  # Once Pi has answered, pi-tidy folds its thinking, its tool calls and what it
-  # said along the way into one line. A click opens it, ctrl-o opens everything,
-  # and `/tidy` has its settings.
+  "pi install npm:pi-context-view",
   "pi install npm:pi-tidy",
-
-  # When your plan's usage limit stops a run, pi-autoresume waits in the open
-  # session for the reset, then has Pi carry on; a message of yours cancels
-  # that. But a one-off `pi -p` that hits the limit now ends without an error.
   "pi install npm:@cthulberg/pi-autoresume",
+  "pi install npm:lavish-axi",
+  "pi install npm:glimpseui",
 
   # Your skills, for Pi alone: Claude Code, Codex and Antigravity run stock.
   # The second is /skill:bootstrap, which has Pi change this repository. Both
@@ -191,10 +178,4 @@ run = [
   # `update`.
   "pi install git:github.com/seven7thirty3five5/skills",
   "pi install git:github.com/seven7thirty3five5/bootstrap",
-
-  # Lavish's skill, also for Pi: it makes a plan, a comparison or a form a page
-  # you mark up in the browser, and Pi waits for your feedback, or for Esc.
-  # `/skill:lavish` asks for one. Its link opens on every device in your
-  # tailnet, with no login, so keep the tailnet to devices you trust.
-  "pi install npm:lavish-axi",
 ]
