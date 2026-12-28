@@ -25,24 +25,17 @@ a save, or to bring a machine's checkout up to date, follow
 is each machine's global mise config, a live Git checkout at `~/.config/mise`.
 Work there, or in the clone you're in, such as in a cloud session.
 
-| Machine | What it is | Its system's packages |
-| --- | --- | --- |
-| `mac-mini` | macOS on Apple Silicon, always on, the VM's host | Homebrew |
-| `omarchy-vm` | Omarchy (Arch Linux) in Try Omarchy, a VM on the Mac | pacman, through `omarchy-update` |
-| `ubuntu-vps` | `kurtis-ubuntu-vps`, headless Ubuntu 26.04, reached only over Tailscale | apt |
+README.md says what each machine is and where its updates come from.
 
 - `conf.d/shared.toml` is every machine's config, and `config.<machine>.toml`
   adds one machine's, chosen by its Git-ignored `miserc.local.toml`.
 - The dotfiles in `~` are links into `dotfiles/shared/`, so an edit there
-  changes the machine at once. Only files Git tracks are linked
-  (`manifest = "git"`). Settings files their apps also write, Claude Code's,
-  Codex's, Antigravity's and fresh's, aren't linked: a merge entry of the
-  `shared` group sets only the keys of the file at the same path there.
+  changes the machine at once. Files their apps also write are merged instead,
+  as the comments in `conf.d/shared.toml` say.
 - `docs/<machine>.md` is each machine's guide, with numbered steps for what
   mise can't do. README.md is the overview.
 - `skills/bootstrap/` is this skill. The user's other skills are in
   [seven7thirty3five5/skills](https://github.com/seven7thirty3five5/skills).
-  mise links both into Pi's skills folder, through `[skills]`.
 - `main` takes pull requests only. CI's one lint job runs fish's syntax check,
   actionlint, gitleaks, and the configs against mise's schema.
 
@@ -56,11 +49,9 @@ uniform as you found them.
   app with no package, or git's name and email, is a numbered step in the
   machine's guide, not a script. There's no install script besides mise.
 - **Keep hooks rare and short.** A hook is for work that has to happen at a
-  set point in a run and that nothing declares: today, installing apps from
-  their makers' scripts, and on the VPS, signing in to Tailscale and turning
-  on swap. Each is a few guarded lines, with a comment saying why it runs at
-  that point. Don't put long bash in a config: move the imperative part to a
-  numbered step in the guide.
+  set point in a run and that nothing declares. It's a few guarded lines, with
+  a comment saying why it runs at that point. Long bash becomes a numbered
+  step in the guide instead.
 - **Configure less.** Use each app's own installer and defaults. Change a
   default only when it does harm, as Docker publishing ports past the VPS's
   firewall would.
@@ -69,23 +60,17 @@ uniform as you found them.
   A machine differs only where it has to, and its comment says why.
 - **One source, linked.** Where several apps need the same file, one copy is
   the source and the others link to it.
-- **Skills and AGENTS.md for Pi alone.** Skills reach Pi through mise's
-  `[skills]`, which links them only into `~/.pi/agent/skills`, and the user's
-  global instructions are its `~/.pi/agent/AGENTS.md`. Claude Code, Codex and
-  Antigravity run stock, so give them no skill, plugin, hook or global
-  instructions, and put nothing in `~/.agents/skills`, which the last two also
-  read.
+- **Skills and AGENTS.md for Pi alone.** Claude Code, Codex and Antigravity
+  run stock: give them no skill, plugin, hook or global instructions, and put
+  nothing in `~/.agents/skills`, which the last two also read.
 - **The repository is the source of truth**, but only setup overwrites. The
   command that sets a machine up has `--force-dotfiles`, which replaces any
   file where a dotfile goes, since a new machine comes with its own. No other
   `mise bootstrap` has it: a run stops and names the file, so the user
   decides what to keep from it.
 - **The latest versions.** Tools come from mise, at `"latest"`. The system's
-  package manager holds only what doesn't suit mise, such as fish, git, gh
-  and desktop apps, and an app the system keeps old comes from its maker's
-  install script or apt repository. gh is a package because git runs it to
-  sign in to GitHub, by the path `gh auth login` writes into git's config,
-  which has to stay put when gh upgrades.
+  package manager holds only what doesn't suit mise, and an app the system
+  keeps old comes from its maker's install script or apt repository.
 - **Do what others do.** Follow each maker's documented way of installing and
   setting up, and note the quirks the user would trip on in the guide, at the
   step where they bite.
@@ -104,17 +89,14 @@ uniform as you found them.
 ## Rules
 
 - **Don't apply the config.** Never run `mise bootstrap` for real, on any
-  machine: the user applies a change. The VPS's config masks OpenSSH and
-  closes the firewall, and every config changes the system with sudo. Check a
-  change with a dry run instead.
-- **omarchy-vm upgrades as a whole**, through `omarchy-update`. Never use
+  machine: the user applies a change. Check it with a dry run instead.
+- **omarchy-vm upgrades as a whole**, through `omarchy-update`: never use
   `mise bootstrap --update`, `--upgrade` or `packages upgrade` there, or in its
-  config or guide: they upgrade only some packages, which Arch doesn't
-  support.
+  config or guide.
 - **ubuntu-vps closes OpenSSH only after Tailscale is signed in.** Keep its
   `post-packages` hook that signs in, ahead of the files, services and
-  firewall, and never unmask OpenSSH. `--only`, a part's own `apply`,
-  `--no-hooks`, `MISE_NO_HOOKS=1` and safe mode skip that hook.
+  firewall. Never unmask OpenSSH, and never suggest a run that skips the hook,
+  such as one with `--only` or `--no-hooks`, or a part's own `apply`.
 - **Every run repeats everything.** Hooks, the `bootstrap` task and the update
   tasks run in full every time, so each step must be safe to repeat: use a
   command that already is, and guard only one that isn't.
@@ -247,13 +229,12 @@ request.
 
 ## mise moves fast
 
-mise releases often, and its bootstrap and dotfiles features are new and
-still changing, so don't write a key, flag or command from memory. Find
-its page through https://mise.jdx.dev/llms.txt, which lists every page of
-mise's docs with what it covers, and check what the installed mise says:
-`mise --version`, and `mise help <command>`, such as `mise help bootstrap`.
-Where they disagree, the installed mise is what runs. The config has to work
-on the oldest mise its `min_version` allows, and Omarchy's lags behind.
+Don't write a key, flag or command from memory. Read its page in the docs that
+come with mise's own skill, `mise`, which match the installed version, or
+without that skill, find it through https://mise.jdx.dev/llms.txt. Write only
+what works on the oldest mise that `min_version` allows, since Omarchy's lags
+behind. And where that skill says to change a config with `mise use`, edit it
+by hand here, as the [rules](#rules) say.
 
 ## The pull request
 
