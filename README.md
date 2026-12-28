@@ -48,7 +48,7 @@ rather than replace it. Keep what you want from the file, delete it, and run
 | mise, its tools and skills | mise                              | `omarchy-update`, then mise             | mise                              |
 | System packages            | Homebrew                          | `omarchy-update`                        | apt, and security updates daily   |
 | gh                         | Homebrew                          | `omarchy-update`                        | apt, from GitHub's repository     |
-| gh's extensions            | `gh extension install --force`    | `gh extension install --force`          | `gh extension install --force`    |
+| gh's extensions            | `gh extension upgrade --all`      | `gh extension upgrade --all`            | `gh extension upgrade --all`      |
 | Pi's packages              | `pi update --extensions`          | `pi update --extensions`                | `pi update --extensions`          |
 | Tailscale                  | the app itself                    | `omarchy-update`                        | apt, from Tailscale's repository  |
 | Docker                     | the app itself                    | `omarchy-update`                        | apt, from Docker's repository     |
