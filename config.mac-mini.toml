@@ -61,11 +61,13 @@ run = [
   # This repository.
   "git -C '{{ mise_config_dir }}' pull --ff-only",
 
-  # Every tool at its newest version, then the rest of the config, which
-  # upgrades gh's extensions.
+  # Every tool and skill at its newest version, then the rest of the config,
+  # which adds what's missing.
   "mise upgrade --yes",
-  "mise bootstrap --force-dotfiles --prune-dotfiles --yes",
+  "mise bootstrap --prune-dotfiles --yes",
 
-  # Pi's packages, your skills among them. mise updates Pi itself.
+  "gh extension upgrade --all",
+
+  # Pi's packages. mise updates Pi itself, and its skills.
   "pi update --extensions",
 ]

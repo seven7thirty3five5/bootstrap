@@ -8,17 +8,18 @@
 # Rex and herdr-core aren't in Arch's repositories, so their install scripts
 # run first, each only if its command is missing. Rex's adds its own pacman
 # repository. Each script is downloaded before it runs, since a hook doesn't
-# set pipefail.
+# set pipefail, and piped to sh, since Rex's is too long to pass as an
+# argument.
 [bootstrap.hooks.pre-packages]
 description = "Install Rex and herdr-core from their install scripts"
 run = '''
 if ! command -v rex >/dev/null; then
   installer=$(curl -fsSL https://pkgs.superlogical.com/rex/install.sh)
-  sh -c "$installer"
+  printf '%s\n' "$installer" | sh
 fi
 if ! command -v herdr-core >/dev/null; then
   installer=$(curl -fsSL https://releases.herdr.dev/core/install.sh)
-  sh -c "$installer"
+  printf '%s\n' "$installer" | sh
 fi
 '''
 
@@ -57,12 +58,14 @@ run = [
   # This repository, without the pacman refresh `mise bootstrap --update` does.
   "git -C '{{ mise_config_dir }}' pull --ff-only",
 
-  # Every tool at its newest version, then the rest of the config, which
-  # upgrades gh's extensions.
+  # Every tool and skill at its newest version, then the rest of the config,
+  # which adds what's missing.
   "mise upgrade --yes",
-  "mise bootstrap --force-dotfiles --prune-dotfiles --yes",
+  "mise bootstrap --prune-dotfiles --yes",
 
-  # Pi's packages, your skills among them. mise updates Pi itself.
+  "gh extension upgrade --all",
+
+  # Pi's packages. mise updates Pi itself, and its skills.
   "pi update --extensions",
 
   "herdr-core update",
