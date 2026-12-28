@@ -107,13 +107,13 @@ Mac.
 
 9. Sign in to the coding agents:
 
-   - **Claude Code:** `claude auth login`.
+   - **Claude Code:** run `claude auth login`, and paste back the code.
    - **Codex:** turn on device code sign-in in ChatGPT's security settings,
      then run `codex login --device-auth`.
-   - **Antigravity:** run `agy`, choose Google OAuth, paste back the code,
-     then type `/exit`.
-   - **Pi:** run `pi` and type `/login`. Paste back the code, or the address
-     the browser ends on, then press Ctrl-D.
+   - **Antigravity:** run `agy login --no-browser`, and paste back the code.
+   - **Pi:** run `pi auth login <provider> --no-browser` for each provider you
+     use. `openai-codex`, for ChatGPT, gives you a code to enter, as Codex
+     does, and `anthropic`, for Claude, has you paste one back.
 
 ### Add it to herdr-core
 
