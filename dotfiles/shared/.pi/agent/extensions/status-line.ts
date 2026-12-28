@@ -58,9 +58,6 @@ export default function (pi: ExtensionAPI) {
 				);
 			};
 
-			// Pi reports a change of branch only once it was asked for the branch.
-			footer.getGitBranch();
-
 			return {
 				render(columns) {
 					if (columns !== width) {
@@ -76,7 +73,6 @@ export default function (pi: ExtensionAPI) {
 					);
 				},
 				invalidate() {},
-				dispose: footer.onBranchChange(() => update()),
 			};
 		});
 	});

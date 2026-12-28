@@ -20,6 +20,7 @@ import unicodedata
 from datetime import datetime
 
 GAP = 1
+MODEL = 26
 
 # Claude Code recolors plain text, so that has a color of its own here too: a
 # gray that reads on light and dark themes.
@@ -56,7 +57,7 @@ def from_claude(data):
                 dig(data, "rate_limits", key, "used_percentage"),
                 dig(data, "rate_limits", key, "resets_at"),
             )
-            for label, key in (("5h", "five_hour"), ("7d", "seven_day"))
+            for label, key in (("5h", "five_hour"), ("W", "seven_day"))
         ],
     }
 
@@ -72,7 +73,7 @@ def from_agy(data):
     # Gemini's models share one quota, and everyone else's share another.
     group = "gemini" if model.startswith("Gemini") else "3p"
     limits = []
-    for label, key in (("5h", f"{group}-5h"), ("7d", f"{group}-weekly")):
+    for label, key in (("5h", f"{group}-5h"), ("W", f"{group}-weekly")):
         left = dig(data, "quota", key, "remaining_fraction")
         resets = dig(data, "quota", key, "reset_time")
         limits.append(
@@ -100,7 +101,7 @@ def chatgpt_limits(windows, resets):
             dig(by_length, minutes, "used_percent"),
             dig(by_length, minutes, resets),
         )
-        for label, minutes in (("5h", 5 * 60), ("7d", 7 * 24 * 60))
+        for label, minutes in (("5h", 5 * 60), ("W", 7 * 24 * 60))
     ]
 
 
@@ -135,56 +136,54 @@ def from_pi(data):
 # What the line shows.
 
 
-def git(cwd, *command):
-    """The lines a git command prints there, or none if it fails."""
-    result = subprocess.run(
-        ["git", "-C", cwd, *command],
+def folder(cwd):
+    """The name of the project's folder, or of this one outside a project."""
+    found = subprocess.run(
+        ["git", "-C", cwd, "rev-parse", "--show-toplevel"],
         capture_output=True,
         check=False,
         text=True,
         timeout=2,
     )
-    return result.stdout.splitlines() if result.returncode == 0 else []
-
-
-def place(cwd):
-    """The project's folder and the branch, or only the branch in a worktree."""
-    # The branch, or the commit when none is checked out.
-    branch = git(cwd, "symbolic-ref", "--short", "-q", "HEAD")
-    branch = branch or git(cwd, "rev-parse", "--short", "HEAD")
-
-    # A worktree has a git folder of its own beside the one it shares.
-    paths = ("--git-dir", "--git-common-dir", "--show-toplevel")
-    found = git(cwd, "rev-parse", "--path-format=absolute", *paths)
-    own, shared, top = found or (None, None, os.path.abspath(cwd))
-    folder = [os.path.basename(top) or top] if own == shared else []
-    return " ".join(folder + [f"\ue0a0 {name}" for name in branch])
+    path = found.stdout.strip() or os.path.abspath(cwd)
+    if path == os.path.expanduser("~"):
+        return "~"
+    return os.path.basename(path) or path
 
 
 def titled(model, effort):
     """A model and its reasoning level: "GPT-6.3 Astra (Low)"."""
+    model = model or ""
     if effort:
-        effort = "(XHigh)" if effort == "xhigh" else f"({effort.capitalize()})"
-    return " ".join(filter(None, (model, effort)))
+        effort = " (XHigh)" if effort == "xhigh" else f" ({effort.capitalize()})"
+    effort = effort or ""
+
+    # A long name is cut, so that the level always shows.
+    room = MODEL - len(effort)
+    if len(model) > room:
+        model = model[: room - 1] + "…"
+    return model + effort
 
 
 def level(used):
     return "red" if used >= 80 else "yellow" if used >= 60 else "green"
 
 
-def clock(timestamp):
-    """A time within the next day, and a weekday after that."""
-    at = datetime.fromtimestamp(timestamp)
-    if timestamp - time.time() < 86400:
-        return at.strftime("%I:%M%p").lstrip("0").lower()
-    return at.strftime("%a")
+def left(timestamp):
+    """The time until then, in its two largest units: "4h 32m" or "5d 23h"."""
+    minutes = int(timestamp - time.time()) // 60
+    hours, minutes = divmod(minutes, 60)
+    days, hours = divmod(hours, 24)
+    if days:
+        return f"{days}d {hours}h"
+    return f"{hours}h {minutes}m" if hours else f"{minutes}m"
 
 
 def columns(info):
     """The columns from left to right, each a list of (text, color) pieces.
 
     Each has a set width, so that the lines of different apps line up. Only the
-    folder and the branch can be of any length, so they go last.
+    folder can be of any length, so it goes last.
     """
     model = titled(info["model"], info["effort"])
 
@@ -193,7 +192,7 @@ def columns(info):
     full, rest = divmod(min(context, 100), 20)
     gauge = ("█" * full + "▒" * (rest >= 5)).ljust(5, "░")
     line = [
-        [(f"🤖 {model:<26.26}", "blue")],
+        [(f"🤖 {model:<{MODEL}}", "blue")],
         [(f"{gauge} {context:3}%", level(context))],
     ]
 
@@ -201,12 +200,12 @@ def columns(info):
     for label, used, resets in info["limits"]:
         share = "–" if used is None else f"{used:.0f}%"
         color = GRAY if used is None else level(used)
-        when = f" → {clock(resets)}" if resets and resets > time.time() else ""
-        line.append([(f"{label} {share:>4}", color), (f"{when:<10}", GRAY)])
+        when = f" in {left(resets)}" if resets and resets > time.time() else ""
+        line.append([(f"{label:<2} {share:>4}", color), (f"{when:<10}", GRAY)])
 
     for column in line:
         column.append((" │", GRAY))
-    return [*line, [(place(info["cwd"] or "."), "magenta")]]
+    return [*line, [(folder(info["cwd"] or "."), "magenta")]]
 
 
 def line_for(read, data):
