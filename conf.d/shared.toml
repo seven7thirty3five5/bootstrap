@@ -211,5 +211,4 @@ run = [
   "pi install npm:pi-tidy",
   "pi install npm:@cthulberg/pi-autoresume",
   "pi install npm:lavish-axi",
-  "pi install npm:glimpseui",
 ]
