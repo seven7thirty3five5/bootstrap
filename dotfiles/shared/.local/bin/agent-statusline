@@ -20,7 +20,7 @@ import unicodedata
 from datetime import datetime
 
 GAP = 1
-MODEL = 22
+MODEL = 20
 
 # Claude Code recolors plain text, so that has a color of its own here too: a
 # gray that reads on light and dark themes.
