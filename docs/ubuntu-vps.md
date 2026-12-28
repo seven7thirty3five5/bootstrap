@@ -145,8 +145,8 @@ terminal, run [`update`](../README.md#update), as on every machine.
 Use a Herdr terminal, not a plain `ssh` session: upgrading Tailscale ends SSH
 sessions, but Herdr's terminals keep running.
 
-Here it updates apt's packages, mise, this repository, every tool, gh's
-extensions, Pi's packages and skills, and herdr-core. If apt says dpkg was
+Here it updates apt's packages, mise, this repository, every tool and skill,
+gh's extensions, Pi's packages, and herdr-core. If apt says dpkg was
 interrupted, run `sudo dpkg --configure -a`, then `update` again. When it
 says a reboot finishes the update, run `sudo reboot`.
 
