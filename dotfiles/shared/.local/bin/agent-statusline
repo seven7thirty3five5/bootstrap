@@ -201,8 +201,7 @@ def columns(info):
         share = "–" if used is None else f"{used:.0f}%"
         color = GRAY if used is None else level(used)
         when = f" in {left(resets)}" if resets and resets > time.time() else ""
-        when = when.ljust(len("100% in 6d 23h") - len(share))
-        line.append([(f"{label} {share}", color), (when, GRAY)])
+        line.append([(f"{label} {share:<4}", color), (f"{when:<11}", GRAY)])
 
     for column in line:
         column.append((" │", GRAY))
