@@ -42,7 +42,7 @@ Work there, or in the clone you're in, such as in a cloud session.
   mise can't do. README.md is the overview.
 - `skills/bootstrap/` is this skill. The user's other skills are in
   [seven7thirty3five5/skills](https://github.com/seven7thirty3five5/skills).
-  Pi installs both repositories as packages.
+  mise links both into Pi's skills folder, through `[skills]`.
 - `main` takes pull requests only. CI's one lint job runs fish's syntax check,
   actionlint, gitleaks, and the configs against mise's schema.
 
@@ -69,11 +69,12 @@ uniform as you found them.
   A machine differs only where it has to, and its comment says why.
 - **One source, linked.** Where several apps need the same file, one copy is
   the source and the others link to it.
-- **Skills and AGENTS.md for Pi alone.** Skills reach Pi as Pi packages, and
-  the user's global instructions are its `~/.pi/agent/AGENTS.md`. Claude Code,
-  Codex and Antigravity run stock, so give them no skill, plugin, hook or
-  global instructions, and put nothing in `~/.agents/skills`, which the last
-  two also read.
+- **Skills and AGENTS.md for Pi alone.** Skills reach Pi through mise's
+  `[skills]`, which links them only into `~/.pi/agent/skills`, and the user's
+  global instructions are its `~/.pi/agent/AGENTS.md`. Claude Code, Codex and
+  Antigravity run stock, so give them no skill, plugin, hook or global
+  instructions, and put nothing in `~/.agents/skills`, which the last two also
+  read.
 - **The repository is the source of truth.** Every `mise bootstrap` in the
   configs and guides has `--force-dotfiles`, so a run replaces whatever is
   where a dotfile goes.
@@ -133,7 +134,7 @@ uniform as you found them.
 | A command-line tool | `[tools]`, with `os = [...]` if only some platforms can install it |
 | What doesn't suit mise, such as fish, git, gh or a desktop app | `[bootstrap.packages]`: `brew:`, `brew-cask:`, `pacman:` or `apt:` |
 | An app the system lacks or keeps old | its maker's install script, in the machine's `pre-packages` hook, or its apt repository, in `[bootstrap.apt.sources]` |
-| A skill | the user's own, in [seven7thirty3five5/skills](https://github.com/seven7thirty3five5/skills); another's, as a Pi package |
+| A skill | the user's own, in [seven7thirty3five5/skills](https://github.com/seven7thirty3five5/skills), with an entry in `[skills]` for a new folder there; another's, as its own entry in `[skills]` |
 | A dotfile | its file in `dotfiles/shared/`, the same on every machine |
 | A setting in a file its app also writes | its key in its file in `dotfiles/shared/`, merged by an entry in `[dotfile_groups.shared.entries]` |
 | A key or command of a tool that isn't obvious | a comment beside the tool where the config lists it |

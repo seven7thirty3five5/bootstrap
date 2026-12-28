@@ -118,8 +118,8 @@ over the tailnet.
 ## Keep it up to date
 
 Run [`update`](../README.md#update) about once a week, as on every machine.
-Here it updates Homebrew and its apps, then mise, this repository, every tool,
-gh's extensions, and Pi's packages and skills.
+Here it updates Homebrew and its apps, then mise, this repository, every tool
+and skill, gh's extensions, and Pi's packages.
 
 macOS updates come from System Settings. Tailscale, Docker Desktop, Rex, Try
 Omarchy and Herdr update themselves, and Herdr updates herdr-core.
