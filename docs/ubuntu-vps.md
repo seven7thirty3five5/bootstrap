@@ -90,12 +90,13 @@ Set up [the Mac](mac-mini.md#set-it-up) first.
 In the session from step 5. The VPS has no browser, so open each link on the
 Mac.
 
-7. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **yes**, so git signs in through gh. The VPS
-   has no keyring, so gh keeps its token in `~/.config/gh/hosts.yml`.
+7. Sign in to GitHub, for gh and Git both. Press Enter at each question: the
+   first choices are GitHub.com, your browser, HTTPS, and gh as Git's
+   credential helper, which has Git sign in through gh. The VPS has no keyring,
+   so gh keeps its token in `~/.config/gh/hosts.yml`.
 
    ```sh
-   gh auth login --hostname github.com --git-protocol https --web --insecure-storage --scopes workflow
+   gh auth login
    ```
 
 8. Set git's name and email from your GitHub account:

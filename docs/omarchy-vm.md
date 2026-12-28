@@ -71,11 +71,12 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 
 ### Sign in
 
-8. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **yes**, so git signs in through gh.
+8. Sign in to GitHub, for gh and Git both. Press Enter at each question: the
+   first choices are GitHub.com, your browser, HTTPS, and gh as Git's
+   credential helper, which has Git sign in through gh.
 
    ```sh
-   gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+   gh auth login
    ```
 
 9. Set git's name and email from your GitHub account:
