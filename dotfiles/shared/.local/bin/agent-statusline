@@ -193,7 +193,7 @@ def columns(info):
     gauge = ("█" * full + "▒" * (rest >= 5)).ljust(5, "░")
     line = [
         [(f"🤖 {model:<{MODEL}}", "blue")],
-        [(f"{gauge} {context:3}%", level(context))],
+        [(f"{gauge} {f'{context}%':<4}", level(context))],
     ]
 
     # The apps may not know the limits yet: Claude Code needs a first reply.
@@ -201,7 +201,8 @@ def columns(info):
         share = "–" if used is None else f"{used:.0f}%"
         color = GRAY if used is None else level(used)
         when = f" in {left(resets)}" if resets and resets > time.time() else ""
-        line.append([(f"{label:<2} {share:>4}", color), (f"{when:<10}", GRAY)])
+        when = when.ljust(len("100% in 6d 23h") - len(share))
+        line.append([(f"{label} {share}", color), (when, GRAY)])
 
     for column in line:
         column.append((" │", GRAY))
