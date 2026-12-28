@@ -170,13 +170,11 @@ def level(used):
 
 
 def left(timestamp):
-    """The time until then, in its two largest units: "4h 32m" or "5d 23h"."""
+    """The time until then, in two units: "0h 41m" or "5d 23h"."""
     minutes = int(timestamp - time.time()) // 60
     hours, minutes = divmod(minutes, 60)
     days, hours = divmod(hours, 24)
-    if days:
-        return f"{days}d {hours}h"
-    return f"{hours}h {minutes}m" if hours else f"{minutes}m"
+    return f"{days}d {hours}h" if days else f"{hours}h {minutes}m"
 
 
 def columns(info):
