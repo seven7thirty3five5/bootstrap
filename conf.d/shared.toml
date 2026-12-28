@@ -132,10 +132,20 @@ path = "skills/software-engineering/*"
 [skills.bootstrap]
 source = "path:~/.config/mise/skills/bootstrap"
 
-# Other people's. asd-ste100 rewrites text in Simplified Technical English.
+# Other people's. asd-ste100 rewrites text in Simplified Technical English;
+# grilling questions you about a plan until every decision in it is settled;
+# writing-for-agents is a guide to writing skills and AGENTS.md files.
 [skills.asd-ste100]
 source = "github:danyuchn/asd-ste100-skill"
 path = "."
+
+[skills.grilling]
+source = "github:mattpocock/skills"
+path = "skills/productivity/grilling"
+
+[skills.writing-for-agents]
+source = "github:mattpocock/skills"
+path = "skills/productivity/writing-for-agents"
 
 # Antigravity's CLI would update itself inside mise's install folder, so its
 # updater is off and mise updates it. Claude Code already leaves a mise
