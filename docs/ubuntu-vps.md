@@ -55,21 +55,7 @@ Set up [the Mac](mac-mini.md#set-it-up) first.
    curl -fsSL https://mise.run | sh
    ```
 
-4. In the Tailscale admin console, check that the tailnet policy's `ssh`
-   section has a rule that lets you in as dev, before the bootstrap closes
-   OpenSSH. Tailscale's default rule covers only your own devices, not tagged
-   ones such as this:
-
-   ```json
-   {
-     "action": "accept",
-     "src": ["autogroup:member"],
-     "dst": ["tag:hub"],
-     "users": ["dev"]
-   }
-   ```
-
-   Then run the bootstrap as it stands: `--only` and `--no-hooks` skip the
+4. Run the bootstrap as it stands: `--only` and `--no-hooks` skip the
    Tailscale sign-in, but can still close OpenSSH.
 
    ```sh
@@ -77,9 +63,10 @@ Set up [the Mac](mac-mini.md#set-it-up) first.
    ```
 
    It waits for you to open Tailscale's sign-in link on the Mac. If it refuses
-   the tag, add `tag:hub` to the policy's `tagOwners`, and run it again. Then
-   it turns OpenSSH off and closes the firewall to all but Tailscale, leaving
-   this session connected. `--yes` applies everything without asking.
+   the tag, add `tag:hub` to the tailnet policy in the Tailscale admin console,
+   and run it again. Then it turns OpenSSH off and closes the firewall to all
+   but Tailscale, leaving this session connected. `--yes` applies everything
+   without asking.
 
    If apt's lock is held, the image is still updating itself: wait a few
    minutes, and run it again. If it stops for another reason, fix what it
@@ -204,7 +191,7 @@ If Tailscale SSH doesn't let you in:
    ```
 
 4. If it's signed in but SSH still refuses you, check the tailnet policy in
-   the Tailscale admin console for the rule in step 4 of [Run mise](#run-mise).
+   the Tailscale admin console.
 
 ## Rebuild or retire it
 
