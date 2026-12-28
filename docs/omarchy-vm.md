@@ -71,11 +71,12 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 
 ### Sign in
 
-8. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **yes**, so git signs in through gh.
+8. Sign in to GitHub, for gh and Git both. Press Enter at each question: the
+   first choices are GitHub.com, your browser, HTTPS, and gh as Git's
+   credential helper, which has Git sign in through gh.
 
    ```sh
-   gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+   gh auth login
    ```
 
 9. Set git's name and email from your GitHub account:
@@ -105,8 +106,8 @@ Set up [the Mac](mac-mini.md#set-it-up) first. Then, in the VM, as yourself:
 
 Run [`update`](../README.md#update) about once a week, as on every machine.
 Here it runs `omarchy-update`, which upgrades the whole system after taking a
-snapshot, then updates this repository, every tool, gh's extensions, Pi's
-packages and skills, and herdr-core. If it upgraded `linux`, restart the VM.
+snapshot, then updates this repository, every tool and skill, gh's extensions,
+Pi's packages, and herdr-core. If it upgraded `linux`, restart the VM.
 
 **Never upgrade only some packages**, which Arch doesn't support: don't run
 `mise bootstrap --update` or `--upgrade`, or `sudo pacman -Sy <package>`.

@@ -27,9 +27,9 @@ About once a week, in fish, run:
 update
 ```
 
-It updates the system's packages, mise, this repository, every tool, gh's
-extensions, Pi's packages and skills, and herdr-core. If a step fails, fix it
-and run `update` again. Each guide's **Keep it up to date** has what differs
+It updates the system's packages, mise, this repository, every tool and skill,
+gh's extensions, Pi's packages, and herdr-core. If a step fails, fix it and
+run `update` again. Each guide's **Keep it up to date** has what differs
 on its machine.
 
 `update` brings in GitHub's `main` only while `~/.config/mise` is on `main`
@@ -45,11 +45,11 @@ rather than replace it. Keep what you want from the file, delete it, and run
 
 |                            | `mac-mini`                        | `omarchy-vm`                            | `ubuntu-vps`                      |
 | -------------------------- | --------------------------------- | --------------------------------------- | --------------------------------- |
-| mise and its tools         | mise                              | `omarchy-update`, then mise             | mise                              |
+| mise, its tools and skills | mise                              | `omarchy-update`, then mise             | mise                              |
 | System packages            | Homebrew                          | `omarchy-update`                        | apt, and security updates daily   |
 | gh                         | Homebrew                          | `omarchy-update`                        | apt, from GitHub's repository     |
 | gh's extensions            | `gh extension install --force`    | `gh extension install --force`          | `gh extension install --force`    |
-| Pi's packages and skills   | `pi update --extensions`          | `pi update --extensions`                | `pi update --extensions`          |
+| Pi's packages              | `pi update --extensions`          | `pi update --extensions`                | `pi update --extensions`          |
 | Tailscale                  | the app itself                    | `omarchy-update`                        | apt, from Tailscale's repository  |
 | Docker                     | the app itself                    | `omarchy-update`                        | apt, from Docker's repository     |
 | Rex                        | the app itself                    | `omarchy-update`, from Rex's repository | apt, from Rex's repository        |

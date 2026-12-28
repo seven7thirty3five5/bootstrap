@@ -2,21 +2,28 @@
 # machine miserc.local.toml names. Apply a change with `mise bootstrap`.
 # Docs: https://mise.jdx.dev/bootstrap.html
 
-# A mise older than this stops. Omarchy's mise lags behind, so it stays low.
-min_version = "2026.11.16"
+# A mise older than this stops. [skills] needs this one. Omarchy's mise lags
+# behind, so don't raise it further than the config needs.
+min_version = "2026.12.8"
 
 [settings]
 
 # Dotfiles live in this repository's dotfiles/ directory.
 dotfiles.root = "{{ mise_config_dir }}/dotfiles"
 
-# Repos' mise configs inside ~/worktrees, where agents' worktrees go, load
-# without `mise trust`, so agents there don't stop at "not trusted".
-trusted_config_paths = ["~/worktrees"]
+# Repos' mise configs inside ~/agents/worktrees, where agents' worktrees go,
+# load without `mise trust`, so agents there don't stop at "not trusted". Not
+# all of ~/agents: ~/agents/references holds clones of other people's projects,
+# whose configs could then run commands.
+trusted_config_paths = ["~/agents/worktrees"]
 
-# Link mise's own skill, and any a tool ships, into Pi's folder alone, since
-# the other agents run stock. Keep the links current on every install and
-# upgrade, and drop links to skills that are gone.
+# mise ignores [skills] without this.
+experimental = true
+
+# Link the skills in [skills], mise's own, and any a tool ships into Pi's
+# folder alone, since the other agents run stock: without skills.dir, they'd go
+# in ~/.agents/skills, which Codex and Antigravity read too. Keep the links
+# current on every install and upgrade, and drop links to skills that are gone.
 skills.dir = "~/.pi/agent/skills"
 skills.auto_sync = true
 skills.prune = true
@@ -97,6 +104,39 @@ codex = "latest"
 antigravity-cli = "latest"
 pi = "latest"
 
+# Skills, for Pi alone. `mise upgrade`, which `update` runs, moves each to its
+# newest commit that's at least a day old; for a newer one, run
+# `mise skills upgrade --minimum-release-age 0s`.
+#
+# Yours: an entry takes every skill in one folder of your skills repository.
+# Add one for a new folder once it has a skill, since an entry that finds none
+# fails the install.
+[skills.deep-research]
+source = "github:seven7thirty3five5/skills"
+path = "skills/deep-research/*"
+
+[skills.meta]
+source = "github:seven7thirty3five5/skills"
+path = "skills/meta/*"
+
+[skills.misc]
+source = "github:seven7thirty3five5/skills"
+path = "skills/misc/*"
+
+[skills.software-engineering]
+source = "github:seven7thirty3five5/skills"
+path = "skills/software-engineering/*"
+
+# /skill:bootstrap, which has Pi change this repository, straight from this
+# checkout.
+[skills.bootstrap]
+source = "path:~/.config/mise/skills/bootstrap"
+
+# Other people's. asd-ste100 rewrites text in Simplified Technical English.
+[skills.asd-ste100]
+source = "github:danyuchn/asd-ste100-skill"
+path = "."
+
 # Antigravity's CLI would update itself inside mise's install folder, so its
 # updater is off and mise updates it. Claude Code already leaves a mise
 # install to mise, but shows a notice about each new version, so its settings
@@ -161,19 +201,13 @@ run = [
   "gh extension install --force dlvhdr/gh-dash",
   "gh extension install --force github/gh-stack",
 
-  # For Pi: pi-web-access searches and reads the web, with no API key,
-  # rpiv-ask-user-question asks you questions with options to pick from,
-  # rpiv-todo keeps a to-do list on screen, and glimpseui opens windows, such
-  # as a form or a chart, though not on the VPS, which has no screen.
   "pi install npm:pi-web-access",
+  "pi install npm:pi-background",
   "pi install npm:@juicesharp/rpiv-ask-user-question",
   "pi install npm:@juicesharp/rpiv-todo",
-  "pi install npm:glimpseui",
-
-  # Your skills, for Pi alone: Claude Code, Codex and Antigravity run stock.
-  # The second is /skill:bootstrap, which has Pi change this repository. Both
-  # come from GitHub's main, so a merged change reaches Pi at the next
-  # `update`.
-  "pi install git:github.com/seven7thirty3five5/skills",
-  "pi install git:github.com/seven7thirty3five5/bootstrap",
+  "pi install npm:@juicesharp/rpiv-btw",
+  "pi install npm:pi-context-view",
+  "pi install npm:pi-tidy",
+  "pi install npm:@cthulberg/pi-autoresume",
+  "pi install npm:lavish-axi",
 ]
