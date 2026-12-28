@@ -66,7 +66,7 @@ Set up [the Mac](mac-mini.md#set-it-up) first.
    the tag, add `tag:hub` to the tailnet policy in the Tailscale admin console,
    and run it again. Then it turns OpenSSH off and closes the firewall to all
    but Tailscale, leaving this session connected. `--yes` applies everything
-   without asking, but chsh still asks for dev's password.
+   without asking.
 
    If apt's lock is held, the image is still updating itself: wait a few
    minutes, and run it again. If it stops for another reason, fix what it
@@ -90,12 +90,13 @@ Set up [the Mac](mac-mini.md#set-it-up) first.
 In the session from step 5. The VPS has no browser, so open each link on the
 Mac.
 
-7. Sign in to GitHub. When it asks whether to authenticate Git with your
-   GitHub credentials, answer **yes**, so git signs in through gh. The VPS
-   has no keyring, so gh keeps its token in `~/.config/gh/hosts.yml`.
+7. Sign in to GitHub, for gh and Git both. Press Enter at each question: the
+   first choices are GitHub.com, your browser, HTTPS, and gh as Git's
+   credential helper, which has Git sign in through gh. The VPS has no keyring,
+   so gh keeps its token in `~/.config/gh/hosts.yml`.
 
    ```sh
-   gh auth login --hostname github.com --git-protocol https --web --insecure-storage --scopes workflow
+   gh auth login
    ```
 
 8. Set git's name and email from your GitHub account:
@@ -107,13 +108,13 @@ Mac.
 
 9. Sign in to the coding agents:
 
-   - **Claude Code:** `claude auth login`.
+   - **Claude Code:** run `claude auth login`, and paste back the code.
    - **Codex:** turn on device code sign-in in ChatGPT's security settings,
      then run `codex login --device-auth`.
-   - **Antigravity:** run `agy`, choose Google OAuth, paste back the code,
-     then type `/exit`.
-   - **Pi:** run `pi` and type `/login`. Paste back the code, or the address
-     the browser ends on, then press Ctrl-D.
+   - **Antigravity:** run `agy login --no-browser`, and paste back the code.
+   - **Pi:** run `pi auth login <provider> --no-browser` for each provider you
+     use. `openai-codex`, for ChatGPT, gives you a code to enter, as Codex
+     does, and `anthropic`, for Claude, has you paste one back.
 
 ### Add it to herdr-core
 

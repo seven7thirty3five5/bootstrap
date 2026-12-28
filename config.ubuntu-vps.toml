@@ -5,25 +5,26 @@
 
 # Apps Ubuntu lacks or keeps old, from their install scripts, which add their
 # apt repositories. They run first, each only if its command is missing. Each
-# script is downloaded before it runs, since a hook doesn't set pipefail.
+# script is downloaded before it runs, since a hook doesn't set pipefail, and
+# piped to sh, since Rex's is too long to pass as an argument.
 [bootstrap.hooks.pre-packages]
 description = "Install Tailscale, Rex, Docker and herdr-core from their install scripts"
 run = '''
 if ! command -v tailscale >/dev/null; then
   installer=$(curl -fsSL https://tailscale.com/install.sh)
-  sh -c "$installer"
+  printf '%s\n' "$installer" | sh
 fi
 if ! command -v rex >/dev/null; then
   installer=$(curl -fsSL https://pkgs.superlogical.com/rex/install.sh)
-  sh -c "$installer"
+  printf '%s\n' "$installer" | sh
 fi
 if ! command -v docker >/dev/null; then
   installer=$(curl -fsSL https://get.docker.com)
-  sh -c "$installer"
+  printf '%s\n' "$installer" | sh
 fi
 if ! command -v herdr-core >/dev/null; then
   installer=$(curl -fsSL https://releases.herdr.dev/core/install.sh)
-  sh -c "$installer"
+  printf '%s\n' "$installer" | sh
 fi
 '''
 
