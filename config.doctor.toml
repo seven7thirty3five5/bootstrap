@@ -33,17 +33,16 @@ git config get --global --value='[^[:space:]]' user.email
 '''
 hint = "Set your Git name and email as in the machine guide's Sign in section."
 
+# Give gh time to finish a token refresh before mise stops the check.
 [doctor.checks.github]
-description = "Signed in to GitHub"
-run = "gh auth status --hostname github.com --active --no-refresh"
-hint = "Run `gh auth status` to check the active account."
+description = "Signed in to all GitHub accounts known to gh"
+run = "gh auth status"
+hint = "Run `gh auth status` to see which account needs attention."
+timeout = "1m"
 
 [doctor.checks.tailscale]
-description = "Tailscale is connected"
-run = '''
-tailscale status --json --peers=false |
-  jq -e '.BackendState == "Running" and .Self.Online'
-'''
+description = "Tailscale is running or starting"
+run = "tailscale status"
 hint = "Run `tailscale status` and check the machine's guide."
 
 [doctor.checks.docker]
@@ -68,12 +67,10 @@ hint = "Run `agy login`, or `agy login --no-browser` on the VPS."
 
 [doctor.checks.pi-openai]
 description = "Pi's OpenAI Codex credentials are ready"
-run = "pi auth check --provider openai-codex --no-refresh"
-hint = """Run `pi auth check --provider openai-codex` to allow a refresh, \
-  or `pi auth login openai-codex` to sign in."""
+run = "pi auth check --provider openai-codex"
+hint = "Run `pi auth login openai-codex` to sign in."
 
 [doctor.checks.pi-anthropic]
 description = "Pi's Anthropic credentials are ready"
-run = "pi auth check --provider anthropic --no-refresh"
-hint = """Run `pi auth check --provider anthropic` to allow a refresh, \
-  or `pi auth login anthropic` to sign in."""
+run = "pi auth check --provider anthropic"
+hint = "Run `pi auth login anthropic` to sign in."

@@ -21,14 +21,15 @@ the same on every machine, as below.
 
 ## Doctor
 
-In fish, run `doctor` to check this machine without fixing anything. It checks
-mise, the bootstrap config, Git's name and email, GitHub, Tailscale, Docker,
-agent sign-ins and, on the Mac, Homebrew. It reports every result and gives
-a hint for each failure. It doesn't print the commands' output.
+In fish, run `doctor` to check mise, the bootstrap config, Git's name and
+email, GitHub, Tailscale, Docker, agent sign-ins and, on the Mac, Homebrew.
+It reports every result and gives a hint for each failure. It doesn't print
+the commands' output.
 
-The [checks](config.doctor.toml) expect Pi to have both OpenAI Codex and
-Anthropic credentials. An expired credential can fail the check even if Pi
-can refresh it. The checks don't send prompts or test your quota.
+The [checks](config.doctor.toml) cover all accounts known to gh and expect
+Pi to have both OpenAI Codex and Anthropic credentials. gh and Pi can refresh
+credentials as they check them. The checks don't send prompts or test your
+quota.
 
 Outside fish, run `mise -C ~ run --skip-tools doctor`. `--skip-tools` keeps
 mise from installing missing tools before it checks them. `mise doctor` on
