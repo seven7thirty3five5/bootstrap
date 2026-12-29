@@ -214,6 +214,7 @@ run = [
   "pi install npm:pi-background",
   "pi install npm:pi-heads-up",
   "pi install npm:pi-away",
+  "pi install npm:pi-fast",
   "pi install npm:@juicesharp/rpiv-ask-user-question",
   "pi install npm:@juicesharp/rpiv-todo",
   "pi install npm:@juicesharp/rpiv-btw",
