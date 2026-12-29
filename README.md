@@ -58,6 +58,9 @@ rather than replace it. Keep what you want from the file, delete it, and run
 
 ## Change the setup
 
+In fish, type `mz` to jump to `~/.config/mise` with zoxide. If
+`MISE_CONFIG_DIR` is set and nonempty, `mz` uses that path instead.
+
 Use the [bootstrap skill](skills/bootstrap/SKILL.md): in Pi, the one agent
 with your skills, run `/skill:bootstrap` with what you want.
 
