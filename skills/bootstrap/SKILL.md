@@ -100,7 +100,15 @@ keep every machine the same unless it has to differ.
 5. **[Check it](#check-it)**, then open [the pull request](#the-pull-request).
    Watch CI with `gh pr checks --watch`, and fix what fails. If it reports no
    checks, CI hasn't started yet: run it again. Don't merge.
-6. **Tell the user** what changed, with the link and how to apply it.
+6. **Tell the user** what changed, with the link. Always end with the commands
+   to run on the machine they're on once it's merged, in order, and give them
+   again if they tell you they merged it:
+   - **To get the change:** `update`, after `git switch main` if the checkout
+     is still on the branch.
+   - **To remove what it drops:** `update` removes only skills and dotfiles.
+     Anything else stays installed, so give the command for each, such as
+     `mise prune <tool>`, `brew uninstall <package>`, `pi remove <source>` or
+     `gh extension remove <name>`. Say if one has to run before `update`.
 
 ## Check it
 
@@ -137,6 +145,6 @@ One for each request. The title is imperative, like "Add ripgrep". The body:
   this branch, after any step it needs first.
 - **Merge it** once CI passes, from that checkout:
   `gh pr checks --watch && gh pr merge --squash --delete-branch`.
-- **Finish it**: the other machines get it at their next `update`. By hand:
-  <each machine's step, or "nothing">.
+- **Finish it**: run `update` on each machine. To remove what this drops:
+  <each machine's commands, or "nothing">.
 ```
