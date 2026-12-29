@@ -30,8 +30,8 @@ say which, and stop:
 - A `gh` that is signed in and can push to the repository.
 
 **Done.** The pull request is open, CI passes, and the user has its link and
-the commands to run after the merge. If a run ends in another way, say where it
-stopped and what is missing.
+the commands to run on each machine after the merge. If a run ends in another
+way, say where it stopped and what is missing.
 
 Before you read the configs, load the `mise` skill to learn how mise works and
 where its documentation is. Read the page for each mise key, flag and command
@@ -124,14 +124,17 @@ decide.
    says. Wait for CI, and correct what fails. If `gh pr checks --watch` reports
    no checks, CI has not started, so run it again. Leave the merge to the user.
 7. **Tell the user** what changed, and give the link. Always end with the
-   commands to run on the current machine after the merge, in their order. If
-   the user says that they merged it, give the commands again.
-   - **To get the change:** `update`. If the checkout is still on the branch,
-     `git -C ~/.config/mise switch main` comes first.
+   commands that bring each machine back in sync after the merge. Give them for
+   every machine that the change affects, the current one first, in the order to
+   run them. If machines need the same commands, give those once, and name the
+   machines. If the user says that they merged it, give the commands again.
+   - **To get the change:** `update`. If the checkout of a machine is still on
+     the branch, `git -C ~/.config/mise switch main` comes first there.
    - **To remove what the change drops:** `update` removes only skills and
      dotfiles. Give the command for each other thing, such as
      `mise prune <tool>`, `brew uninstall <package>`, `pi remove <source>` or
-     `gh extension remove <name>`. Say if one must run before `update`.
+     `gh extension remove <name>`. The command can differ between machines,
+     because their package managers do. Say if one must run before `update`.
 
 ## Check
 

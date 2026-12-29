@@ -66,9 +66,9 @@ always theirs to merge.
    git branch -D <branch>
    ```
 
-3. **Tell the user** what to run. A linked dotfile already has the edit on this
-   machine. An edit to a config needs `update`. Each other machine gets both at
-   its next `update`.
+3. **Tell the user** what to run on each machine, as step 7 of `SKILL.md` says.
+   On this machine, a linked dotfile already has the edit, and an edit to a
+   config needs `update`. Every other machine needs `update` for both.
 
 ## Update a checkout
 
