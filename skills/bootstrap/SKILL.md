@@ -19,6 +19,7 @@ offer to save them. If there are none, ask the user what they want.
 | Request | What to do |
 | --- | --- |
 | A question | Answer it from the configs and the guides. Change nothing |
+| The user says they merged a bootstrap PR | Follow [Return to main](#return-to-main), then give the commands in step 7 again |
 | Save the user's own edits, land a save, or update a checkout | Follow `references/PUSH-AND-PULL.md`, and the rules below |
 | Any other change | Follow the steps below |
 
@@ -29,9 +30,9 @@ say which, and stop:
   `~/.config/mise`.
 - A `gh` that is signed in and can push to the repository.
 
-**Done.** The pull request is open, CI passes, and the user has its link and
-the commands to run on each machine after the merge. If a run ends in another
-way, say where it stopped and what is missing.
+**Done.** The pull request is open, CI passes, you have returned the checkout
+to `main` or explained why it stayed on the branch, and the user has the PR
+link and the commands to run after the merge.
 
 Before you read the configs, load the `mise` skill to learn how mise works and
 where its documentation is. Read the page for each mise key, flag and command
@@ -116,25 +117,40 @@ decide.
    - which lines you will write, where they show a choice
    - what the user must do by hand
    - what is unusual, and what the user possibly did not think of.
-4. **Make the change on a new branch.** Also correct `README.md`, the guides
-   and this skill where they describe it. If the change needs something that
-   you did not propose, ask first.
+4. **Make the change on a new branch**, unless the user chose to build on an
+   open PR. Also correct `README.md`, the guides and this skill where they
+   describe it. If the change needs something that you did not propose, ask
+   first.
 5. **Check it,** as "Check" below says. Correct what fails, and check again.
 6. **Commit, push and open the pull request,** as "The pull request" below
    says. Wait for CI, and correct what fails. If `gh pr checks --watch` reports
    no checks, CI has not started, so run it again. Leave the merge to the user.
+   Follow [Return to main](#return-to-main) before reporting back.
 7. **Tell the user** what changed, and give the link. Always end with the
    commands that bring each machine back in sync after the merge. Give them for
    every machine that the change affects, the current one first, in the order to
    run them. If machines need the same commands, give those once, and name the
-   machines. If the user says that they merged it, give the commands again.
-   - **To get the change:** `update`. If the checkout of a machine is still on
-     the branch, `git -C ~/.config/mise switch main` comes first there.
+   machines.
+   - **To get the change:** `update`. Include
+     `git -C ~/.config/mise switch main` only for a machine still on the PR branch.
    - **To remove what the change drops:** `update` removes only skills and
      dotfiles. Give the command for each other thing, such as
      `mise prune <tool>`, `brew uninstall <package>`, `pi remove <source>` or
      `gh extension remove <name>`. The command can differ between machines,
      because their package managers do. Say if one must run before `update`.
+
+## Return to main
+
+After CI passes on an open bootstrap PR, switch the local checkout back to
+`main`. The PR stays open. If the user says they merged a PR, check that
+GitHub marks it merged, then switch back if the checkout is still on its branch.
+
+Run `git switch main` only from that PR's branch and only if
+`git status --porcelain` is empty. If the checkout is already on `main`, do
+nothing. If there are edits, the branch is unrelated, the user asked to keep
+it for testing, or Git refuses the switch, leave it alone and say why. Never
+stash, discard edits, or delete a branch to make the switch work. Leave
+`update` to the user.
 
 ## Check
 
@@ -176,8 +192,9 @@ Its body has this form:
 
 - **Try it** on <machine>, before the merge: switch `~/.config/mise` to this
   branch, and run `mise bootstrap`, after any step that it needs first.
-- **Merge it** after CI passes, from that checkout:
-  `gh pr checks --watch && gh pr merge --squash --delete-branch`.
-- **Finish it:** run `update` on each machine. To remove what this drops:
-  <the commands for each machine, or "nothing">.
+- **Merge it** after CI passes. Use the PR link or number even from `main`:
+  `gh pr checks <PR> --watch && gh pr merge <PR> --squash --delete-branch`.
+- **Finish it:** run `update` on each machine. If a checkout is still on the
+  PR branch after testing, return it to `main` first. To remove what this
+  drops: <the commands for each machine, or "nothing">.
 ```

@@ -67,13 +67,15 @@ with your skills, run `/skill:bootstrap` with what you want.
 - **To change the setup**, say what you want, such as
   `/skill:bootstrap add ripgrep`. It proposes the change, and once you confirm
   it, makes it on a branch and opens a pull request that says how to try it,
-  merge it, and finish it on each machine.
+  merge it, and finish it on each machine. Once CI passes, the skill switches
+  a clean checkout back to `main` unless you asked to keep it on the branch
+  for testing. If you merge while still on the PR branch, tell the skill and
+  it will switch back for you.
 - **To save an edit you made**, such as to a dotfile, run
   `/skill:bootstrap save my edits`. A dotfile in `~` is a link into
   `~/.config/mise`, so an edit to one is an edit to this repository, and
   the skill opens a pull request with it. `/skill:bootstrap land it` merges
-  that once CI passes, and puts `~/.config/mise` back on `main`. Each other
-  machine gets it at its next `update`.
+  the save once CI passes. The other machines get it at their next `update`.
 - **Claude Code's, Codex's, Antigravity's and fresh's settings files** aren't
   links, so edit theirs in `~/.config/mise/dotfiles/shared/`.
 
