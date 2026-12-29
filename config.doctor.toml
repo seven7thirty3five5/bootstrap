@@ -6,6 +6,18 @@ description = "mise reports no problems"
 run = "mise doctor"
 hint = "Run `mise doctor` for details."
 
+[doctor.checks.repository]
+description = "The mise checkout is clean on main and tracks origin/main"
+run = '''
+cd {{ mise_config_dir | quote }} &&
+test "$(git branch --show-current)" = main &&
+upstream=$(git rev-parse --symbolic-full-name '@{upstream}') &&
+test "$upstream" = refs/remotes/origin/main &&
+changes=$(git status --porcelain --untracked-files=normal) &&
+test -z "$changes"
+'''
+hint = "Run `git status -sb` in the mise checkout. Save edits before switching to main."
+
 [doctor.checks.bootstrap]
 description = "The machine matches the bootstrap config"
 run = "mise bootstrap status --missing"
@@ -24,6 +36,13 @@ description = "Homebrew reports no problems"
 run = "brew doctor"
 hint = "Run `brew doctor` to see the warnings."
 timeout = "1m"
+
+# Ubuntu sets this flag. Its absence doesn't rule out a kernel reboot on Arch.
+[doctor.checks.reboot]
+os = "linux"
+description = "No /var/run/reboot-required flag"
+run = "test ! -e /var/run/reboot-required"
+hint = "Save your work and run `sudo reboot` when ready."
 
 [doctor.checks.git]
 description = "Git has a global name and email"
@@ -44,6 +63,22 @@ timeout = "1m"
 description = "Tailscale is running or starting"
 run = "tailscale status"
 hint = "Run `tailscale status` and check the machine's guide."
+
+[doctor.checks.tailscale-ssh]
+os = "linux"
+description = "Tailscale SSH is enabled"
+run = 'test "$(tailscale get ssh)" = true'
+hint = "Keep your session open. Check `tailscale get ssh` and the machine guide."
+
+[doctor.checks.rex]
+description = "rex is on PATH"
+run = "command -v rex"
+hint = "Check the Rex installation and your PATH."
+
+[doctor.checks.herdr]
+description = "herdr-core is on PATH"
+run = "command -v herdr-core"
+hint = "Check the herdr-core installation and your PATH."
 
 [doctor.checks.docker]
 description = "Docker responds"

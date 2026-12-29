@@ -22,9 +22,12 @@ the same on every machine, as below.
 ## Doctor
 
 In fish, run `doctor` to check mise, the bootstrap config, Git's name and
-email, GitHub, Tailscale, Docker, agent sign-ins and, on the Mac, Homebrew.
-It reports every result and gives a hint for each failure. It doesn't print
-the commands' output.
+email, GitHub, Tailscale, Docker, agent sign-ins and the `rex` and `herdr-core`
+commands. It also checks Homebrew on the Mac and Tailscale SSH and the reboot
+flag on Linux. It shows results and hints, not the commands' output.
+
+The repository check expects a clean checkout on `main` tracking `origin/main`.
+It fails on purpose while you test a pull request.
 
 The [checks](config.doctor.toml) cover all accounts known to gh and expect
 Pi to have both OpenAI Codex and Anthropic credentials. gh and Pi can refresh
