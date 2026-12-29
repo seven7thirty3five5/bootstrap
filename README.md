@@ -22,9 +22,10 @@ the same on every machine, as below.
 ## Doctor
 
 In fish, run `doctor` to check mise, the bootstrap config, Git's name and
-email, GitHub, Tailscale, Docker, agent sign-ins and the `rex` and `herdr-core`
-commands. It also checks Homebrew on the Mac and Tailscale SSH and the reboot
-flag on Linux. It shows results and hints, not the commands' output.
+email, GitHub, Tailscale, Docker, agent sign-ins and the Rex and Herdr servers.
+The Rex check won't start a stopped server. `doctor` also checks Homebrew on
+the Mac and Tailscale SSH and the reboot flag on Linux. It shows results and
+hints, not the commands' output.
 
 The repository check expects a clean checkout on `main` tracking `origin/main`.
 It fails on purpose while you test a pull request.

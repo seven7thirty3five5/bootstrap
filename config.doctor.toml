@@ -71,14 +71,14 @@ run = 'test "$(tailscale get ssh)" = true'
 hint = "Keep your session open. Check `tailscale get ssh` and the machine guide."
 
 [doctor.checks.rex]
-description = "rex is on PATH"
-run = "command -v rex"
-hint = "Check the Rex installation and your PATH."
+description = "The Rex server responds"
+run = "rex server status --autostart=false"
+hint = "Run `rex server status --autostart=false` for details."
 
 [doctor.checks.herdr]
-description = "herdr-core is on PATH"
-run = "command -v herdr-core"
-hint = "Check the herdr-core installation and your PATH."
+description = "The Herdr server responds"
+run = "herdr-core server status"
+hint = "Run `herdr-core server status` for details."
 
 [doctor.checks.docker]
 description = "Docker responds"
