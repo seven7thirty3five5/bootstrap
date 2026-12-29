@@ -25,16 +25,18 @@ GAP = 1
 # gray that reads on light and dark themes.
 GRAY = "#8a8a8a"
 
+# For a limit that's used up.
+DARK_RED = "#d70000"
+
 # The 256-color codes, which Codex uses too. Some terminals brighten bold text
 # in the 16-color ones, so the apps wouldn't match.
 ANSI = {
-    # White on red, for a limit that's used up.
-    "max": "1;38;5;15;48;5;1",
     "red": "1;38;5;1",
     "green": "1;38;5;2",
     "yellow": "1;38;5;3",
     "blue": "1;38;5;4",
     "magenta": "1;38;5;5",
+    DARK_RED: "1;38;2;215;0;0",
     GRAY: "38;2;138;138;138",
 }
 
@@ -59,11 +61,10 @@ def from_claude(data):
         "context": dig(data, "context_window", "used_percentage"),
         "limits": [
             (
-                label,
                 dig(data, "rate_limits", key, "used_percentage"),
                 dig(data, "rate_limits", key, "resets_at"),
             )
-            for label, key in (("5h", "five_hour"), ("W", "seven_day"))
+            for key in ("five_hour", "seven_day")
         ],
     }
 
@@ -79,12 +80,11 @@ def from_agy(data):
     # Gemini's models share one quota, and everyone else's share another.
     group = "gemini" if model.startswith("Gemini") else "3p"
     limits = []
-    for label, key in (("5h", f"{group}-5h"), ("W", f"{group}-weekly")):
+    for key in (f"{group}-5h", f"{group}-weekly"):
         left = dig(data, "quota", key, "remaining_fraction")
         resets = dig(data, "quota", key, "reset_time")
         limits.append(
             (
-                label,
                 None if left is None else 100 * (1 - left),
                 resets and datetime.fromisoformat(resets).timestamp(),
             )
@@ -105,11 +105,10 @@ def chatgpt_limits(windows, resets):
     by_length = {dig(window, "window_minutes"): window for window in windows}
     return [
         (
-            label,
             dig(by_length, minutes, "used_percent"),
             dig(by_length, minutes, resets),
         )
-        for label, minutes in (("5h", 5 * 60), ("W", 7 * 24 * 60))
+        for minutes in (5 * 60, 7 * 24 * 60)
     ]
 
 
@@ -176,10 +175,8 @@ def level(used):
 
 
 def percent(used):
-    """How much is used: "6%", "84%" or "MAX"."""
-    if round(used) >= 100:
-        return ("MAX", "max")
-    return (f"{round(used)}%", level(used))
+    """How much is used: "6%" or "100%"."""
+    return (f"{round(used)}%", DARK_RED if round(used) >= 100 else level(used))
 
 
 def short(tokens):
@@ -194,13 +191,13 @@ def short(tokens):
 
 
 def left(timestamp):
-    """The time until then: "41m", "4h 32m" or "5d 23h"."""
+    """The time until then: "41m", "4h32m" or "5d23h"."""
     minutes = int(timestamp - time.time()) // 60
     hours, minutes = divmod(minutes, 60)
     days, hours = divmod(hours, 24)
     if days:
-        return f"{days}d {hours}h"
-    return f"{hours}h {minutes}m" if hours else f"{minutes}m"
+        return f"{days}d{hours}h"
+    return f"{hours}h{minutes}m" if hours else f"{minutes}m"
 
 
 def columns(info):
@@ -219,12 +216,14 @@ def columns(info):
         [(short(tokens), color), (size, GRAY)],
     ]
 
-    # The apps may not know the limits yet: Claude Code needs a first reply.
-    for label, used, resets in info["limits"]:
-        share = ("–", GRAY) if used is None else percent(used)
-        color = GRAY if used is None else level(used)
-        when = f" in {left(resets)}" if resets and resets > time.time() else ""
-        line.append([(f"{label} ", color), share, (when, GRAY)])
+    # The 5-hour limit, then the weekly one. The apps may not know them yet: Claude
+    # Code needs a first reply.
+    for used, resets in info["limits"]:
+        if used is None:
+            line.append([("–", GRAY)])
+            continue
+        when = f"/{left(resets)}" if resets and resets > time.time() else ""
+        line.append([percent(used), (when, GRAY)])
 
     for column in line:
         column.append((" ·", GRAY))
@@ -263,17 +262,13 @@ def to_ansi(line, width, indent=""):
 
 
 def codex_text(text, color):
-    """A colored text for Codex, which has backgrounds only on boxes."""
+    """A colored text in Codex's UI tree."""
     props = {
-        "color": "#ffffff" if color == "max" else color,
+        "color": color,
         "weight": "normal" if color == GRAY else "bold",
         "preserveWhitespace": True,
     }
-    piece = {"type": "text", "props": props, "children": [text]}
-    if color == "max":
-        props = {"gap": 0, "background": "red"}
-        return {"type": "row", "props": props, "children": [piece]}
-    return piece
+    return {"type": "text", "props": props, "children": [text]}
 
 
 def to_codex(line):
