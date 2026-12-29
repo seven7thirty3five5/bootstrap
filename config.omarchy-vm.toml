@@ -55,18 +55,7 @@ run = [
   # The whole system at once, as Arch requires, after a snapshot.
   "omarchy-update -y",
 
-  # This repository, without the pacman refresh `mise bootstrap --update` does.
-  "git -C '{{ mise_config_dir }}' pull --ff-only",
-
-  # Every tool and skill at its newest version, then the rest of the config,
-  # which adds what's missing.
-  "mise upgrade --yes",
-  "mise bootstrap --prune-dotfiles --yes",
-
-  "gh extension upgrade --all",
-
-  # Pi's packages. mise updates Pi itself, and its skills.
-  "pi update --extensions",
+  { task = "update-shared" },
 
   "herdr-core update",
 ]
