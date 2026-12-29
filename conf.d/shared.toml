@@ -176,6 +176,7 @@ manifest = "git"
 "~/.claude/settings.json/shared" = { merge = true }
 "~/.codex/config.toml/shared" = { merge = true }
 "~/.gemini/antigravity-cli/settings.json/shared" = { merge = true }
+"~/.pi/agent/settings.json/shared" = { merge = true }
 "~/.pi/agent/prompt-suggester/config.json/shared" = { merge = true }
 "~/.config/fresh/config.json/shared" = { merge = true, format = "jsonc" }
 
@@ -212,6 +213,9 @@ run = [
 
   "pi install npm:pi-web-access",
   "pi install npm:pi-background",
+  "pi install npm:pi-heads-up",
+  "pi install npm:pi-away",
+  "pi install npm:pi-fast",
   "pi install npm:@juicesharp/rpiv-ask-user-question",
   "pi install npm:@juicesharp/rpiv-todo",
   "pi install npm:@juicesharp/rpiv-btw",
