@@ -45,7 +45,7 @@ export default function (pi: ExtensionAPI) {
 					model: model?.name,
 					effort: model?.reasoning ? ctx.thinkingLevel : undefined,
 					cwd: ctx.cwd,
-					context: ctx.getContextUsage()?.percent,
+					context: ctx.getContextUsage(),
 					limits: model?.provider === "openai-codex" ? limits : undefined,
 					width,
 				};

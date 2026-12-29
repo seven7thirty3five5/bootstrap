@@ -20,7 +20,6 @@ import unicodedata
 from datetime import datetime
 
 GAP = 1
-MODEL = 20
 
 # Claude Code recolors plain text, so that has a color of its own here too: a
 # gray that reads on light and dark themes.
@@ -55,6 +54,8 @@ def from_claude(data):
         "model": dig(data, "model", "display_name"),
         "effort": dig(data, "effort", "level"),
         "cwd": dig(data, "workspace", "current_dir"),
+        "tokens": dig(data, "context_window", "total_input_tokens"),
+        "window": dig(data, "context_window", "context_window_size"),
         "context": dig(data, "context_window", "used_percentage"),
         "limits": [
             (
@@ -92,6 +93,8 @@ def from_agy(data):
         "model": model,
         "effort": effort,
         "cwd": dig(data, "workspace", "current_dir"),
+        "tokens": dig(data, "context_window", "total_input_tokens"),
+        "window": dig(data, "context_window", "context_window_size"),
         "context": dig(data, "context_window", "used_percentage"),
         "limits": limits,
     }
@@ -122,6 +125,8 @@ def from_codex(data):
         "model": re.sub(r"(?<=\d)-(?=[A-Z])", " ", model),
         "effort": dig(thread, "model", "reasoning_level"),
         "cwd": dig(thread, "workspace", "cwd"),
+        "tokens": dig(thread, "usage", "context", "used_tokens"),
+        "window": dig(thread, "usage", "context", "context_window_size"),
         "context": dig(thread, "usage", "context", "used_percentage"),
         "limits": chatgpt_limits(windows, "resets_at"),
     }
@@ -133,7 +138,9 @@ def from_pi(data):
         "model": dig(data, "model"),
         "effort": dig(data, "effort"),
         "cwd": dig(data, "cwd"),
-        "context": dig(data, "context"),
+        "tokens": dig(data, "context", "tokens"),
+        "window": dig(data, "context", "contextWindow"),
+        "context": dig(data, "context", "percent"),
         "limits": chatgpt_limits(windows, "reset_at"),
     }
 
@@ -161,13 +168,7 @@ def titled(model, effort):
     model = model or ""
     if effort:
         effort = " (XHigh)" if effort == "xhigh" else f" ({effort.capitalize()})"
-    effort = effort or ""
-
-    # A long name is cut, so that the level always shows.
-    room = MODEL - len(effort)
-    if len(model) > room:
-        model = model[: room - 1] + "…"
-    return model + effort
+    return model + (effort or "")
 
 
 def level(used):
@@ -175,10 +176,21 @@ def level(used):
 
 
 def percent(used):
-    """How much is used, in 3 characters: " 6%", "84%" or "MAX"."""
+    """How much is used: "6%", "84%" or "MAX"."""
     if round(used) >= 100:
         return ("MAX", "max")
-    return (f"{round(used):2}%", level(used))
+    return (f"{round(used)}%", level(used))
+
+
+def short(tokens):
+    """A number of tokens: "850", "38k" or "1.5M"."""
+    if tokens is None:
+        return "–"
+    if tokens < 1000:
+        return str(tokens)
+    if tokens < 999_500:
+        return f"{tokens / 1000:.0f}k"
+    return f"{tokens / 1_000_000:.1f}".removesuffix(".0") + "M"
 
 
 def left(timestamp):
@@ -190,31 +202,30 @@ def left(timestamp):
 
 
 def columns(info):
-    """The columns from left to right, each a list of (text, color) pieces.
-
-    Each has a set width, so that the lines of different apps line up. Only the
-    folder can be of any length, so it goes last.
-    """
+    """The columns from left to right, each a list of (text, color) pieces."""
     model = titled(info["model"], info["effort"])
 
-    # The gauge and the colors are the ones starship draws for Claude Code.
-    context = round(info["context"] or 0)
-    full, rest = divmod(min(context, 100), 20)
-    gauge = ("█" * full + "▒" * (rest >= 5)).ljust(5, "░")
+    # The color is from the app's own percentage: in Claude Code and agy, that's of
+    # the size at which they compact.
+    tokens = info["tokens"]
+    color = GRAY if tokens is None else level(info["context"] or 0)
+
+    # Codex doesn't know the size before the first reply.
+    size = f"/{short(info['window'])}" if info["window"] else ""
     line = [
-        [(f"🤖 {model:<{MODEL}}", "blue")],
-        [(f"{gauge} ", level(context)), percent(context)],
+        [(f"🤖 {model}", "blue")],
+        [(short(tokens), color), (size, GRAY)],
     ]
 
     # The apps may not know the limits yet: Claude Code needs a first reply.
     for label, used, resets in info["limits"]:
-        share = ("  –", GRAY) if used is None else percent(used)
+        share = ("–", GRAY) if used is None else percent(used)
         color = GRAY if used is None else level(used)
         when = f" in {left(resets)}" if resets and resets > time.time() else ""
-        line.append([(f"{label} ", color), share, (f"{when:<11}", GRAY)])
+        line.append([(f"{label} ", color), share, (when, GRAY)])
 
     for column in line:
-        column.append((" │", GRAY))
+        column.append((" ·", GRAY))
     return [*line, [(folder(info["cwd"] or "."), "magenta")]]
 
 
