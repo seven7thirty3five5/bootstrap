@@ -133,8 +133,9 @@ expiry** for it on the Tailscale admin console's **Machines** page.
 
 ## Check on it
 
+- [`doctor`](../README.md#doctor) checks the setup and sign-ins. Open Docker
+  Desktop first if you want the Docker check to pass.
 - `mise bootstrap --dry-run` shows what a run would still change.
-- `mise doctor` and `brew doctor` run their own checks.
 
 ## Rebuild or retire it
 

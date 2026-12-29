@@ -19,6 +19,26 @@ from the Mac. Each guide covers setting its machine up, what differs there
 when you update it, and rebuilding it. Updating and changing the setup work
 the same on every machine, as below.
 
+## Doctor
+
+In fish, run `doctor` to check mise, the bootstrap config, Git's name and
+email, GitHub, Tailscale, Docker, agent sign-ins and the Rex and Herdr servers.
+The Rex check won't start a stopped server. `doctor` also checks Homebrew on
+the Mac and Tailscale SSH and the reboot flag on Linux. It shows results and
+hints, not the commands' output.
+
+The repository check expects a clean checkout on `main` tracking `origin/main`.
+It fails on purpose while you test a pull request.
+
+The [checks](config.doctor.toml) cover all accounts known to gh and expect
+Pi to have both OpenAI Codex and Anthropic credentials. gh and Pi can refresh
+credentials as they check them. The checks don't send prompts or test your
+quota.
+
+Outside fish, run `mise -C ~ run --skip-tools doctor`. `--skip-tools` keeps
+mise from installing missing tools before it checks them. `mise doctor` on
+its own checks only mise.
+
 ## Update
 
 About once a week, in fish, run:

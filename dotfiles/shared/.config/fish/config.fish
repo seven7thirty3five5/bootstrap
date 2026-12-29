@@ -24,7 +24,8 @@ if status is-interactive
     # Use zoxide's exact-path form to avoid fuzzy matches.
     abbr --add mz 'if test -n "$MISE_CONFIG_DIR"; z -- "$MISE_CONFIG_DIR"; else; z -- "$HOME/.config/mise"; end'
 
-    # Runs the machine's update task from ~, so a project's own `update` task
-    # can't take its place.
+    # Run from ~ so a project's tasks can't take their place. Report missing
+    # tools instead of installing them before the checks.
+    abbr --add doctor 'mise -C ~ run --skip-tools doctor'
     abbr --add update 'mise -C ~ run update'
 end

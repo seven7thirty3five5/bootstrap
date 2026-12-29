@@ -171,8 +171,11 @@ If a sign-in stops working, run its step from [Sign in](#sign-in) again.
 
 ## Check on it
 
+- [`doctor`](../README.md#doctor) checks the setup, sign-ins, services,
+  firewall and whether Ubuntu requests a reboot. It checks that Tailscale SSH
+  is enabled, not that the tailnet policy lets you in. Keep your session open
+  until you can [connect](#connect-to-it) from another terminal.
 - `mise bootstrap --dry-run` shows what a run would still change.
-- `mise doctor` runs mise's own checks.
 - `tailscale status` shows the tailnet, and `sudo ufw status verbose` the
   firewall.
 - `duf`, `dust` and `free -h` show disk, folder and memory use.

@@ -1,0 +1,111 @@
+# `doctor` in fish. mise reports each result and shows the hint on failure,
+# not the command's output, which can include account and network details.
+
+[doctor.checks.mise]
+description = "mise reports no problems"
+run = "mise doctor"
+hint = "Run `mise doctor` for details."
+
+[doctor.checks.repository]
+description = "The mise checkout is clean on main and tracks origin/main"
+run = '''
+cd {{ mise_config_dir | quote }} &&
+test "$(git branch --show-current)" = main &&
+upstream=$(git rev-parse --symbolic-full-name '@{upstream}') &&
+test "$upstream" = refs/remotes/origin/main &&
+changes=$(git status --porcelain --untracked-files=normal) &&
+test -z "$changes"
+'''
+hint = "Run `git status -sb` in the mise checkout. Save edits before switching to main."
+
+[doctor.checks.bootstrap]
+description = "The machine matches the bootstrap config"
+run = "mise bootstrap status --missing"
+hint = "Run `mise bootstrap status` to see what differs."
+timeout = "1m"
+
+# The main status check doesn't cover all of [bootstrap.settings].
+[doctor.checks.settings]
+description = "System and Git settings match the config"
+run = "mise bootstrap settings status --missing"
+hint = "Run `mise bootstrap settings status` to see what differs."
+
+[doctor.checks.homebrew]
+os = "macos"
+description = "Homebrew reports no problems"
+run = "brew doctor"
+hint = "Run `brew doctor` to see the warnings."
+timeout = "1m"
+
+# Ubuntu sets this flag. Its absence doesn't rule out a kernel reboot on Arch.
+[doctor.checks.reboot]
+os = "linux"
+description = "No /var/run/reboot-required flag"
+run = "test ! -e /var/run/reboot-required"
+hint = "Save your work and run `sudo reboot` when ready."
+
+[doctor.checks.git]
+description = "Git has a global name and email"
+run = '''
+git config get --global --value='[^[:space:]]' user.name &&
+git config get --global --value='[^[:space:]]' user.email
+'''
+hint = "Set your Git name and email as in the machine guide's Sign in section."
+
+# Give gh time to finish a token refresh before mise stops the check.
+[doctor.checks.github]
+description = "Signed in to all GitHub accounts known to gh"
+run = "gh auth status"
+hint = "Run `gh auth status` to see which account needs attention."
+timeout = "1m"
+
+[doctor.checks.tailscale]
+description = "Tailscale is running or starting"
+run = "tailscale status"
+hint = "Run `tailscale status` and check the machine's guide."
+
+[doctor.checks.tailscale-ssh]
+os = "linux"
+description = "Tailscale SSH is enabled"
+run = 'test "$(tailscale get ssh)" = true'
+hint = "Keep your session open. Check `tailscale get ssh` and the machine guide."
+
+[doctor.checks.rex]
+description = "The Rex server responds"
+run = "rex server status --autostart=false"
+hint = "Run `rex server status --autostart=false` for details."
+
+[doctor.checks.herdr]
+description = "The Herdr server responds"
+run = "herdr-core server status"
+hint = "Run `herdr-core server status` for details."
+
+[doctor.checks.docker]
+description = "Docker responds"
+run = "docker info"
+hint = "Run `docker info` for details. On the Mac, open Docker Desktop."
+
+[doctor.checks.claude]
+description = "Signed in to Claude Code"
+run = "claude auth status"
+hint = "Check `claude auth status`. To sign in, run `claude auth login`."
+
+[doctor.checks.codex]
+description = "Signed in to Codex"
+run = "codex login status"
+hint = "Run `codex login`, or `codex login --device-auth` on the VPS."
+
+[doctor.checks.antigravity]
+description = "Signed in to Antigravity"
+run = "agy login --status"
+hint = "Run `agy login`, or `agy login --no-browser` on the VPS."
+
+[doctor.checks.pi-openai]
+description = "Pi's OpenAI Codex credentials are ready"
+run = "pi auth check --provider openai-codex"
+hint = "Run `pi auth login openai-codex` to sign in."
+
+[doctor.checks.pi-anthropic]
+description = "Pi's Anthropic credentials are ready"
+run = "pi auth check --provider anthropic"
+hint = "Run `pi auth login anthropic` to sign in."
