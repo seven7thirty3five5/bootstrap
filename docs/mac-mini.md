@@ -17,9 +17,9 @@ The Mac mini, macOS on Apple Silicon. Its config is
 
 - [Every machine's tools, skills and dotfiles](../conf.d/shared.toml), plus
   mole (`mo`), which cleans up macOS.
-- **From Homebrew:** git, gh, fish, btop and the apps: BetterDisplay, CodexBar,
-  Docker Desktop, Ghostty, Herdr, Logi Options+, Rectangle, Rex, Stats, T3
-  Code, Tailscale and Vorssaint.
+- **From Homebrew:** git, gh, fish, btop, JetBrains Mono Nerd Font, and the
+  apps: BetterDisplay, CodexBar, Docker Desktop, Ghostty, Herdr, Logi Options+,
+  Rectangle, Rex, Stats, T3 Code, Tailscale and Vorssaint.
 - **Always on:** it never sleeps, starts up again after a power failure, and
   opens Try Omarchy at login, to start the VM, with BetterDisplay, CodexBar,
   Rectangle, Stats and Tailscale.
@@ -68,7 +68,9 @@ In Terminal, as yourself.
    running.
 
 7. Open Rex, and don't install the agent skill its setup offers: it gives
-   Claude Code and Codex a skill and a hook, and they run stock.
+   Claude Code and Codex a skill and a hook, and they run stock. For terminal
+   icons, choose **JetBrainsMono Nerd Font Mono** in **Settings → Terminal →
+   Typography → Terminal Font**.
 
 8. Open T3 Code, and in **Settings → Worktrees**, set **Worktree location** to
    `~/agents/worktrees`, where repos' mise configs load without `mise trust`.
