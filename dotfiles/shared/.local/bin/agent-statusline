@@ -213,7 +213,7 @@ def columns(info):
     # Codex doesn't know the size before the first reply.
     size = f"/{short(info['window'])}" if info["window"] else ""
     line = [
-        [(f"🤖 {model}", "blue")],
+        [(model or "–", "blue")],
         [(short(tokens), color), (size, GRAY)],
     ]
 
