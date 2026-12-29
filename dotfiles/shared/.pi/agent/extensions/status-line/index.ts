@@ -1,5 +1,5 @@
 // Shows the other agents' status line in place of Pi's own footer.
-// agent-statusline draws it from what this passes on.
+// status-line draws it from what this passes on.
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth } from "@earendil-works/pi-tui";
 
@@ -49,7 +49,7 @@ export default function (pi: ExtensionAPI) {
 					limits: model?.provider === "openai-codex" ? limits : undefined,
 					width,
 				};
-				pi.exec("agent-statusline", ["pi", JSON.stringify(state)]).then(
+				pi.exec("status-line", ["pi", JSON.stringify(state)]).then(
 					({ stdout, stderr }) => {
 						if (run !== latest) return;
 						lines = (stdout || stderr).trimEnd().split("\n");

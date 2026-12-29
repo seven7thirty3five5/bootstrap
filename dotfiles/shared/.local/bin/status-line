@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """The same status line for Claude Code, Antigravity's agy, Codex and Pi.
 
-agent-statusline claude   Claude Code's statusLine command: JSON in, line out
-agent-statusline agy      agy's statusLine command, which works the same way
-agent-statusline codex    Codex's status line provider, an MCP server on stdio
-agent-statusline pi JSON  run by Pi's extension, status-line
+status-line claude   Claude Code's statusLine command: JSON in, line out
+status-line agy      agy's statusLine command, which works the same way
+status-line codex    Codex's status line provider, an MCP server on stdio
+status-line pi JSON  run by Pi's extension, status-line
 
 Each from_* function reads one app's data into the same fields, and columns()
 alone decides what the line shows.
@@ -235,7 +235,7 @@ def line_for(read, data):
     try:
         return columns(read(data))
     except Exception as error:  # noqa: BLE001
-        return [[(f"agent-statusline: {error!r}", "red")]]
+        return [[(f"status-line: {error!r}", "red")]]
 
 
 # How each app takes it.
@@ -294,10 +294,10 @@ def to_codex(line):
 
 # Codex's provider. Its create-statusline skill describes the protocol.
 
-URI = "ui://agent-statusline/footer"
+URI = "ui://status-line/footer"
 TOOL = {
     "name": "statusline",
-    "title": "agent-statusline",
+    "title": "status-line",
     "description": "Draws the user's status line. Not for the model to call.",
     "inputSchema": {"type": "object", "properties": {}},
     "annotations": {"readOnlyHint": True},
@@ -312,7 +312,7 @@ def answer(method, params):
         return {
             "protocolVersion": "2025-06-18",
             "capabilities": {"tools": {}, "resources": {}},
-            "serverInfo": {"name": "agent-statusline", "version": "1.0"},
+            "serverInfo": {"name": "status-line", "version": "1.0"},
         }
     if method == "ping":
         return {}
