@@ -42,29 +42,21 @@ also asks you to land it.
 5. **Commit, push and open the pull request,** as "The pull request" in
    `SKILL.md` says. Wait for CI. If a check fails, tell the user the cause and
    the correction. Make the correction after they agree.
-6. **Tell the user** the link. Also say that the checkout stays on this branch
-   until the save lands. Until then, `update` cannot get the latest `main`.
+6. Follow [Return to main](../SKILL.md#return-to-main), then tell the user the
+   PR link. Returning to `main` takes unmerged linked dotfile changes out of
+   use until the user lands the save or checks out the PR branch again.
 
 ## Land
 
 Merge a save only if the user asks for it. A change that you made yourself is
 always theirs to merge.
 
-1. **Make sure that CI passes,** with `gh pr checks` on the branch of the save.
-2. **Merge it.** This command also deletes the branch and puts the checkout on
-   the latest `main`:
-
-   ```sh
-   gh pr merge --squash --delete-branch
-   ```
-
-   If the user already merged it on GitHub, only correct the checkout:
-
-   ```sh
-   git switch main
-   git pull --ff-only
-   git branch -D <branch>
-   ```
+1. **Identify the save PR** and check it with `gh pr checks <PR>`. Use its
+   link or number because the checkout may already be on `main`.
+2. **Merge it** with `gh pr merge <PR> --squash --delete-branch` after CI
+   passes. If it is already merged, skip the merge command. Follow
+   [Return to main](../SKILL.md#return-to-main), then run `git pull --ff-only`
+   only if the checkout is clean and on `main`.
 
 3. **Tell the user** what to run on each machine, as step 7 of `SKILL.md` says.
    On this machine, a linked dotfile already has the edit, and an edit to a
@@ -86,5 +78,6 @@ If the pull fails:
 
 - **`You have unstaged changes`:** edits wait in the checkout. Ask the user
   whether to save them.
-- **`no such ref was fetched`:** the branch of the save is merged and deleted on
-  GitHub. Correct the checkout as step 2 of "Land" says.
+- **`no such ref was fetched`:** check whether GitHub shows the PR as merged.
+  If so, follow [Return to main](../SKILL.md#return-to-main) and retry the pull
+  only once the checkout is clean and on `main`.
