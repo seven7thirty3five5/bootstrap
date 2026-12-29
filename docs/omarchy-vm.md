@@ -125,8 +125,9 @@ If a sign-in stops working, run its step from [Sign in](#sign-in) again.
 
 ## Check on it
 
+- [`doctor`](../README.md#doctor) checks the setup and sign-ins. Reading the
+  firewall needs sudo. If mise can't read it, run `sudo -v` and retry.
 - `mise bootstrap --dry-run` shows what a run would still change.
-- `mise doctor` runs mise's own checks.
 - `tailscale status` shows the tailnet, and `sudo ufw status verbose` the
   firewall.
 

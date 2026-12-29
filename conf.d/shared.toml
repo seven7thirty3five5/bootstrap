@@ -198,6 +198,12 @@ merge.conflictStyle = "zdiff3"
 diff.algorithm = "histogram"
 diff.colorMoved = "plain"
 
+# Add config.doctor.toml to this machine's config only for this run, so a
+# project's own `mise doctor project` doesn't run the machine's checks.
+[tasks.doctor]
+description = "Check this machine's setup and sign-ins"
+run = 'mise -E {{ mise_env | join(sep=",") | quote }},doctor doctor project'
+
 # Adds gh's extensions and Pi's packages that are missing; `update` upgrades
 # them. Each command is safe to repeat. It's a task, not a hook, because it
 # needs mise's tools on PATH.

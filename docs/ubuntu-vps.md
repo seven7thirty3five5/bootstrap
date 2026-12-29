@@ -171,8 +171,9 @@ If a sign-in stops working, run its step from [Sign in](#sign-in) again.
 
 ## Check on it
 
+- [`doctor`](../README.md#doctor) checks the setup and sign-ins, including
+  the services and firewall. For a failed login, see [Sign in](#sign-in).
 - `mise bootstrap --dry-run` shows what a run would still change.
-- `mise doctor` runs mise's own checks.
 - `tailscale status` shows the tailnet, and `sudo ufw status verbose` the
   firewall.
 - `duf`, `dust` and `free -h` show disk, folder and memory use.
