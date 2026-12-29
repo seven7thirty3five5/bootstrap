@@ -176,6 +176,7 @@ manifest = "git"
 "~/.claude/settings.json/shared" = { merge = true }
 "~/.codex/config.toml/shared" = { merge = true }
 "~/.gemini/antigravity-cli/settings.json/shared" = { merge = true }
+"~/.pi/agent/settings.json/shared" = { merge = true }
 "~/.pi/agent/prompt-suggester/config.json/shared" = { merge = true }
 "~/.config/fresh/config.json/shared" = { merge = true, format = "jsonc" }
 

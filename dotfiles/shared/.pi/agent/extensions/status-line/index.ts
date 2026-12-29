@@ -66,7 +66,9 @@ export default function (pi: ExtensionAPI) {
 					}
 
 					// Pi's own footer also shows what extensions have to say.
-					const statuses = [...footer.getExtensionStatuses().values()];
+					const statuses = [...footer.getExtensionStatuses()]
+						.filter(([key]) => key !== "pi-fast")
+						.map(([, status]) => status);
 					const said = statuses.join(" ").replace(/\s+/g, " ");
 					return [...lines, ...(said ? [`  ${said}`] : [])].map((line) =>
 						truncateToWidth(line, width),
