@@ -1,247 +1,126 @@
 ---
 name: bootstrap
-description: Changes the mise bootstrap config at ~/.config/mise that sets up mac-mini, omarchy-vm and ubuntu-vps, from tools, packages and apps to skills, dotfiles, services, the firewall, updates and the machines' guides. Proposes the change and waits for the user to confirm it, then makes it on a branch, checks it and opens a pull request. Also saves edits the user made on a machine, such as to a dotfile, through a pull request, lands one, and brings a machine's checkout up to date. Only when the user invokes /skill:bootstrap.
+description: Changes the mise config that sets up mac-mini, omarchy-vm and ubuntu-vps, through a pull request. Also saves and lands your own edits, and pulls a machine's checkout up to date.
 disable-model-invocation: true
 ---
 
 # bootstrap
 
-Make the change the user asks for in their mise config, the repository that
-sets up their three machines. Propose it first, and once they confirm it, make
-it on a branch, check it, and open a pull request. The user applies it, and
-merges it.
+Change the user's mise config, the repository that sets up their three
+machines. You propose the change, make it once they confirm, and open a pull
+request. They apply it and merge it.
 
-If they only ask a question, answer it from the configs and the guides, with
-nothing to branch or open.
+**Load the `mise` skill first**, and follow it for how mise works. Read the
+page in its `docs/` for each mise key, flag and command you write, since mise
+changes too fast to go from memory. Without that skill, use
+https://mise.jdx.dev/llms.txt. Where the two skills differ, this one wins.
 
-If they ask to save edits they made themselves, such as to a dotfile, to land
-a save, or to bring a machine's checkout up to date, follow
-[references/push-and-pull.md](references/push-and-pull.md) instead of
-[Make the change](#make-the-change).
+- **For a question**, answer it from the configs and guides, and change
+  nothing.
+- **To save the user's own edits, land a save, or update a checkout**, follow
+  [references/push-and-pull.md](references/push-and-pull.md), with the
+  [rules](#rules) below.
+- **For anything else**, [make the change](#make-the-change).
 
 ## The repository
 
-[seven7thirty3five5/bootstrap](https://github.com/seven7thirty3five5/bootstrap)
-is each machine's global mise config, a live Git checkout at `~/.config/mise`.
-Work there, or in the clone you're in, such as in a cloud session.
-
-README.md says what each machine is and where its updates come from.
+It's a live Git checkout at `~/.config/mise`, each machine's global mise
+config. Work there, or in the clone you're in. README.md is the overview.
 
 - `conf.d/shared.toml` is every machine's config, and `config.<machine>.toml`
-  adds one machine's, chosen by its Git-ignored `miserc.local.toml`.
-- The dotfiles in `~` are links into `dotfiles/shared/`, so an edit there
-  changes the machine at once. Files their apps also write are merged instead,
-  as the comments in `conf.d/shared.toml` say.
-- `docs/<machine>.md` is each machine's guide, with numbered steps for what
-  mise can't do. README.md is the overview.
-- `skills/bootstrap/` is this skill. The user's other skills are in
-  [seven7thirty3five5/skills](https://github.com/seven7thirty3five5/skills).
-- `main` takes pull requests only. CI's one lint job runs fish's syntax check,
-  actionlint, gitleaks, and the configs against mise's schema.
+  adds one machine's.
+- `dotfiles/shared/` holds the dotfiles. Most are linked into `~`, so an edit
+  changes the machine at once.
+- `docs/<machine>.md` is each machine's guide, with the steps done by hand.
 
-## What the user wants
-
-Simplicity and consistency come first: leave the configs as plain and as
-uniform as you found them.
-
-- **Declare it, or write it down.** The configs declare what each machine
-  gets, and mise does the work. What mise can't declare, such as a sign-in, an
-  app with no package, or git's name and email, is a numbered step in the
-  machine's guide, not a script. There's no install script besides mise.
-- **Keep hooks rare and short.** A hook is for work that has to happen at a
-  set point in a run and that nothing declares. It's a few guarded lines, with
-  a comment saying why it runs at that point. Long bash becomes a numbered
-  step in the guide instead.
-- **Configure less.** Use each app's own installer and defaults. Change a
-  default only when it does harm, as Docker publishing ports past the VPS's
-  firewall would.
-- **The same everywhere.** Every machine gets the same tools, skills and
-  dotfiles, and the configs and guides use the same patterns, names and order.
-  A machine differs only where it has to, and its comment says why.
-- **One source, linked.** Where several apps need the same file, one copy is
-  the source and the others link to it.
-- **Skills and AGENTS.md for Pi alone.** Claude Code, Codex and Antigravity
-  run stock: give them no skill, plugin, hook or global instructions, and put
-  nothing in `~/.agents/skills`, which the last two also read.
-- **The repository is the source of truth**, but only setup overwrites. The
-  command that sets a machine up has `--force-dotfiles`, which replaces any
-  file where a dotfile goes, since a new machine comes with its own. No other
-  `mise bootstrap` has it: a run stops and names the file, so the user
-  decides what to keep from it.
-- **The latest versions.** Tools come from mise, at `"latest"`. The system's
-  package manager holds only what doesn't suit mise, and an app the system
-  keeps old comes from its maker's install script or apt repository.
-- **Do what others do.** Follow each maker's documented way of installing and
-  setting up, and note the quirks the user would trip on in the guide, at the
-  step where they bite.
-- **The official way, or none.** Use what each tool documents: its own flags,
-  settings and commands, and mise's own sections. Don't piece together a
-  workaround to make something work, such as a background loop, a hook that
-  does a mise step's job, a guard that looks inside a tool's own folders, or
-  a fallback that hides a failure. If what the user asks for has no official
-  or idiomatic way, say so, with what the tool does offer and what stays a
-  step by hand. Leaving it undone is a fine answer.
-- **Short comments and guides.** Only what the user needs to know.
-- **Propose, then make it.** The user reviews each change before you make it,
-  so nothing unconventional gets in unseen. Suggest what they may be missing,
-  such as a setting, a risk or a simpler way, but make only what they confirm.
+The user's own skills are in
+[seven7thirty3five5/skills](https://github.com/seven7thirty3five5/skills).
 
 ## Rules
 
-- **Don't apply the config.** Never run `mise bootstrap` for real, on any
-  machine: the user applies a change. Check it with a dry run instead.
-- **omarchy-vm upgrades as a whole**, through `omarchy-update`: never use
-  `mise bootstrap --update`, `--upgrade` or `packages upgrade` there, or in its
-  config or guide.
-- **ubuntu-vps closes OpenSSH only after Tailscale is signed in.** Keep its
-  `post-packages` hook that signs in, ahead of the files, services and
-  firewall. Never unmask OpenSSH, and never suggest a run that skips the hook,
-  such as one with `--only` or `--no-hooks`, or a part's own `apply`.
-- **Every run repeats everything.** Hooks, the `bootstrap` task and the update
-  tasks run in full every time, so each step must be safe to repeat: use a
-  command that already is, and guard only one that isn't.
-- **Nothing private.** No secrets, tokens, email addresses, IP addresses or
-  tailnet names, and nothing personal beyond the machine names and the GitHub
-  URL. Paths use `~` or `$HOME`. This repository handles no secrets: if a
-  request comes with one, keep it out, and tell the user where it goes on the
-  machine instead, such as the app's own config.
-- **Edit the configs by hand.** `mise use -g` writes `config.toml`, which,
-  like `*.local.toml`, belongs to one machine and stays out of Git: use it
-  only for what the user wants on one machine alone.
+- **Don't apply anything.** Never run `mise bootstrap` without `--dry-run`, or
+  the `update` task, on any machine: that's the user's to do.
+- **Edit the configs by hand**, not with `mise use` or the other commands the
+  `mise` skill suggests for it. `mise use -g` writes `config.toml`, which Git
+  ignores, so the other machines would never get the change.
+- **Support the oldest mise that `min_version` allows.** Omarchy's lags
+  behind.
+- **omarchy-vm upgrades only through `omarchy-update`.** Never use
+  `mise bootstrap --update`, `--upgrade` or `packages upgrade` for it.
+- **ubuntu-vps closes OpenSSH only after Tailscale is signed in**, or the user
+  is locked out. Keep the `post-packages` hook that signs in, never unmask
+  OpenSSH, and never suggest a run that skips the hook, such as one with
+  `--only` or `--no-hooks`, or a part's own `apply`.
+- **Only a machine's first setup has `--force-dotfiles`.** Any other run stops
+  at a file in a dotfile's place, so the user decides what to keep.
+- **Every run repeats every hook and task**, so each step must be safe to
+  repeat.
+- **Nothing private:** no secrets, email addresses, IP addresses or tailnet
+  names. If a request comes with a secret, tell the user where it goes on the
+  machine instead.
 
-## Where a change goes
+## What the user wants
 
-| Change | Where |
-| --- | --- |
-| For every machine | `conf.d/shared.toml` and `dotfiles/shared/` |
-| For one machine | `config.<machine>.toml` |
-| A command-line tool | `[tools]`, with `os = [...]` if only some platforms can install it |
-| What doesn't suit mise, such as fish, git, gh or a desktop app | `[bootstrap.packages]`: `brew:`, `brew-cask:`, `pacman:` or `apt:` |
-| An app the system lacks or keeps old | its maker's install script, in the machine's `pre-packages` hook, or its apt repository, in `[bootstrap.apt.sources]` |
-| A skill | the user's own, in [seven7thirty3five5/skills](https://github.com/seven7thirty3five5/skills), with an entry in `[skills]` for a new folder there; another's, as its own entry in `[skills]` |
-| A dotfile | its file in `dotfiles/shared/`, the same on every machine |
-| A setting in a file its app also writes | its key in its file in `dotfiles/shared/`, merged by an entry in `[dotfile_groups.shared.entries]` |
-| A key or command of a tool that isn't obvious | a comment beside the tool where the config lists it |
-| gh's extensions, Pi's packages | a line in the `bootstrap` task |
-| An update, or a chore to repeat, such as a cleanup | one line in the machine's `update` task, not a timer or a service |
-| What the user does by hand | a numbered step in the machine's guide |
+Simple, uniform configs. Write each thing the way the configs already do, and
+keep every machine the same unless it has to differ.
 
-The code is the spec: write each the way the configs already do.
+- **The official way, or none.** Use what each tool documents, and mise's own
+  sections. Don't build a workaround, such as a background loop, a hook that
+  does a mise step's job, or a fallback that hides a failure. If there's no
+  official way, say so, with what the tool does offer. Leaving it undone is a
+  fine answer.
+- **Declare it, or write it down.** What mise can't declare, such as a
+  sign-in, is a numbered step in the machine's guide, not a script. A hook is
+  a last resort, and a few lines at most.
+- **The latest versions, at their defaults.** Tools come from mise at
+  `"latest"`, with no pins, and the system's packages hold only what doesn't
+  suit mise. Change a default only when it does harm.
+- **Upkeep goes in the `update` task**, not in a timer or a service.
+- **Skills and global instructions are for Pi alone.** Claude Code, Codex and
+  Antigravity run stock, so put nothing in `~/.agents/skills`, which the last
+  two also read.
+- **Short comments and guides**, with only what the user needs to know.
+  Comments go on lines of their own, and text wraps at about 80 columns.
 
 ## Make the change
 
-1. **Check the checkout.** Run `git status`. If it isn't on `main`, or has
-   changes, another change may be in progress, or the user may have edits of
-   their own waiting: ask whether to build on it, start afresh, or
-   [save their edits](references/push-and-pull.md) first. Otherwise, run
-   `git pull --ff-only`, to read GitHub's latest.
-
-2. **Read first:** the files you'll change, and the guide of each machine the
-   change affects.
-
-3. **Check the docs** for each key, flag and command you'll write: mise's, as
-   [mise moves fast](#mise-moves-fast) says, and each tool's own, for its
-   official way.
-
-4. **Propose the change, and wait.** Tell the user what each machine will get
-   or stop getting, what you'll change in each file, quoting the lines that
-   show a choice, such as a config entry or a hook, and what they'll do by
-   hand. Say where it departs from how the configs already do things, and
-   where part of the request has no official way. Change nothing until they
-   confirm it; if they ask for edits, propose it again.
-
-5. **Start a branch** named for the change, unless your environment names one
-   or you're building on a change in progress:
-
-   ```sh
-   git switch -c add-ripgrep
-   ```
-
-6. **Make the change** in the configs, then in README.md, each guide and this
-   skill wherever they describe it: search them for the names you touched.
-   Write it [the way the rest is written](#write-it-like-the-rest). If it needs
-   something the proposal didn't cover, ask before adding it.
-
-7. **[Check it](#check-it)**, and fix what fails.
-
-8. **Commit, push and open [the pull request](#the-pull-request).** Then watch
-   CI with `gh pr checks --watch`, and fix a failure on the branch. If it
-   reports no checks, CI hasn't started yet: run it again. Don't merge.
-
-9. **Tell the user** what changed, the pull request's link, and its Applying
-   it section: how to try the change, merge it, and finish it on each machine.
+1. **Check the checkout.** If it isn't on `main`, or has changes, ask whether
+   to build on them, start afresh, or
+   [save them](references/push-and-pull.md) first. Otherwise, run
+   `git pull --ff-only`.
+2. **Read** the files you'll change, the guides of the machines affected, and
+   the docs of each tool involved.
+3. **Propose it, and wait.** Say what each machine gets or loses, quote the
+   lines that show a choice, and list what the user does by hand. Point out
+   anything unconventional, and anything they may be missing. Change nothing
+   until they confirm.
+4. **Make it on a branch**, and update README.md, the guides and this skill
+   wherever they describe it. If it needs something you didn't propose, ask
+   first.
+5. **[Check it](#check-it)**, then open [the pull request](#the-pull-request).
+   Watch CI with `gh pr checks --watch`, and fix what fails. If it reports no
+   checks, CI hasn't started yet: run it again. Don't merge.
+6. **Tell the user** what changed, with the link and how to apply it.
 
 ## Check it
 
-Stage everything first, with `git add -A`: mise links only the dotfiles Git
-tracks.
+Run `git add -A` first, since mise links only the dotfiles Git tracks. CI
+checks the syntax, the schema and for secrets, with the commands in
+`.github/workflows/ci.yml`. What it doesn't do is a dry run, so do one for
+each machine affected, from the repository's root, in a throwaway home:
 
-- **fish:** `fish --no-execute <file>` for each fish file.
-- **The schema**, as CI checks it:
+```sh
+t=$(mktemp -d) && mkdir "$t/home" &&
+  env HOME="$t/home" MISE_CONFIG_DIR="$PWD" MISE_STATE_DIR="$t/state" \
+    MISE_DATA_DIR="$t/data" MISE_CACHE_DIR="$t/cache" \
+    mise -C "$t" bootstrap -E mac-mini --dry-run
+```
 
-  ```sh
-  uvx check-jsonschema --schemafile https://mise.jdx.dev/schema/mise.json conf.d/shared.toml config.*.toml
-  ```
-
-- **A dry run** of each machine the change affects, from the repository's
-  root, with throwaway mise directories and home:
-
-  ```sh
-  t=$(mktemp -d) && mkdir "$t/home" &&
-    env HOME="$t/home" MISE_CONFIG_DIR="$PWD" MISE_STATE_DIR="$t/state" \
-      MISE_DATA_DIR="$t/data" MISE_CACHE_DIR="$t/cache" \
-      mise -C "$t" bootstrap -E mac-mini --dry-run
-  ```
-
-  On macOS, omarchy-vm's config skips its Linux-only parts, but ubuntu-vps's
-  stops at its `docker` group: dry-run that one on Linux. On the machine the
-  change is for, `mise bootstrap --dry-run` in the checkout also shows just
-  what applying it will change.
-- **By eye:** the comment rule, the 80-column wrap, the guides' step numbers
-  and links, and that nothing private got in.
-
-If a check can't run, for want of mise or the network, say so in the pull
-request.
-
-## Write it like the rest
-
-- **Comments** go on lines of their own, never after code, with a blank line
-  above each, except on a file's first line. They say what a part does and
-  the quirk that bites, in a sentence or two.
-- **Configs** keep their order, roughly the order a run applies things, with
-  the update task last. Related entries share a commented block, as the
-  linters do.
-- **Update tasks** run the system's packages first, then mise and this
-  repository, then what they install. Leave a blank line between different
-  programs' commands, and none between one program's, such as `brew update`
-  and `brew upgrade`.
-- **Guides** number their steps in the order the user runs them, numbering on
-  across subsections, with each quirk at its step. Every guide has the same
-  sections.
-- **README.md, the guides and this skill** stay in step with the configs.
-  README.md has the machines, the command that sets one up, and what works
-  the same on every machine: updating and changing the setup. A guide has
-  only what differs on its machine.
-- **Prose** is short and plain, wrapped at about 80 columns. Tables may run
-  longer.
-- **Commands** are called by name, never by path, and herdr-core as
-  `herdr-core`, not `hc`.
-
-## mise moves fast
-
-Don't write a key, flag or command from memory. Read its page in the docs that
-come with mise's own skill, `mise`, which match the installed version, or
-without that skill, find it through https://mise.jdx.dev/llms.txt. Write only
-what works on the oldest mise that `min_version` allows, since Omarchy's lags
-behind. And where that skill says to change a config with `mise use`, edit it
-by hand here, as the [rules](#rules) say.
+ubuntu-vps's needs Linux. On macOS, omarchy-vm's skips its Linux-only parts.
 
 ## The pull request
 
-One pull request per request; if you built on a change in progress, update
-its pull request instead. The title is the commit's subject: imperative,
-capitalized, with no period, like the history's "Add ripgrep" or "Merge only
-once CI passes". The body:
+One for each request. The title is imperative, like "Add ripgrep". The body:
 
 ```markdown
 ## What changed
@@ -255,11 +134,9 @@ once CI passes". The body:
 ## Applying it
 
 - **Try it** on <machine>, before merging: `mise bootstrap` in a checkout on
-  this branch, after any step it needs first, such as deleting the file a new
-  dotfile was copied from.
-- **Merge it** once CI passes, from that checkout, which switches it back to
-  `main`: `gh pr checks --watch && gh pr merge --squash --delete-branch`.
+  this branch, after any step it needs first.
+- **Merge it** once CI passes, from that checkout:
+  `gh pr checks --watch && gh pr merge --squash --delete-branch`.
 - **Finish it**: the other machines get it at their next `update`. By hand:
-  <each machine's step, such as `mise prune` after removing a tool, or
-  "nothing">.
+  <each machine's step, or "nothing">.
 ```
