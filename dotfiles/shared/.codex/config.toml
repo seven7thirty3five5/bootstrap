@@ -13,10 +13,10 @@ sandbox_mode = "danger-full-access"
 # you, such as for an app's tool, so a worker doesn't wait on you.
 approvals_reviewer = "auto_review"
 
-# The status line. agent-statusline draws the same one in Claude Code and
-# Antigravity; Codex takes it from an MCP server instead of a command.
+# The status line. A script, status-line, draws the same one in Claude Code,
+# Antigravity and Pi; Codex takes it from an MCP server instead of a command.
 [tui]
-status_line_provider = { server = "agent-statusline", tool = "statusline" }
+status_line_provider = { server = "status-line", tool = "statusline" }
 
 # No tips or recaps. The rest is quiet by default: thinking stays hidden, and a
 # finished turn's tool calls collapse.
@@ -28,6 +28,6 @@ auto_recap = false
 [notice]
 hide_rate_limit_model_nudge = true
 
-[mcp_servers.agent-statusline]
-command = "agent-statusline"
+[mcp_servers.status-line]
+command = "status-line"
 args = ["codex"]

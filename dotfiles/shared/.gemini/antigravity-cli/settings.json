@@ -1,7 +1,7 @@
 {
   "statusLine": {
     "type": "command",
-    "command": "agent-statusline agy"
+    "command": "status-line agy"
   },
   "usageIndicators": ["quota", "reset"],
   "altScreenMode": "always",

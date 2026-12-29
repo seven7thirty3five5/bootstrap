@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""The same status line for Claude Code, Antigravity's agy and Codex.
+"""The same status line for Claude Code, Antigravity's agy, Codex and Pi.
 
-agent-statusline claude   Claude Code's statusLine command: JSON in, line out
-agent-statusline agy      agy's statusLine command, which works the same way
-agent-statusline codex    Codex's status line provider, an MCP server on stdio
+status-line claude   Claude Code's statusLine command: JSON in, line out
+status-line agy      agy's statusLine command, which works the same way
+status-line codex    Codex's status line provider, an MCP server on stdio
+status-line pi JSON  run by Pi's extension, status-line
 
 Each from_* function reads one app's data into the same fields, and columns()
 alone decides what the line shows.
@@ -23,12 +24,19 @@ GAP = 1
 # Claude Code recolors plain text, so that has a color of its own here too: a
 # gray that reads on light and dark themes.
 GRAY = "#8a8a8a"
+
+# For a limit that's used up.
+DARK_RED = "#d70000"
+
+# The 256-color codes, which Codex uses too. Some terminals brighten bold text
+# in the 16-color ones, so the apps wouldn't match.
 ANSI = {
-    "red": "1;31",
-    "green": "1;32",
-    "yellow": "1;33",
-    "blue": "1;34",
-    "magenta": "1;35",
+    "red": "1;38;5;1",
+    "green": "1;38;5;2",
+    "yellow": "1;38;5;3",
+    "blue": "1;38;5;4",
+    "magenta": "1;38;5;5",
+    DARK_RED: "1;38;2;215;0;0",
     GRAY: "38;2;138;138;138",
 }
 
@@ -48,14 +56,15 @@ def from_claude(data):
         "model": dig(data, "model", "display_name"),
         "effort": dig(data, "effort", "level"),
         "cwd": dig(data, "workspace", "current_dir"),
+        "tokens": dig(data, "context_window", "total_input_tokens"),
+        "window": dig(data, "context_window", "context_window_size"),
         "context": dig(data, "context_window", "used_percentage"),
         "limits": [
             (
-                label,
                 dig(data, "rate_limits", key, "used_percentage"),
                 dig(data, "rate_limits", key, "resets_at"),
             )
-            for label, key in (("5h", "five_hour"), ("7d", "seven_day"))
+            for key in ("five_hour", "seven_day")
         ],
     }
 
@@ -71,12 +80,11 @@ def from_agy(data):
     # Gemini's models share one quota, and everyone else's share another.
     group = "gemini" if model.startswith("Gemini") else "3p"
     limits = []
-    for label, key in (("5h", f"{group}-5h"), ("7d", f"{group}-weekly")):
+    for key in (f"{group}-5h", f"{group}-weekly"):
         left = dig(data, "quota", key, "remaining_fraction")
         resets = dig(data, "quota", key, "reset_time")
         limits.append(
             (
-                label,
                 None if left is None else 100 * (1 - left),
                 resets and datetime.fromisoformat(resets).timestamp(),
             )
@@ -85,19 +93,30 @@ def from_agy(data):
         "model": model,
         "effort": effort,
         "cwd": dig(data, "workspace", "current_dir"),
+        "tokens": dig(data, "context_window", "total_input_tokens"),
+        "window": dig(data, "context_window", "context_window_size"),
         "context": dig(data, "context_window", "used_percentage"),
         "limits": limits,
     }
+
+
+def chatgpt_limits(windows, resets):
+    """ChatGPT's limits, which only their length tells apart."""
+    by_length = {dig(window, "window_minutes"): window for window in windows}
+    return [
+        (
+            dig(by_length, minutes, "used_percent"),
+            dig(by_length, minutes, resets),
+        )
+        for minutes in (5 * 60, 7 * 24 * 60)
+    ]
 
 
 def from_codex(data):
     thread = data.get("thread")
     plans = dig(data, "account", "rate_limits") or [{}]
     plan = next((p for p in plans if p.get("limit_id") == "codex"), plans[0])
-    windows = {
-        dig(window, "window_minutes"): window
-        for window in (plan.get("primary_limit"), plan.get("secondary_limit"))
-    }
+    windows = (plan.get("primary_limit"), plan.get("secondary_limit"))
 
     # Codex puts a hyphen after the number in most names: "GPT-6.3-Astra".
     model = dig(thread, "model", "display_name") or ""
@@ -105,93 +124,110 @@ def from_codex(data):
         "model": re.sub(r"(?<=\d)-(?=[A-Z])", " ", model),
         "effort": dig(thread, "model", "reasoning_level"),
         "cwd": dig(thread, "workspace", "cwd"),
+        "tokens": dig(thread, "usage", "context", "used_tokens"),
+        "window": dig(thread, "usage", "context", "context_window_size"),
         "context": dig(thread, "usage", "context", "used_percentage"),
-        "limits": [
-            (
-                label,
-                dig(windows, minutes, "used_percent"),
-                dig(windows, minutes, "resets_at"),
-            )
-            for label, minutes in (("5h", 5 * 60), ("7d", 7 * 24 * 60))
-        ],
+        "limits": chatgpt_limits(windows, "resets_at"),
+    }
+
+
+def from_pi(data):
+    windows = [dig(data, "limits", name) for name in ("primary", "secondary")]
+    return {
+        "model": dig(data, "model"),
+        "effort": dig(data, "effort"),
+        "cwd": dig(data, "cwd"),
+        "tokens": dig(data, "context", "tokens"),
+        "window": dig(data, "context", "contextWindow"),
+        "context": dig(data, "context", "percent"),
+        "limits": chatgpt_limits(windows, "reset_at"),
     }
 
 
 # What the line shows.
 
 
-def git(cwd, *command):
-    """The lines a git command prints there, or none if it fails."""
-    result = subprocess.run(
-        ["git", "-C", cwd, *command],
+def folder(cwd):
+    """The name of the project's folder, or of this one outside a project."""
+    found = subprocess.run(
+        ["git", "-C", cwd, "rev-parse", "--show-toplevel"],
         capture_output=True,
         check=False,
         text=True,
         timeout=2,
     )
-    return result.stdout.splitlines() if result.returncode == 0 else []
-
-
-def place(cwd):
-    """The project's folder and the branch, or only the branch in a worktree."""
-    # The branch, or the commit when none is checked out.
-    branch = git(cwd, "symbolic-ref", "--short", "-q", "HEAD")
-    branch = branch or git(cwd, "rev-parse", "--short", "HEAD")
-
-    # A worktree has a git folder of its own beside the one it shares.
-    paths = ("--git-dir", "--git-common-dir", "--show-toplevel")
-    found = git(cwd, "rev-parse", "--path-format=absolute", *paths)
-    own, shared, top = found or (None, None, os.path.abspath(cwd))
-    folder = [os.path.basename(top) or top] if own == shared else []
-    return " ".join(folder + [f"\ue0a0 {name}" for name in branch])
+    path = found.stdout.strip() or os.path.abspath(cwd)
+    if path == os.path.expanduser("~"):
+        return "~"
+    return os.path.basename(path) or path
 
 
 def titled(model, effort):
     """A model and its reasoning level: "GPT-6.3 Astra (Low)"."""
+    model = model or ""
     if effort:
-        effort = "(XHigh)" if effort == "xhigh" else f"({effort.capitalize()})"
-    return " ".join(filter(None, (model, effort)))
+        effort = " (XHigh)" if effort == "xhigh" else f" ({effort.capitalize()})"
+    return model + (effort or "")
 
 
 def level(used):
     return "red" if used >= 80 else "yellow" if used >= 60 else "green"
 
 
-def clock(timestamp):
-    """A time within the next day, and a weekday after that."""
-    at = datetime.fromtimestamp(timestamp)
-    if timestamp - time.time() < 86400:
-        return at.strftime("%I:%M%p").lstrip("0").lower()
-    return at.strftime("%a")
+def percent(used):
+    """How much is used: "6%" or "100%"."""
+    return (f"{round(used)}%", DARK_RED if round(used) >= 100 else level(used))
+
+
+def short(tokens):
+    """A number of tokens: "850", "38k" or "1.5M"."""
+    if tokens is None:
+        return "–"
+    if tokens < 1000:
+        return str(tokens)
+    if tokens < 999_500:
+        return f"{tokens / 1000:.0f}k"
+    return f"{tokens / 1_000_000:.1f}".removesuffix(".0") + "M"
+
+
+def left(timestamp):
+    """The time until then: "41m", "4h32m" or "5d23h"."""
+    minutes = int(timestamp - time.time()) // 60
+    hours, minutes = divmod(minutes, 60)
+    days, hours = divmod(hours, 24)
+    if days:
+        return f"{days}d{hours}h"
+    return f"{hours}h{minutes}m" if hours else f"{minutes}m"
 
 
 def columns(info):
-    """The columns from left to right, each a list of (text, color) pieces.
-
-    Each has a set width, so that the lines of different apps line up. Only the
-    folder and the branch can be of any length, so they go last.
-    """
+    """The columns from left to right, each a list of (text, color) pieces."""
     model = titled(info["model"], info["effort"])
 
-    # The gauge and the colors are the ones starship draws for Claude Code.
-    context = round(info["context"] or 0)
-    full, rest = divmod(min(context, 100), 20)
-    gauge = ("█" * full + "▒" * (rest >= 5)).ljust(5, "░")
+    # The color is from the app's own percentage: in Claude Code and agy, that's of
+    # the size at which they compact.
+    tokens = info["tokens"]
+    color = GRAY if tokens is None else level(info["context"] or 0)
+
+    # Codex doesn't know the size before the first reply.
+    size = f"/{short(info['window'])}" if info["window"] else ""
     line = [
-        [(f"🤖 {model:<26.26}", "blue")],
-        [(f"{gauge} {context:3}%", level(context))],
+        [(model or "–", "blue")],
+        [(short(tokens), color), (size, GRAY)],
     ]
 
-    # The apps may not know the limits yet: Claude Code needs a first reply.
-    for label, used, resets in info["limits"]:
-        share = "–" if used is None else f"{used:.0f}%"
-        color = GRAY if used is None else level(used)
-        when = f" → {clock(resets)}" if resets and resets > time.time() else ""
-        line.append([(f"{label} {share:>4}", color), (f"{when:<10}", GRAY)])
+    # The 5-hour limit, then the weekly one. The apps may not know them yet: Claude
+    # Code needs a first reply.
+    for used, resets in info["limits"]:
+        if used is None:
+            line.append([("–", GRAY)])
+            continue
+        when = f"/{left(resets)}" if resets and resets > time.time() else ""
+        line.append([percent(used), (when, GRAY)])
 
     for column in line:
-        column.append((" │", GRAY))
-    return [*line, [(place(info["cwd"] or "."), "magenta")]]
+        column.append((" ·", GRAY))
+    return [*line, [(folder(info["cwd"] or "."), "magenta")]]
 
 
 def line_for(read, data):
@@ -199,7 +235,7 @@ def line_for(read, data):
     try:
         return columns(read(data))
     except Exception as error:  # noqa: BLE001
-        return [[(f"agent-statusline: {error!r}", "red")]]
+        return [[(f"status-line: {error!r}", "red")]]
 
 
 # How each app takes it.
@@ -225,6 +261,16 @@ def to_ansi(line, width, indent=""):
     return "\n".join(rows)
 
 
+def codex_text(text, color):
+    """A colored text in Codex's UI tree."""
+    props = {
+        "color": color,
+        "weight": "normal" if color == GRAY else "bold",
+        "preserveWhitespace": True,
+    }
+    return {"type": "text", "props": props, "children": [text]}
+
+
 def to_codex(line):
     """The same columns as Codex's UI tree, which Codex wraps itself."""
     row = {
@@ -232,36 +278,26 @@ def to_codex(line):
         "props": {"gap": GAP, "rowGap": 0, "wrap": "wrap"},
         "children": [
             {
-                "type": "text",
-                "props": {"preserveWhitespace": True},
-                "children": [
-                    {
-                        "type": "text",
-                        "props": {
-                            "color": color,
-                            "weight": "normal" if color == GRAY else "bold",
-                        },
-                        "children": [text],
-                    }
-                    for text, color in column
-                ],
+                "type": "row",
+                "props": {"gap": 0},
+                "children": [codex_text(*piece) for piece in column],
             }
             for column in line
         ],
     }
 
-    # Codex gives the line 2 cells more than the others do. A gap and a space
-    # after it take them up, so all three wrap at the same widths.
+    # Codex gives the line 2 cells more than Claude Code and agy do. A gap and a
+    # space after it take them up, so all three wrap at the same widths.
     space = {"type": "text", "props": {"preserveWhitespace": True}, "children": [" "]}
     return {"type": "row", "props": {"gap": GAP}, "children": [row, space]}
 
 
 # Codex's provider. Its create-statusline skill describes the protocol.
 
-URI = "ui://agent-statusline/footer"
+URI = "ui://status-line/footer"
 TOOL = {
     "name": "statusline",
-    "title": "agent-statusline",
+    "title": "status-line",
     "description": "Draws the user's status line. Not for the model to call.",
     "inputSchema": {"type": "object", "properties": {}},
     "annotations": {"readOnlyHint": True},
@@ -276,7 +312,7 @@ def answer(method, params):
         return {
             "protocolVersion": "2025-06-18",
             "capabilities": {"tools": {}, "resources": {}},
-            "serverInfo": {"name": "agent-statusline", "version": "1.0"},
+            "serverInfo": {"name": "status-line", "version": "1.0"},
         }
     if method == "ping":
         return {}
@@ -316,7 +352,7 @@ def serve():
 
 
 def main():
-    app = sys.argv[1] if len(sys.argv) == 2 else None
+    app = sys.argv[1] if len(sys.argv) > 1 else None
     if app == "codex":
         serve()
     elif app == "claude":
@@ -327,6 +363,10 @@ def main():
         data = json.load(sys.stdin)
         width = (dig(data, "terminal_width") or 80) - 4
         print(to_ansi(line_for(from_agy, data), width, indent="  "))
+    elif app == "pi":
+        data = json.loads(sys.argv[2])
+        width = data["width"] - 4
+        print(to_ansi(line_for(from_pi, data), width, indent="  "))
     else:
         sys.exit(__doc__)
 
