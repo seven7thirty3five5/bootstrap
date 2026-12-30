@@ -24,8 +24,8 @@ GAP = 1
 # Claude Code recolors plain text, so that has a color of its own here too: a
 # gray that reads on light and dark themes.
 GRAY = "#8a8a8a"
-IVORY = "#fff8e7"
-LILAC = "#c7a6c9"
+IVORY = "#fff4dc"
+SOFT_PINK = "#dfa9bf"
 
 # For a limit that's used up.
 DARK_RED = "#d70000"
@@ -36,8 +36,8 @@ ANSI = {
     "red": "1;38;5;1",
     "green": "1;38;5;2",
     "yellow": "1;38;5;3",
-    IVORY: "1;38;2;255;248;231",
-    LILAC: "1;38;2;199;166;201",
+    IVORY: "1;38;2;255;244;220",
+    SOFT_PINK: "1;38;2;223;169;191",
     DARK_RED: "1;38;2;215;0;0",
     GRAY: "38;2;138;138;138",
 }
@@ -229,7 +229,7 @@ def columns(info):
 
     for column in line:
         column.append((" ·", GRAY))
-    return [*line, [(folder(info["cwd"] or "."), LILAC)]]
+    return [*line, [(folder(info["cwd"] or "."), SOFT_PINK)]]
 
 
 def line_for(read, data):
