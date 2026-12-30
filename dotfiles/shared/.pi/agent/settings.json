@@ -1,6 +1,11 @@
 {
   "defaultThinkingLevel": "high",
+  "defaultTools": ["+grep", "+find", "+ls"],
   "pi-fast": {
     "enabledByDefault": true
+  },
+  "tidy": {
+    "userMessageAlign": "right",
+    "userMessageFill": false
   }
 }
