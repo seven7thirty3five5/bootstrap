@@ -5,6 +5,15 @@
 - Use `ask_user_question` when asking me to approve or choose, even for yes/no.
   Ask in chat only if the tool is unavailable.
 
+## Artifact delivery
+
+- Serve HTML artifacts in Lavish for review. Render Markdown as HTML for
+  browser review; keep the Markdown source if requested.
+- Verify that Lavish's MagicDNS session URL serves the expected artifact over
+  Tailscale. Give that clickable URL first, not a local path or `localhost`.
+- If the tailnet link is unavailable, say so and give the key content in chat.
+  Keep artifact hosting private to the tailnet: no Funnel or external shares.
+
 ## Skills after compaction
 
 After compaction, check the first user message for an explicit `/skill:name`
