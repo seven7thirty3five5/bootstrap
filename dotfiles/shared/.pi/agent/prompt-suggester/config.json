@@ -6,6 +6,7 @@
     "showUsageInPanel": false
   },
   "inference": {
+    "seederThinking": "high",
     "suggesterThinking": "high"
   }
 }
