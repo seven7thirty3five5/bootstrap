@@ -176,9 +176,12 @@ manifest = "git"
 "~/.claude/settings.json/shared" = { merge = true }
 "~/.codex/config.toml/shared" = { merge = true }
 "~/.gemini/antigravity-cli/settings.json/shared" = { merge = true }
+
 "~/.pi/agent/settings.json/shared" = { merge = true }
+"~/.pi/agent/.extmgr-cache/preferences.json/shared" = { merge = true }
 "~/.pi/agent/pi-blackhole/pi-blackhole-config.json/shared" = { merge = true }
 "~/.pi/agent/prompt-suggester/config.json/shared" = { merge = true }
+
 "~/.config/fresh/config.json/shared" = { merge = true, format = "jsonc" }
 
 # fish comes from each machine's package manager. In fish, alt-e opens the
@@ -248,5 +251,6 @@ run = [
   "pi install npm:pi-tidy",
   "pi install npm:@cthulberg/pi-autoresume",
   "pi install npm:lavish-axi",
+  "pi install npm:pi-extmgr",
   "pi install git:github.com/earendil-works/pi-claude-code",
 ]

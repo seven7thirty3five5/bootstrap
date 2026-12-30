@@ -2,6 +2,7 @@
   "suggestion": {
     "strategy": "transcript-steering",
     "maxSuggestionChars": 500,
+    "ghostAcceptKeys": ["space", "right"],
     "showPanelStatus": false,
     "showUsageInPanel": false
   },

@@ -5,6 +5,17 @@
 - Use `ask_user_question` when asking me to approve or choose, even for yes/no.
   Ask in chat only if the tool is unavailable.
 
+## Artifact delivery
+
+- Use Lavish for browser feedback. For view-only files and downloads, use
+  `tailscale serve` and keep the original file format. Ask before changing Serve
+  configuration. Never use Funnel.
+- Put short Markdown directly in chat.
+- Verify that the MagicDNS review or file URL serves the intended artifact over
+  Tailscale. Give that clickable URL first, not a local path or `localhost`.
+- If no tailnet link is available, say so and give the key content in chat.
+  Keep artifact hosting private to the tailnet: no external shares.
+
 ## Skills after compaction
 
 After compaction, check the first user message for an explicit `/skill:name`
