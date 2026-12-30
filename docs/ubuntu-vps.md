@@ -27,6 +27,7 @@ on top of [`conf.d/shared.toml`](../conf.d/shared.toml).
 - **Locked down to Tailscale:** OpenSSH is off, root's SSH key is gone, and the
   firewall lets in only the tailnet. You log in as `dev`, over Tailscale SSH.
 - **4 GiB of swap**, and higher file-watcher limits.
+- **Pacific Time** (`America/Los_Angeles`), with automatic PST/PDT changes.
 
 ## Set it up
 

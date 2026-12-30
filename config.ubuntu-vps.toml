@@ -1,6 +1,9 @@
 # ubuntu-vps: kurtis-ubuntu-vps, a headless Ubuntu 26.04 dev machine reached
 # only over Tailscale. mise reads this file on top of conf.d/shared.toml.
 
+# The host settings need this version.
+min_version = "2026.12.15"
+
 # Packages --------------------------------------------------------------------
 
 # Apps Ubuntu lacks or keeps old, from their install scripts, which add their
@@ -78,6 +81,9 @@ sudo tailscale set --ssh
 state = "absent"
 
 # System settings -------------------------------------------------------------
+
+[bootstrap.settings.host]
+timezone = "America/Los_Angeles"
 
 [bootstrap.files."/etc/sysctl.d/90-inotify.conf"]
 content = """
