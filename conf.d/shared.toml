@@ -98,7 +98,9 @@ shfmt = "latest"
 # an earlier session; `atuin resume` finds any agent's. The first three show
 # Pi's status line too, drawn by dotfiles/shared/.local/bin/status-line,
 # and little else but their replies: ctrl-o shows the rest in Claude Code and
-# Antigravity.
+# Antigravity. Pi's compact-and-preserve-skills, in
+# dotfiles/shared/.pi/agent/extensions/, compacts a session at 260,000 tokens
+# and keeps the skills used in it.
 claude = "latest"
 codex = "latest"
 antigravity-cli = "latest"
