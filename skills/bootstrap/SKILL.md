@@ -85,11 +85,11 @@ configs already do. Keep the machines the same, unless one must differ. If a
 request goes against a point below, say so in the proposal, and let the user
 decide.
 
-- **The official way, or none.** Use what each tool documents, and mise's own
-  sections. If there is no official way, say so, and say what the tool offers
-  instead. It is a good answer to leave the request undone. The user rejects
-  workarounds, such as a background loop or a fallback that hides a failure. A
-  hook that does the work of a mise step is one too.
+- **The official way, or none.** Use documented options and mise's own
+  sections. If neither mise nor the app has a documented way, keep the
+  existing behavior and explain why. Do not add a helper script or wrapper
+  to imitate a missing feature. Do not replace a mise step with a hook.
+  Do not add background loops or fallbacks that hide failures.
 - **Declare it, or write it down.** If mise cannot declare something, such as a
   sign-in, make it a numbered step in the guide of the machine. Use a hook only
   if nothing else works, and keep it to a few lines.

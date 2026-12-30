@@ -62,8 +62,6 @@ rather than replace it. Keep what you want from the file, delete it, and run
 ### Where updates come from
 
 `update` runs each of these but the Mac's apps that update themselves.
-After the pull, bootstrap applies the new setup and adds Pi packages not yet
-listed in Pi's settings. `pi update --extensions` handles the existing ones.
 
 |                            | `mac-mini`                        | `omarchy-vm`                            | `ubuntu-vps`                      |
 | -------------------------- | --------------------------------- | --------------------------------------- | --------------------------------- |
