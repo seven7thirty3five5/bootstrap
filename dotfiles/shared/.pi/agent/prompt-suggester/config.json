@@ -1,6 +1,11 @@
 {
   "suggestion": {
+    "strategy": "transcript-steering",
+    "maxSuggestionChars": 500,
     "showPanelStatus": false,
     "showUsageInPanel": false
+  },
+  "inference": {
+    "suggesterThinking": "high"
   }
 }
