@@ -7,13 +7,14 @@
 
 ## Artifact delivery
 
-- Use Lavish when the user needs to annotate or give feedback in the browser.
-  For view-only files and downloads, use an existing tailnet artifact host and
-  preserve the original format. Put short Markdown directly in chat.
+- Use Lavish for browser feedback. For view-only files and downloads, use
+  `tailscale serve` and keep the original file format. Ask before changing Serve
+  configuration. Never use Funnel.
+- Put short Markdown directly in chat.
 - Verify that the MagicDNS review or file URL serves the intended artifact over
   Tailscale. Give that clickable URL first, not a local path or `localhost`.
 - If no tailnet link is available, say so and give the key content in chat.
-  Keep artifact hosting private to the tailnet: no Funnel or external shares.
+  Keep artifact hosting private to the tailnet: no external shares.
 
 ## Skills after compaction
 
