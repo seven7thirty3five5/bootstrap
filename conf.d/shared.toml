@@ -102,6 +102,10 @@ shfmt = "latest"
 claude = "latest"
 codex = "latest"
 antigravity-cli = "latest"
+
+# In Pi, /redo undoes what it did since your last prompt and tries that prompt
+# again, and /restart does so for the whole session. Both come from
+# dotfiles/shared/.pi/agent/extensions/again/.
 pi = "latest"
 
 # Skills, for Pi alone. `mise upgrade`, which `update` runs, moves each to its
