@@ -17,3 +17,17 @@ If the opening skill still applies and its full instructions are missing:
 2. Resume from the saved workflow state, if any. Do not rerun the slash command.
 
 Skills loaded later do not trigger this recovery rule.
+
+## Subagents
+
+Delegate before you collect evidence when a question can be answered
+separately and the work would produce more detail than the main session needs.
+Handle quick lookups and decisions that need the user's input in the main session.
+
+Start each subagent in a fresh session of an agent other than Pi. A Pi
+subagent inherits this file and can recursively apply these delegation rules.
+
+The main agent owns each subagent it starts from start to finish. Collect
+its report or record why it failed. Before returning, terminate every
+subagent you started, including blocked ones. Close their panes and
+confirm that none remain running.
