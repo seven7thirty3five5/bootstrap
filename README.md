@@ -92,12 +92,26 @@ with your skills, run `/skill:bootstrap` with what you want.
   for testing. If you merge while still on the PR branch, tell the skill and
   it will switch back for you.
 - **To save an edit you made**, such as to a dotfile, run
-  `/skill:bootstrap save my edits`. A dotfile in `~` is a link into
+  `/skill:bootstrap save my edits`. A linked dotfile in `~` points into
   `~/.config/mise`, so an edit to one is an edit to this repository, and
   the skill opens a pull request with it. `/skill:bootstrap land it` merges
   the save once CI passes. The other machines get it at their next `update`.
 - **Claude Code's, Codex's, Antigravity's and fresh's settings files** aren't
   links, so edit theirs in `~/.config/mise/dotfiles/shared/`.
+
+### Merged Pi settings
+
+mise merges these four Pi settings files instead of linking them:
+
+- `~/.pi/agent/settings.json`
+- `~/.pi/agent/.extmgr-cache/preferences.json`
+- `~/.pi/agent/pi-blackhole/pi-blackhole-config.json`
+- `~/.pi/agent/prompt-suggester/config.json`
+
+Edits to these files in `~/.pi/agent` do not reach the repository. For a change
+on all machines, edit the matching file in
+[`dotfiles/shared/.pi/agent/`](dotfiles/shared/.pi/agent/). During `update`, the
+shared keys take precedence and other local keys stay in place.
 
 ## The tailnet policy
 

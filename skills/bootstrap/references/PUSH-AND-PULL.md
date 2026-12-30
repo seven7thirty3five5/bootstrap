@@ -16,6 +16,17 @@ also asks you to land it.
   checkout. To give it to every machine, put the key in the file at the same
   path in `dotfiles/shared/`.
 
+mise merges these four Pi settings files instead of linking them:
+
+- `~/.pi/agent/settings.json`
+- `~/.pi/agent/.extmgr-cache/preferences.json`
+- `~/.pi/agent/pi-blackhole/pi-blackhole-config.json`
+- `~/.pi/agent/prompt-suggester/config.json`
+
+Edits to these files in `~/.pi/agent` do not reach the repository. For a change
+on all machines, edit the matching file under `dotfiles/shared/.pi/agent/`.
+Keep unrelated local keys out of the shared file.
+
 ## Save
 
 1. **Look at the edits,** with `git status --short --branch` and `git diff`.
