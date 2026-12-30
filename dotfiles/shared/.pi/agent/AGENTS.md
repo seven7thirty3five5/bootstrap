@@ -7,11 +7,12 @@
 
 ## Artifact delivery
 
-- Serve HTML artifacts in Lavish for review. Render Markdown as HTML for
-  browser review; keep the Markdown source if requested.
-- Verify that Lavish's MagicDNS session URL serves the expected artifact over
+- Use Lavish when the user needs to annotate or give feedback in the browser.
+  For view-only files and downloads, use an existing tailnet artifact host and
+  preserve the original format. Put short Markdown directly in chat.
+- Verify that the MagicDNS review or file URL serves the intended artifact over
   Tailscale. Give that clickable URL first, not a local path or `localhost`.
-- If the tailnet link is unavailable, say so and give the key content in chat.
+- If no tailnet link is available, say so and give the key content in chat.
   Keep artifact hosting private to the tailnet: no Funnel or external shares.
 
 ## Skills after compaction
