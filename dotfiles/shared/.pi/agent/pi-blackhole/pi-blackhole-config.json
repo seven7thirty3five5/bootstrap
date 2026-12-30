@@ -1,4 +1,5 @@
 {
   "sessionFallback": true,
-  "statusBar": false
+  "statusBar": false,
+  "compactAfterTokens": 260000
 }
