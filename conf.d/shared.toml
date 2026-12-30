@@ -233,20 +233,23 @@ run = [
   "gh extension install dlvhdr/gh-dash",
   "gh extension install github/gh-stack",
 
-  "pi install npm:pi-web-access",
-  "pi install npm:pi-background",
-  "pi install npm:pi-heads-up",
-  "pi install npm:pi-away",
-  "pi install npm:pi-fast",
-  "pi install npm:@juicesharp/rpiv-ask-user-question",
-  "pi install npm:@juicesharp/rpiv-todo",
-  "pi install npm:pi-btw",
-  "pi install npm:pi-schedule-prompt",
-  "pi install npm:pi-blackhole",
-  "pi install npm:pi-context-view",
-  "pi install npm:@guwidoe/pi-prompt-suggester",
-  "pi install npm:pi-tidy",
-  "pi install npm:@cthulberg/pi-autoresume",
-  "pi install npm:lavish-axi",
-  "pi install git:github.com/earendil-works/pi-claude-code",
+  '''
+node {{ mise_config_dir | quote }}/scripts/install-missing-pi-packages.mjs \
+  npm:pi-web-access \
+  npm:pi-background \
+  npm:pi-heads-up \
+  npm:pi-away \
+  npm:pi-fast \
+  npm:@juicesharp/rpiv-ask-user-question \
+  npm:@juicesharp/rpiv-todo \
+  npm:pi-btw \
+  npm:pi-schedule-prompt \
+  npm:pi-blackhole \
+  npm:pi-context-view \
+  npm:@guwidoe/pi-prompt-suggester \
+  npm:pi-tidy \
+  npm:@cthulberg/pi-autoresume \
+  npm:lavish-axi \
+  git:github.com/earendil-works/pi-claude-code
+''',
 ]
