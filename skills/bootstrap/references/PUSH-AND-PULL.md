@@ -54,18 +54,39 @@ always theirs to merge.
 1. **Identify the save PR** and check it with `gh pr checks <PR>`. Use its
    link or number because the checkout may already be on `main`.
 2. **Merge it** with `gh pr merge <PR> --squash --delete-branch` after CI
-   passes. If it is already merged, skip the merge command. Follow
-   [Return to main](../SKILL.md#return-to-main), then run `git pull --ff-only`
-   only if the checkout is clean and on `main`.
+   passes. If it is already merged, skip the merge command.
+3. Follow [After a merge](#after-a-merge).
 
-3. **Tell the user** what to run on each machine, as step 7 of `SKILL.md` says.
-   On this machine, a linked dotfile already has the edit, and an edit to a
-   config needs `update`. Every other machine needs `update` for both.
+## After a merge
+
+Prepare this machine's checkout for `update`. Leave `update` to the user.
+
+1. Check that GitHub marks the named PR as merged. Read its merge commit ID.
+2. Follow [Return to main](../SKILL.md#return-to-main) if the checkout is on the
+   PR branch. Stop if the checkout is not on `main` or does not track
+   `origin/main`.
+3. Run `git fetch origin main`. Stop if the fetch fails. Use
+   `git merge-base --is-ancestor` to check both `HEAD` and the merge commit
+   against `origin/main`. Stop if either check fails.
+4. If the checkout is clean, go to step 5. Otherwise, accept only unstaged
+   edits to tracked files that you changed to preview this PR. Stop if there
+   are other edits, staged changes, or untracked files. Use
+   `git diff --quiet origin/main -- PATHS` to check the exact preview paths.
+   If any differ from `origin/main`, stop. Otherwise, stage only those paths
+   with `git add -- PATHS`.
+5. Run `git merge --ff-only origin/main`. If it fails, say why. If `HEAD` did
+   not move, unstage only the paths from step 4 with
+   `git restore --staged -- PATHS`. Leave all files as they are.
+6. Tell the user they can run `update` here only if `main` matches
+   `origin/main` and `git status --porcelain` is empty. Otherwise, say what
+   blocks it. Give the commands for the other machines as step 7 of
+   `SKILL.md` says.
 
 ## Update a checkout
 
-`update` pulls and then applies, so the user runs it. If they want only the
-latest files, pull them on `main`:
+For a merged bootstrap PR, follow [After a merge](#after-a-merge). `update`
+pulls and then applies, so the user runs it. If they want only the latest
+files, pull them on `main`:
 
 ```sh
 git pull --ff-only
