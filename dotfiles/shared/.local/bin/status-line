@@ -24,7 +24,7 @@ GAP = 1
 # Claude Code recolors plain text, so that has a color of its own here too: a
 # gray that reads on light and dark themes.
 GRAY = "#8a8a8a"
-WHITE = "#ffffff"
+IVORY = "#fff8e7"
 
 # For a limit that's used up.
 DARK_RED = "#d70000"
@@ -36,7 +36,7 @@ ANSI = {
     "green": "1;38;5;2",
     "yellow": "1;38;5;3",
     "magenta": "1;38;5;5",
-    WHITE: "1;38;2;255;255;255",
+    IVORY: "1;38;2;255;248;231",
     DARK_RED: "1;38;2;215;0;0",
     GRAY: "38;2;138;138;138",
 }
@@ -213,7 +213,7 @@ def columns(info):
     # Codex doesn't know the size before the first reply.
     size = f"/{short(info['window'])}" if info["window"] else ""
     line = [
-        [(model or "–", WHITE)],
+        [(model or "–", IVORY)],
         [(short(tokens), color), (size, GRAY)],
     ]
 
