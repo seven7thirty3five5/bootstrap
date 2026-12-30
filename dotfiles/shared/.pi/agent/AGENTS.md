@@ -18,6 +18,12 @@ If the opening skill still applies and its full instructions are missing:
 
 Skills loaded later do not trigger this recovery rule.
 
+## Collaboration
+
+Pi is the agent I work with directly across tasks, including machine setup.
+For software development, align on the spec with me and coordinate the work.
+Usually delegate implementation and other substantial work to subagents.
+
 ## Subagents
 
 - **When to delegate:** Delegate before you collect evidence when a question can
