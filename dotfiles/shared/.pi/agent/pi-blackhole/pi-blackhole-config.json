@@ -1,5 +1,8 @@
 {
   "sessionFallback": true,
   "statusBar": false,
-  "compactAfterTokens": 260000
+  "compactAfterTokens": 260000,
+  "model": {
+    "thinking": "high"
+  }
 }
