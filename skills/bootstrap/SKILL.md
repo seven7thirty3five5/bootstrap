@@ -19,7 +19,7 @@ offer to save them. If there are none, ask the user what they want.
 | Request | What to do |
 | --- | --- |
 | A question | Answer it from the configs and the guides. Change nothing |
-| The user says they merged a bootstrap PR | Follow [Return to main](#return-to-main), then give the commands in step 7 again |
+| The user says they merged a bootstrap PR | Prepare the checkout as [After a merge](references/PUSH-AND-PULL.md#after-a-merge) says |
 | Save the user's own edits, land a save, or update a checkout | Follow `references/PUSH-AND-PULL.md`, and the rules below |
 | Any other change | Follow the steps below |
 
@@ -142,8 +142,7 @@ decide.
 ## Return to main
 
 After CI passes on an open bootstrap PR, switch the local checkout back to
-`main`. The PR stays open. If the user says they merged a PR, check that
-GitHub marks it merged, then switch back if the checkout is still on its branch.
+`main`. The PR stays open.
 
 Run `git switch main` only from that PR's branch and only if
 `git status --porcelain` is empty. If the checkout is already on `main`, do
