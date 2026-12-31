@@ -1,6 +1,8 @@
 {
   "defaultThinkingLevel": "high",
   "defaultTools": ["+grep", "+find", "+ls"],
+  "fullscreenScrollbar": "hidden",
+  "fullscreenWheelScrollLines": 1,
   "pi-fast": {
     "enabledByDefault": true
   },
