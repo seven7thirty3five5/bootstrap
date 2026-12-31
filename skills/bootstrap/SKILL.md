@@ -1,6 +1,6 @@
 ---
 name: bootstrap
-description: "Produces a pull request that changes the setup of mac-mini, omarchy-vm and ubuntu-vps, or that saves edits made on one of them. Use for /bootstrap."
+description: "Change or save the setup of mac-mini, omarchy-vm and ubuntu-vps, or update the current machine."
 compatibility: "Requires git, the GitHub CLI with a signed-in account, and internet access. The checks also need mise, and Linux for ubuntu-vps."
 disable-model-invocation: true
 ---
@@ -9,7 +9,8 @@ disable-model-invocation: true
 
 Change the user's mise config, the repository that sets up their three
 machines. You propose a change. After the user approves it, you make it and
-open a pull request. The user merges it and applies it.
+open a pull request. The user merges it. Offer to update the current machine
+when the user tells you it merged.
 
 **What to work on.** The request is the text that came with the invocation. If
 there is none, it is what you and the user last discussed about this setup. If
@@ -19,8 +20,9 @@ offer to save them. If there are none, ask the user what they want.
 | Request | What to do |
 | --- | --- |
 | A question | Answer it from the configs and the guides. Change nothing |
-| The user says they merged a bootstrap PR | Prepare the checkout as [After a merge](references/PUSH-AND-PULL.md#after-a-merge) says |
-| Save the user's own edits, land a save, or update a checkout | Follow `references/PUSH-AND-PULL.md`, and the rules below |
+| The user says they merged a bootstrap PR | Follow [After a merge](references/PUSH-AND-PULL.md#after-a-merge) |
+| Update this machine | Follow [Update this machine](references/UPDATE.md) |
+| Save the user's own edits, land a save, or update only a checkout | Follow `references/PUSH-AND-PULL.md`, and the rules below |
 | Any other change | Follow the steps below |
 
 **Prerequisites.** Check these before you change anything. If one is missing,
@@ -55,8 +57,10 @@ https://mise.jdx.dev/llms.txt. If the two skills disagree, follow this one.
 
 ## Rules
 
-- **Leave it to the user to apply a change.** Run `mise bootstrap` only with
-  `--dry-run`, and never run the `update` task.
+- **Apply only with approval.** Run `mise bootstrap` directly only with
+  `--dry-run`. Before running [the machine update](references/UPDATE.md), ask
+  the user to approve `update` and `doctor` on this machine. Say that `update`
+  also upgrades system packages. A reported merge is not approval.
 - **Edit the config files by hand.** The `mise` skill recommends commands such
   as `mise use` for this. But `mise use -g` writes `config.toml`, which Git
   ignores, so the other machines never get the change.
@@ -126,11 +130,11 @@ decide.
    says. Wait for CI, and correct what fails. If `gh pr checks --watch` reports
    no checks, CI has not started, so run it again. Leave the merge to the user.
    Follow [Return to main](#return-to-main) before reporting back.
-7. **Tell the user** what changed, and give the link. Always end with the
-   commands that bring each machine back in sync after the merge. Give them for
-   every machine that the change affects, the current one first, in the order to
-   run them. If machines need the same commands, give those once, and name the
-   machines.
+7. **Tell the user** what changed, and give the link. Ask them to tell you
+   when they merge it so you can offer to update this machine. Always end with
+   the commands that bring each affected machine back in sync after the merge,
+   the current one first. Give shared commands once and name the machines they
+   apply to.
    - **To get the change:** `update`. Include
      `git -C ~/.config/mise switch main` only for a machine still on the PR branch.
    - **To remove what the change drops:** `update` removes only skills and
@@ -148,8 +152,8 @@ Run `git switch main` only from that PR's branch and only if
 `git status --porcelain` is empty. If the checkout is already on `main`, do
 nothing. If there are edits, the branch is unrelated, the user asked to keep
 it for testing, or Git refuses the switch, leave it alone and say why. Never
-stash, discard edits, or delete a branch to make the switch work. Leave
-`update` to the user.
+stash, discard edits, or delete a branch to make the switch work. Returning to
+`main` before the merge does not authorize an update.
 
 ## Check
 
@@ -193,7 +197,8 @@ Its body has this form:
   branch, and run `mise bootstrap`, after any step that it needs first.
 - **Merge it** after CI passes. Use the PR link or number even from `main`:
   `gh pr checks <PR> --watch && gh pr merge <PR> --squash --delete-branch`.
-- **Finish it:** run `update` on each machine. If a checkout is still on the
-  PR branch after testing, return it to `main` first. To remove what this
+- **Finish it:** tell Pi when it merges to get an offer to update the current
+  machine, or run `update` yourself on each machine. If a checkout is still on
+  the PR branch after testing, return it to `main` first. To remove what this
   drops: <the commands for each machine, or "nothing">.
 ```

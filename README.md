@@ -89,8 +89,10 @@ with your skills, run `/skill:bootstrap` with what you want.
   it, makes it on a branch and opens a pull request that says how to try it,
   merge it, and finish it on each machine. Once CI passes, the skill switches
   a clean checkout back to `main` unless you asked to keep it on the branch
-  for testing. If you merge while still on the PR branch, tell the skill and
-  it will switch back for you.
+  for testing. After merging, tell Pi in that conversation, or run
+  `/skill:bootstrap PR #123 merged` with the actual PR number. It prepares the
+  checkout and offers to run `update` and `doctor` in a new pane on the current
+  machine. You can also ask it to `update this machine`.
 - **To save an edit you made**, such as to a dotfile, run
   `/skill:bootstrap save my edits`. A dotfile in `~` is a link into
   `~/.config/mise`, so an edit to one is an edit to this repository, and
