@@ -19,6 +19,12 @@ from the Mac. Each guide covers setting its machine up, what differs there
 when you update it, and rebuilding it. Updating and changing the setup work
 the same on every machine, as below.
 
+## Open a project
+
+In fish, type `p` and search the visible folders directly in `~/Projects`.
+Press Enter to go to the selected folder and open Pi. When Pi quits, your
+shell stays in that folder. Press Esc to cancel without changing folders.
+
 ## Doctor
 
 In fish, run `doctor` to check mise, the bootstrap config, Git's name and
