@@ -21,7 +21,7 @@ offer to save them. If there are none, ask the user what they want.
 | --- | --- |
 | A question | Answer it from the configs and the guides. Change nothing |
 | The user says they merged a bootstrap PR | Follow [After a merge](references/PUSH-AND-PULL.md#after-a-merge) |
-| Update this machine | Follow [Update this machine](references/PUSH-AND-PULL.md#update-this-machine) |
+| Update this machine | Follow [Update this machine](references/UPDATE.md) |
 | Save the user's own edits, land a save, or update only a checkout | Follow `references/PUSH-AND-PULL.md`, and the rules below |
 | Any other change | Follow the steps below |
 
@@ -58,9 +58,9 @@ https://mise.jdx.dev/llms.txt. If the two skills disagree, follow this one.
 ## Rules
 
 - **Apply only with approval.** Run `mise bootstrap` directly only with
-  `--dry-run`. Run `update` only in
-  [Update this machine](references/PUSH-AND-PULL.md#update-this-machine),
-  after the user approves it.
+  `--dry-run`. Before running [the machine update](references/UPDATE.md), ask
+  the user to approve `update` and `doctor` on this machine. Say that `update`
+  also upgrades system packages. A reported merge is not approval.
 - **Edit the config files by hand.** The `mise` skill recommends commands such
   as `mise use` for this. But `mise use -g` writes `config.toml`, which Git
   ignores, so the other machines never get the change.
