@@ -123,9 +123,9 @@ path = "skills/meta/*"
 source = "github:seven7thirty3five5/skills"
 path = "skills/misc/*"
 
-[skills.software-engineering]
+[skills.swe]
 source = "github:seven7thirty3five5/skills"
-path = "skills/software-engineering/*"
+path = "skills/swe/*"
 
 # /skill:bootstrap, which has Pi change this repository, straight from this
 # checkout.
